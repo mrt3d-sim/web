@@ -1,0 +1,79 @@
+# web — CLAUDE.md
+
+## Purpose
+
+Landing page for the MRT Jakarta 3D station simulation: what, why, how; architecture overview;
+Bundaran HI station facts with public sources; links to dashboard, viewer and API docs. Static
+build, no server runtime, no runtime REST call (facts baked in at build time).
+
+Disclaimer on every page, without scrolling: "Concept/demo — not an official MRT Jakarta product; data simulated."
+(Indonesian: "Konsep/demo — bukan produk resmi MRT Jakarta; data disimulasikan.")
+
+## Stack
+
+- **Astro** (static output) — the one main framework. TypeScript strict. Named exports.
+- i18n: Bahasa Indonesia default, English toggle, message catalogs (ADR 0009).
+- Splash: `@lottiefiles/dotlottie-web` (spec in DESIGN.md "Splash").
+- Package manager: pnpm. Node LTS. Dev port 4321.
+- No Go, no second framework, no UI framework islands unless the owner decides otherwise.
+
+## Commands
+
+All planned — Phase 1 (no product code exists yet).
+
+```bash
+pnpm install          # planned — Phase 1
+pnpm dev              # planned — Phase 1: Astro dev server on :4321
+pnpm lint             # planned — Phase 1
+pnpm check            # planned — Phase 1: astro check (types)
+pnpm test             # planned — Phase 1: i18n key parity + sources check
+pnpm build            # planned — Phase 1: static output in dist/
+pnpm preview          # planned — Phase 1: serve dist/ (standalone mode)
+bash ../platform/scripts/check-secrets.sh .   # works today
+```
+
+## Contracts
+
+- Consumes no API contract; makes no runtime REST or WebSocket call (WEB-07).
+- Link targets (dashboard, viewer, API docs) come from build-time env names in `.env.example`.
+- Station facts: build-time data file, every fact with a public source URL (WEB-06).
+- Architecture section must match [ARCHITECTURE](../platform/docs/ARCHITECTURE.md) (WEB-04).
+- Message keys/catalogs follow [ADR 0009](../platform/docs/decisions/0009-i18n-id-first.md).
+
+## Rules
+
+- No credentials in any file, prompt, commit or log.
+- No internal MRT hosts or dev servers; data only from public https://www.jakartamrt.co.id.
+- Never use the Bundaran HI "Tentang Stasiun" description or its Metromini integration (Lebak Bulus content entered by mistake).
+- Disclaimer visible without scrolling at 1280x800 and 1440x900 (NFR-10); UI copy ID first, EN toggle.
+- Go never in this repo; one main framework (Astro).
+- Visual tokens, sign band, disclaimer bar and splash follow [DESIGN](../platform/docs/DESIGN.md).
+- Private repo only; no deploy, no hosting.
+- Conventional Commits, one logical change per commit, no co-author lines.
+- Run `bash ../platform/scripts/check-secrets.sh .` before every commit; push after each commit.
+
+## Requirements
+
+Binding docs: [PRD](../platform/docs/PRD.md), [ARCHITECTURE](../platform/docs/ARCHITECTURE.md),
+[DESIGN](../platform/docs/DESIGN.md), [ADR 0003](../platform/docs/decisions/0003-repo-split-and-org.md),
+[ADR 0006](../platform/docs/decisions/0006-sibling-clone-orchestration.md),
+[ADR 0009](../platform/docs/decisions/0009-i18n-id-first.md).
+
+Standalone mode (NFR-17): static build needs no backend; `pnpm preview` or any static server (WEB-07).
+
+| ID | Gist |
+|---|---|
+| WEB-01 | Landing explains what/why/how, Bahasa Indonesia with English toggle |
+| WEB-02 | Disclaimer visible without scrolling |
+| WEB-03 | Links to dashboard, 3D viewer, API docs (configurable local URLs) |
+| WEB-04 | Architecture overview section matching ARCHITECTURE.md |
+| WEB-05 | Lottie splash on first load (NFR-11) |
+| WEB-06 | Bundaran HI station facts, each with public source link |
+| WEB-07 | Static build, no server runtime |
+| WEB-08 | Phase 2: covers Dukuh Atas BNI, links to station switcher |
+| WEB-09 | Phase 3: covers line overview, links to it |
+
+Applicable NFRs: NFR-09 (i18n ID/EN), NFR-10 (disclaimer), NFR-11 (Lottie splash), NFR-12 (data
+provenance), NFR-13 (no credentials), NFR-14 (private only), NFR-16 (one framework), NFR-17
+(standalone), NFR-18 (CI quality gates), NFR-20 (desktop Chrome macOS, >= 1280x800), NFR-23 (no
+official-product impression).
