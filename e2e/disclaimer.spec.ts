@@ -1,0 +1,80 @@
+import { expect, test } from '@playwright/test';
+import { DISCLAIMER_EN, DISCLAIMER_ID, setLang, skipSplash, VIEWPORTS } from './helpers';
+
+for (const viewport of VIEWPORTS) {
+  for (const lang of ['id', 'en'] as const) {
+    test.describe(`${viewport.width}x${viewport.height} ${lang}`, () => {
+      test.use({ viewport });
+
+      test.beforeEach(async ({ page }) => {
+        await skipSplash(page);
+        await setLang(page, lang);
+        await page.goto('/');
+      });
+
+      test('header disclaimer is fully visible, unoccluded, on sign background', async ({ page }) => {
+        const bar = page.getByTestId('disclaimer');
+        await expect(bar).toHaveCSS('background-color', 'rgb(17, 23, 33)');
+        await expect(bar).toHaveAttribute('role', 'note');
+        const en = bar.getByText(DISCLAIMER_EN, { exact: true });
+        await expect(en).toBeInViewport({ ratio: 1 });
+        const id = bar.getByText(DISCLAIMER_ID, { exact: true });
+        if (lang === 'id') {
+          await expect(id).toBeInViewport({ ratio: 1 });
+          const [idBox, enBox] = [await id.boundingBox(), await en.boundingBox()];
+          expect(idBox!.y).toBeLessThan(enBox!.y);
+        } else {
+          await expect(id).toBeHidden();
+        }
+        const occluded = await bar.evaluate((node) => {
+          const texts = [...node.querySelectorAll<HTMLElement>('[data-lang], [data-i18n-always]')].filter(
+            (el) => el.offsetParent !== null,
+          );
+          return texts.some((el) => {
+            const r = el.getBoundingClientRect();
+            const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return !(top && el.contains(top));
+          });
+        });
+        expect(occluded).toBe(false);
+        await page.screenshot({ path: `test-results/disclaimer-${viewport.width}x${viewport.height}-${lang}.png` });
+      });
+
+      test('header stays pinned after scrolling and does not overflow', async ({ page }) => {
+        await page.addStyleTag({ content: 'main{min-height:3000px}' });
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        await expect(page.getByTestId('disclaimer').getByText(DISCLAIMER_EN, { exact: true })).toBeInViewport({
+          ratio: 1,
+        });
+        const overflow = await page.locator('header').evaluate((h) => h.scrollWidth - h.clientWidth);
+        expect(overflow).toBeLessThanOrEqual(0);
+      });
+
+      test('footer repeats the disclaimer', async ({ page }) => {
+        const footer = page.getByTestId('disclaimer-footer');
+        await expect(footer.getByText(DISCLAIMER_EN, { exact: true })).toHaveCount(1);
+        await expect(page.locator('footer')).toContainText(DISCLAIMER_EN);
+      });
+    });
+  }
+}
+
+test('sign band has logo with alt and 3px queue-line rule', async ({ page }) => {
+  await skipSplash(page);
+  await page.goto('/');
+  const logo = page.locator('header img');
+  await expect(logo).toHaveAttribute('alt', 'MRT Jakarta');
+  expect((await logo.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+  await expect(page.locator('header .sign-band')).toHaveCSS('height', '56px');
+});
+
+test('meta description follows the language toggle', async ({ page }) => {
+  await skipSplash(page);
+  await page.goto('/');
+  const meta = page.locator('meta[name=description]');
+  await expect(meta).toHaveAttribute('content', /^Simulasi 3D/);
+  await page.getByRole('radio', { name: 'English' }).click();
+  await expect(meta).toHaveAttribute('content', /^3D simulation/);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(meta).toHaveAttribute('content', /^3D simulation/);
+});

@@ -1,0 +1,68 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo-white.png';
+import { t } from '../i18n/catalog';
+import DisclaimerBar from './DisclaimerBar.astro';
+import LanguageToggle from './LanguageToggle.astro';
+import T from './T.astro';
+---
+
+<header class="header">
+  <div class="sign-band">
+    <Image
+      src={logo}
+      alt={t('id', 'brand.logo.alt')}
+      data-i18n-attr="alt"
+      data-i18n-id={t('id', 'brand.logo.alt')}
+      data-i18n-en={t('en', 'brand.logo.alt')}
+      height={28}
+      class="logo"
+    />
+    <span class="divider" aria-hidden="true"></span>
+    <span class="product"><T k="app.title" /></span>
+    <div class="toggle"><LanguageToggle /></div>
+  </div>
+  <div class="rule"></div>
+  <DisclaimerBar testid="disclaimer" />
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .sign-band {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    height: 56px;
+    padding: 0 var(--space-5);
+    background: var(--color-sign);
+    color: var(--color-on-sign);
+  }
+  .logo {
+    height: 28px;
+    width: auto;
+    display: block;
+  }
+  .divider {
+    width: 1px;
+    height: 28px;
+    background: var(--color-on-sign-muted);
+  }
+  .product {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3-line);
+    white-space: nowrap;
+  }
+  .toggle {
+    margin-left: auto;
+  }
+  .rule {
+    height: 3px;
+    background: var(--color-queue-line);
+  }
+</style>
