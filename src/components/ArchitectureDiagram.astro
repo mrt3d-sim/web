@@ -1,0 +1,207 @@
+---
+import { ARCH_EDGES, ARCH_NODES, type ArchNodeId } from '../data/architecture';
+import { t } from '../i18n/catalog';
+import type { Lang } from '../i18n/lang';
+import T from './T.astro';
+
+const W = 150;
+const H = 64;
+const POS: Record<ArchNodeId, { x: number; y: number }> = {
+  simulator: { x: 10, y: 150 },
+  rabbitmq: { x: 320, y: 150 },
+  api: { x: 630, y: 150 },
+  postgresql: { x: 630, y: 310 },
+  dashboard: { x: 960, y: 20 },
+  viewer: { x: 960, y: 150 },
+  'api-docs': { x: 960, y: 310 },
+  web: { x: 1240, y: 150 },
+};
+const LANGS: readonly Lang[] = ['id', 'en'];
+const centre = (id: ArchNodeId) => ({ x: POS[id].x + W / 2, y: POS[id].y + H / 2 });
+
+function exitDistance(dx: number, dy: number): number {
+  const tx = dx === 0 ? Infinity : W / 2 / Math.abs(dx);
+  const ty = dy === 0 ? Infinity : H / 2 / Math.abs(dy);
+  return Math.min(tx, ty);
+}
+
+const edges = ARCH_EDGES.map((e) => {
+  const a = centre(e.from);
+  const b = centre(e.to);
+  const len = Math.hypot(b.x - a.x, b.y - a.y);
+  const ux = (b.x - a.x) / len;
+  const uy = (b.y - a.y) / len;
+  const nx = -uy;
+  const ny = ux;
+  const paired = ARCH_EDGES.some((o) => o.from === e.to && o.to === e.from) && !e.undirected;
+  const off = paired ? 14 : 0;
+  const gap = 5;
+  const ta = exitDistance(ux, uy);
+  const tb = exitDistance(-ux, -uy);
+  const x1 = a.x + nx * off + ux * (ta + gap);
+  const y1 = a.y + ny * off + uy * (ta + gap);
+  const x2 = b.x + nx * off - ux * (tb + gap);
+  const y2 = b.y + ny * off - uy * (tb + gap);
+  const lo = paired ? 27 : 0;
+  const t = paired && Math.abs(uy) > 0.1 ? (e.from === 'api' ? 0.8 : 0.2) : 0.5;
+  return {
+    ...e,
+    x1,
+    y1,
+    x2,
+    y2,
+    lx: x1 + (x2 - x1) * t + nx * lo,
+    ly: y1 + (y2 - y1) * t + ny * lo,
+    paired,
+    dashed: e.labelKey === 'arch.edge.links',
+  };
+});
+
+const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) => n.id === id)!.labelKey);
+---
+
+<section id="architecture" class="arch" aria-labelledby="architecture-title">
+  <h2 id="architecture-title" class="title"><T k="architecture.title" /></h2>
+  <p class="intro"><T k="architecture.intro" /></p>
+  <svg
+    class="diagram"
+    data-testid="arch-diagram"
+    viewBox="0 0 1400 400"
+    role="img"
+    aria-label={t('id', 'architecture.diagram.label')}
+    data-i18n-attr="aria-label"
+    data-i18n-id={t('id', 'architecture.diagram.label')}
+    data-i18n-en={t('en', 'architecture.diagram.label')}
+  >
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" class="head"></path>
+      </marker>
+    </defs>
+    {
+      edges.map((e) => (
+        <g class="edge" data-testid="arch-edge" data-from={e.from} data-to={e.to}>
+          <line
+            class:list={['line', { dashed: e.dashed }]}
+            x1={e.x1}
+            y1={e.y1}
+            x2={e.x2}
+            y2={e.y2}
+            marker-end="url(#arrow)"
+            marker-start={e.undirected ? 'url(#arrow)' : undefined}
+          />
+          {LANGS.map((lang) => (
+            <text class="edge-label" data-lang={lang} lang={lang} x={e.lx} y={e.ly} text-anchor="middle" dominant-baseline="middle">
+              {t(lang, e.labelKey)}
+            </text>
+          ))}
+        </g>
+      ))
+    }
+    {
+      ARCH_NODES.map((n) => (
+        <g class="node" data-testid="arch-node" data-node={n.id}>
+          <rect class="box" x={POS[n.id].x} y={POS[n.id].y} width={W} height={H} rx="6" />
+          {LANGS.map((lang) => (
+            <>
+              <text class="node-name" data-lang={lang} lang={lang} x={POS[n.id].x + W / 2} y={POS[n.id].y + 26} text-anchor="middle">
+                {t(lang, n.labelKey)}
+              </text>
+              <text class="node-tech" data-lang={lang} lang={lang} x={POS[n.id].x + W / 2} y={POS[n.id].y + 47} text-anchor="middle">
+                {t(lang, n.techKey)}
+              </text>
+            </>
+          ))}
+        </g>
+      ))
+    }
+  </svg>
+
+  <h3 class="flow-title"><T k="architecture.flow.title" /></h3>
+  <ol class="flow" data-testid="arch-flow">
+    {
+      ARCH_EDGES.map((e) => (
+        <li>
+          {LANGS.map((lang) => (
+            <span data-lang={lang} lang={lang}>
+              {t(lang, 'arch.flow.item', {
+                from: nodeLabel(e.from, lang),
+                to: nodeLabel(e.to, lang),
+                label: t(lang, e.labelKey),
+              })}
+            </span>
+          ))}
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .arch {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-5);
+  }
+  .title {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1-line);
+    margin-bottom: var(--space-3);
+  }
+  .intro {
+    max-width: 72ch;
+    margin: 0 0 var(--space-4);
+  }
+  .diagram {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-md);
+  }
+  .box {
+    fill: var(--color-surface-raised);
+    stroke: var(--color-control-border);
+    stroke-width: 1.5;
+  }
+  .node-name {
+    fill: var(--color-text);
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .node-tech {
+    fill: var(--color-text-muted);
+    font-family: var(--font-body);
+    font-size: 13px;
+  }
+  .line {
+    stroke: var(--color-text-muted);
+    stroke-width: 1.5;
+  }
+  .line.dashed {
+    stroke-dasharray: 5 4;
+  }
+  .head {
+    fill: var(--color-text-muted);
+  }
+  .edge-label {
+    fill: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    paint-order: stroke;
+    stroke: var(--color-surface);
+    stroke-width: 4px;
+  }
+  .flow-title {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3-line);
+    margin: var(--space-5) 0 var(--space-2);
+  }
+  .flow {
+    max-width: 72ch;
+    margin: 0;
+    padding-left: var(--space-5);
+  }
+</style>
