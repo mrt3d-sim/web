@@ -17,6 +17,14 @@ const POS: Record<ArchNodeId, { x: number; y: number }> = {
   web: { x: 1008, y: 150 },
 };
 const LANGS: readonly Lang[] = ['id', 'en'];
+function wrapLabel(text: string): string[] {
+  if (text.length <= 18) return [text];
+  const mid = text.length / 2;
+  const cuts = [...text.matchAll(/[:,] /g)].map((m) => m.index! + 1);
+  if (cuts.length === 0) return [text];
+  const cut = cuts.reduce((best, c) => (Math.abs(c - mid) < Math.abs(best - mid) ? c : best));
+  return [text.slice(0, cut), text.slice(cut + 1)];
+}
 const centre = (id: ArchNodeId) => ({ x: POS[id].x + W / 2, y: POS[id].y + H / 2 });
 
 function exitDistance(dx: number, dy: number): number {
@@ -42,8 +50,9 @@ const edges = ARCH_EDGES.map((e) => {
   const y1 = a.y + ny * off + uy * (ta + gap);
   const x2 = b.x + nx * off - ux * (tb + gap);
   const y2 = b.y + ny * off - uy * (tb + gap);
-  const lo = paired ? 27 : 0;
-  const t = paired && Math.abs(uy) > 0.1 ? (e.from === 'api' ? 0.8 : 0.2) : 0.5;
+  const viewerPair = paired && (e.from === 'viewer' || e.to === 'viewer');
+  const lo = paired ? (viewerPair ? -27 : 27) : 0;
+  const t = paired && Math.abs(uy) > 0.1 ? (e.from === 'api' ? 0.8 : 0.45) : 0.5;
   return {
     ...e,
     x1,
@@ -92,7 +101,11 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
           />
           {LANGS.map((lang) => (
             <text class="edge-label" data-lang={lang} lang={lang} x={e.lx} y={e.ly} text-anchor="middle" dominant-baseline="middle">
-              {t(lang, e.labelKey)}
+              {wrapLabel(t(lang, e.labelKey)).map((line, i, lines) => (
+                <tspan x={e.lx} dy={i === 0 ? `${-(lines.length - 1) * 0.6}em` : '1.2em'}>
+                  {line}
+                </tspan>
+              ))}
             </text>
           ))}
         </g>
