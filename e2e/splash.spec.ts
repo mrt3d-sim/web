@@ -11,7 +11,18 @@ test('plays via local wasm, animates, ends within 3.5 s of navigation', async ({
     const u = new URL(r.url());
     if (u.origin === 'http://localhost:4321' && u.pathname.endsWith('.wasm')) wasm.push(r.status());
   });
-  const start = Date.now();
+  await page.addInitScript(() => {
+    let present = false;
+    const seen = () => {
+      if (document.querySelector('.splash')) {
+        present = true;
+        return;
+      }
+      if (!present) return;
+      (window as unknown as { __gone?: number }).__gone ??= performance.now();
+    };
+    new MutationObserver(seen).observe(document, { childList: true, subtree: true });
+  });
   await page.goto('/');
   const splash = page.locator('.splash');
   await expect(splash).toBeVisible();
@@ -24,7 +35,9 @@ test('plays via local wasm, animates, ends within 3.5 s of navigation', async ({
   const first = await frame(canvas);
   await expect.poll(() => frame(canvas), { timeout: 2000, intervals: [100] }).not.toBe(first);
   await expect(splash).toHaveCount(0, { timeout: 3500 });
-  expect(Date.now() - start).toBeLessThanOrEqual(3500);
+  const gone = await page.evaluate(() => (window as unknown as { __gone?: number }).__gone);
+  expect(gone).toBeGreaterThan(0);
+  expect(gone).toBeLessThanOrEqual(3500);
   await expect(page.locator('header')).toBeVisible();
   expect(wasm.length).toBeGreaterThan(0);
   expect(wasm.every((s) => s === 200)).toBe(true);
@@ -64,6 +77,21 @@ test('missing lottie file still dismisses within 3.5 s', async ({ page }) => {
   await page.route('**/splash.lottie', (r) => r.fulfill({ status: 404 }));
   await page.goto('/');
   await expect(page.locator('.splash')).toHaveCount(0, { timeout: 3500 });
+});
+
+test('splash script failing to load still dismisses within 3.5 s', async ({ page }) => {
+  await page.route('**/_astro/*.js', (r) => r.abort());
+  await page.goto('/');
+  await expect(page.locator('.splash')).toBeHidden({ timeout: 3500 });
+  await expect(page.locator('header')).toBeVisible();
+  await expect(page.getByTestId('disclaimer')).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'English' })).toBeVisible();
+});
+
+test('stalled lottie request still dismisses within 3.5 s', async ({ page }) => {
+  await page.route('**/splash.lottie', () => new Promise(() => {}));
+  await page.goto('/');
+  await expect(page.locator('.splash')).toBeHidden({ timeout: 3500 });
 });
 
 test.describe('reduced motion', () => {
