@@ -58,6 +58,27 @@ for (const viewport of VIEWPORTS) {
   }
 }
 
+for (const viewport of VIEWPORTS) {
+  test(`splash shows the disclaimer ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const splash = page.locator('.splash');
+    await expect(splash).toBeVisible();
+    await expect(splash.getByText(DISCLAIMER_EN, { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(splash.getByText(DISCLAIMER_ID, { exact: true })).toBeInViewport({ ratio: 1 });
+  });
+
+  test(`splash shows EN disclaimer only in EN ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await setLang(page, 'en');
+    await page.goto('/');
+    const splash = page.locator('.splash');
+    await expect(splash).toBeVisible();
+    await expect(splash.getByText(DISCLAIMER_EN, { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(splash.getByText(DISCLAIMER_ID, { exact: true })).toBeHidden();
+  });
+}
+
 test('sign band has logo with alt and 3px queue-line rule', async ({ page }) => {
   await skipSplash(page);
   await page.goto('/');

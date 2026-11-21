@@ -16,6 +16,7 @@
   --color-control-border: #7a8797;
   --color-focus: #0055b8;
   --color-link: #0055b8;
+  --color-splash-field: #ffffff;
 
   --color-status-ok-text: #0f7616;
   --color-status-warn-text: #a15300;
@@ -84,6 +85,7 @@
     --color-control-border: #7d8ba3;
     --color-focus: #84a9ff;
     --color-link: #84a9ff;
+    --color-splash-field: #ffffff;
 
     --color-status-ok-text: #91e374;
     --color-status-warn-text: #f5c662;

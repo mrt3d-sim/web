@@ -35,6 +35,7 @@ jobs:
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - run: pnpm sync:upstream:check
       - run: pnpm check
       - run: pnpm lint
       - run: pnpm test

@@ -67,5 +67,7 @@
   "why.title": "Why it exists",
   "why.body": "This is a concept that shows how a station-level system could be designed: a simulator, a message broker, an API, and 3D and 2D clients. All data comes from the simulator, and it is not a tool for use on the ground.",
   "how.title": "How it works",
-  "how.body": "A Go simulator publishes events to RabbitMQ. A Go + Gin API relays them over WebSocket to the dashboard and the 3D viewer. Contracts are written in OpenAPI and AsyncAPI, and everything runs locally on one laptop with docker compose."
+  "how.body": "A Go simulator publishes events to RabbitMQ. A Go + Gin API relays them over WebSocket to the dashboard and the 3D viewer. Contracts are written in OpenAPI and AsyncAPI, and everything runs locally on one laptop with docker compose.",
+  "splash.skip": "Skip",
+  "splash.loading": "Loading"
 }

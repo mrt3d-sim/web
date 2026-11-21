@@ -1,4 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { skipSplash } from './helpers';
+
+test.beforeEach(async ({ page }) => {
+  await skipSplash(page);
+});
 
 test('defaults to Indonesian', async ({ page }) => {
   await page.goto('/');
