@@ -45,5 +45,20 @@
   "arch.edge.websocket": "WebSocket",
   "arch.edge.restControls": "REST: controls",
   "arch.edge.rest": "REST",
-  "arch.edge.links": "Links"
+  "arch.edge.links": "Links",
+  "facts.title": "Bundaran HI Bank Jakarta station facts",
+  "facts.intro": "These figures were recorded from the station page on the MRT Jakarta website and seed the simulation model.",
+  "facts.source": "Source",
+  "facts.accessed": "Accessed {date} · owner capture of the public page",
+  "facts.name": "Station name",
+  "facts.dimensions": "Station dimensions",
+  "facts.escalators": "Escalators",
+  "facts.stairs": "Stairs",
+  "facts.lifts": "Lifts",
+  "facts.toilets": "Toilets",
+  "facts.nursingRoom": "Nursing room",
+  "facts.firstLast": "First / last departure",
+  "facts.departures": "Departures per day",
+  "facts.peakHeadway": "Morning peak headway",
+  "facts.exits": "Exits"
 }

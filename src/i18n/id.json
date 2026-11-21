@@ -45,5 +45,20 @@
   "arch.edge.websocket": "WebSocket",
   "arch.edge.restControls": "REST: kontrol",
   "arch.edge.rest": "REST",
-  "arch.edge.links": "Tautan"
+  "arch.edge.links": "Tautan",
+  "facts.title": "Fakta Stasiun Bundaran HI Bank Jakarta",
+  "facts.intro": "Angka-angka berikut dicatat dari halaman stasiun di situs MRT Jakarta dan menjadi dasar model simulasi.",
+  "facts.source": "Sumber",
+  "facts.accessed": "Diakses {date} · dicatat pemilik dari halaman publik",
+  "facts.name": "Nama stasiun",
+  "facts.dimensions": "Dimensi stasiun",
+  "facts.escalators": "Eskalator",
+  "facts.stairs": "Tangga",
+  "facts.lifts": "Lift",
+  "facts.toilets": "Toilet",
+  "facts.nursingRoom": "Ruang menyusui",
+  "facts.firstLast": "Keberangkatan pertama / terakhir",
+  "facts.departures": "Keberangkatan per hari",
+  "facts.peakHeadway": "Headway jam sibuk pagi",
+  "facts.exits": "Pintu keluar"
 }
