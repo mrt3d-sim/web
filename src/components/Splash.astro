@@ -1,0 +1,171 @@
+---
+import { t } from '../i18n/catalog';
+import DisclaimerBar from './DisclaimerBar.astro';
+import T from './T.astro';
+---
+
+<div
+  class="splash"
+  role="region"
+  aria-label={t('id', 'splash.loading')}
+  data-i18n-attr="aria-label"
+  data-i18n-id={t('id', 'splash.loading')}
+  data-i18n-en={t('en', 'splash.loading')}
+  aria-busy="true"
+>
+  <div class="stage">
+    <div class="player" aria-hidden="true">
+      <canvas width="480" height="480"></canvas>
+    </div>
+  </div>
+  <button type="button" class="skip"><T k="splash.skip" /></button>
+  <div class="bar">
+    <DisclaimerBar testid="disclaimer-splash" />
+  </div>
+</div>
+
+<style is:global>
+  html.splash-seen .splash {
+    display: none;
+  }
+  .splash {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-splash-field);
+    color: var(--color-sign);
+    opacity: 1;
+    transition: opacity var(--motion-base) var(--ease-exit);
+  }
+  .splash.splash-out {
+    opacity: 0;
+  }
+  .splash .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .splash .player,
+  .splash canvas {
+    width: 240px;
+    height: 240px;
+    display: block;
+  }
+  .splash .skip {
+    position: absolute;
+    right: var(--space-5);
+    bottom: calc(var(--space-8) + var(--space-5));
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-md);
+    background: var(--color-splash-field);
+    color: var(--color-sign);
+    font: 500 var(--text-ui) / var(--text-ui-line) var(--font-body);
+    cursor: pointer;
+  }
+  .splash .skip:hover {
+    border-color: var(--color-primary);
+  }
+</style>
+
+<script>
+  import { DotLottie } from '@lottiefiles/dotlottie-web';
+  import wasmUrl from '@lottiefiles/dotlottie-web/dotlottie-player.wasm?url';
+  import { markSplashSeen } from '../splash/gate';
+  import {
+    INTRO,
+    OUTRO,
+    REDUCED_MOTION_FRAME,
+    SPLASH_HARD_CAP_MS,
+    SPLASH_REDUCED_MS,
+  } from '../splash/markers';
+
+  const SKIP_KEYS = new Set(['Escape', 'Enter', ' ']);
+
+  function run(root: HTMLElement): void {
+    const canvas = root.querySelector('canvas');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let player: DotLottie | null = null;
+    let ready = false;
+    let phase: 'intro' | 'outro' = 'intro';
+    let done = false;
+    let cap = 0;
+
+    function finish(): void {
+      if (done) return;
+      done = true;
+      clearTimeout(cap);
+      removeEventListener('keydown', onKey);
+      let storage: Storage | null = null;
+      try {
+        storage = sessionStorage;
+      } catch {
+        /* storage unavailable */
+      }
+      markSplashSeen(storage);
+      root.removeAttribute('aria-busy');
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && root.contains(active)) active.blur();
+      const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-base')) || 0;
+      root.classList.add('splash-out');
+      setTimeout(() => {
+        root.remove();
+        player?.destroy();
+        player = null;
+      }, ms);
+    }
+
+    function playOutro(): void {
+      if (!player) return;
+      phase = 'outro';
+      player.setSegment(OUTRO[0], OUTRO[1]);
+      player.play();
+    }
+
+    function skip(): void {
+      if (reduced || !player || !ready) return finish();
+      if (phase === 'intro') playOutro();
+    }
+
+    function onKey(e: KeyboardEvent): void {
+      if (SKIP_KEYS.has(e.key)) {
+        e.preventDefault();
+        skip();
+      }
+    }
+
+    cap = window.setTimeout(finish, reduced ? SPLASH_REDUCED_MS : SPLASH_HARD_CAP_MS);
+    addEventListener('keydown', onKey);
+    root.addEventListener('click', skip);
+
+    try {
+      DotLottie.setWasmUrl(wasmUrl);
+      player = new DotLottie({
+        canvas: canvas!,
+        src: `${import.meta.env.BASE_URL}splash.lottie`,
+        autoplay: !reduced,
+        loop: false,
+        ...(reduced ? {} : { segment: [INTRO[0], INTRO[1]] as [number, number] }),
+      });
+      player.addEventListener('load', () => {
+        ready = true;
+        if (reduced) player?.setFrame(REDUCED_MOTION_FRAME);
+      });
+      player.addEventListener('complete', () => {
+        if (reduced) return;
+        if (phase === 'intro') playOutro();
+        else finish();
+      });
+      player.addEventListener('loadError', finish);
+    } catch {
+      finish();
+    }
+  }
+
+  const splash = document.querySelector<HTMLElement>('.splash');
+  if (splash && !document.documentElement.classList.contains('splash-seen')) run(splash);
+</script>

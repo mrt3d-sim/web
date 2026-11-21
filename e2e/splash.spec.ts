@@ -1,0 +1,97 @@
+import type { Locator } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+
+const frame = (canvas: Locator) => canvas.screenshot().then((b) => b.toString('base64'));
+
+test.use({ viewport: { width: 1280, height: 800 } });
+
+test('plays via local wasm, animates, ends within 3.5 s of navigation', async ({ page }) => {
+  const wasm: number[] = [];
+  page.on('response', (r) => {
+    const u = new URL(r.url());
+    if (u.origin === 'http://localhost:4321' && u.pathname.endsWith('.wasm')) wasm.push(r.status());
+  });
+  const start = Date.now();
+  await page.goto('/');
+  const splash = page.locator('.splash');
+  await expect(splash).toBeVisible();
+  await expect(splash).toHaveAttribute('role', 'region');
+  await expect(splash).toHaveAttribute('aria-label', 'Memuat');
+  const canvas = splash.locator('canvas');
+  await expect(canvas).toBeVisible();
+  const box = await canvas.boundingBox();
+  expect(box!.width).toBeGreaterThan(0);
+  const first = await frame(canvas);
+  await expect.poll(() => frame(canvas), { timeout: 2000, intervals: [100] }).not.toBe(first);
+  await expect(splash).toHaveCount(0, { timeout: 3500 });
+  expect(Date.now() - start).toBeLessThanOrEqual(3500);
+  await expect(page.locator('header')).toBeVisible();
+  expect(wasm.length).toBeGreaterThan(0);
+  expect(wasm.every((s) => s === 200)).toBe(true);
+});
+
+test('Escape skips the splash', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.splash')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.splash')).toHaveCount(0, { timeout: 2500 });
+});
+
+test('Lewati button skips the splash', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Lewati' }).click();
+  await expect(page.locator('.splash')).toHaveCount(0, { timeout: 2500 });
+});
+
+test('Skip button is English in EN mode', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('lang', 'en'));
+  await page.goto('/');
+  await expect(page.locator('.splash')).toHaveAttribute('aria-label', 'Loading');
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(page.locator('.splash')).toHaveCount(0, { timeout: 2500 });
+});
+
+test('not shown again in the same session', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.splash')).toHaveCount(0, { timeout: 2500 });
+  await page.reload();
+  await expect(page.locator('header')).toBeVisible();
+  await expect(page.locator('.splash')).toBeHidden();
+});
+
+test('missing lottie file still dismisses within 3.5 s', async ({ page }) => {
+  await page.route('**/splash.lottie', (r) => r.fulfill({ status: 404 }));
+  await page.goto('/');
+  await expect(page.locator('.splash')).toHaveCount(0, { timeout: 3500 });
+});
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('static frame, then dismisses', async ({ page }) => {
+    await page.goto('/');
+    const splash = page.locator('.splash');
+    const canvas = splash.locator('canvas');
+    await expect(canvas).toBeVisible();
+    await page.waitForTimeout(300);
+    const first = await frame(canvas);
+    let same = true;
+    const until = Date.now() + 700;
+    while (Date.now() < until) {
+      if ((await frame(canvas)) !== first) same = false;
+    }
+    expect(same).toBe(true);
+    await expect(splash).toHaveCount(0, { timeout: 3000 });
+  });
+});
+
+test.describe('no javascript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('splash is hidden', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.splash')).toBeHidden();
+    await expect(page.locator('header')).toBeVisible();
+  });
+});

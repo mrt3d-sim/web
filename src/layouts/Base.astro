@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { t } from '../i18n/catalog';
 import SignBand from '../components/SignBand.astro';
 import Footer from '../components/Footer.astro';
+import Splash from '../components/Splash.astro';
 
 const titleId = t('id', 'app.title');
 const titleEn = t('en', 'app.title');
@@ -20,7 +21,13 @@ const titleEn = t('en', 'app.title');
       data-i18n-id={t('id', 'meta.description')}
       data-i18n-en={t('en', 'meta.description')}
     />
+    <noscript><style>.splash{display:none!important}</style></noscript>
     <script is:inline>
+      try {
+        if (sessionStorage.getItem('splashSeen') === '1') document.documentElement.classList.add('splash-seen');
+      } catch {
+        /* storage unavailable: show splash */
+      }
       try {
         const l = localStorage.getItem('lang') === 'en' ? 'en' : 'id';
         const d = document.documentElement;
@@ -35,6 +42,7 @@ const titleEn = t('en', 'app.title');
     </script>
   </head>
   <body>
+    <Splash />
     <SignBand />
     <slot />
     <Footer />

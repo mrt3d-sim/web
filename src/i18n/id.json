@@ -67,5 +67,7 @@
   "why.title": "Mengapa dibuat",
   "why.body": "Proyek ini adalah konsep untuk memperlihatkan bagaimana sistem tingkat stasiun dapat dirancang: simulator, broker pesan, API, serta klien 3D dan 2D. Semua data dihasilkan simulator, dan proyek ini bukan alat untuk dipakai di lapangan.",
   "how.title": "Cara kerjanya",
-  "how.body": "Simulator Go menerbitkan kejadian ke RabbitMQ. API Go + Gin meneruskannya lewat WebSocket ke dasbor dan penampil 3D. Kontrak ditulis dalam OpenAPI dan AsyncAPI, dan semuanya berjalan lokal di satu laptop dengan docker compose."
+  "how.body": "Simulator Go menerbitkan kejadian ke RabbitMQ. API Go + Gin meneruskannya lewat WebSocket ke dasbor dan penampil 3D. Kontrak ditulis dalam OpenAPI dan AsyncAPI, dan semuanya berjalan lokal di satu laptop dengan docker compose.",
+  "splash.skip": "Lewati",
+  "splash.loading": "Memuat"
 }
