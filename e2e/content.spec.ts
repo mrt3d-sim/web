@@ -56,3 +56,38 @@ test('page has no horizontal overflow', async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+for (const viewport of [
+  { width: 1280, height: 800 },
+  { width: 1440, height: 900 },
+]) {
+  test.describe(`architecture diagram legibility ${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport });
+
+    test('text renders at 12 px or larger and labels do not collide', async ({ page }) => {
+      const result = await page.evaluate(() => {
+        const svg = document.querySelector<SVGSVGElement>('[data-testid=arch-diagram]')!;
+        const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+        const visible = [...svg.querySelectorAll<SVGTextElement>('text')].filter((el) => el.getClientRects().length > 0);
+        const sizes = visible.map((el) => parseFloat(getComputedStyle(el).fontSize) * scale);
+        const box = (el: Element) => el.getBoundingClientRect();
+        const hit = (a: DOMRect, b: DOMRect) =>
+          a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const labels = visible.filter((el) => el.classList.contains('edge-label'));
+        const overlaps: string[] = [];
+        labels.forEach((a, i) => {
+          labels.slice(i + 1).forEach((b) => {
+            if (hit(box(a), box(b))) overlaps.push(`${a.textContent} x ${b.textContent}`);
+          });
+          svg.querySelectorAll('.box').forEach((n) => {
+            if (hit(box(a), box(n))) overlaps.push(`${a.textContent} x node`);
+          });
+        });
+        return { count: visible.length, min: Math.min(...sizes), overlaps };
+      });
+      expect(result.count).toBeGreaterThan(20);
+      expect(result.min).toBeGreaterThanOrEqual(12);
+      expect(result.overlaps).toEqual([]);
+    });
+  });
+}
