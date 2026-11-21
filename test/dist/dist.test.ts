@@ -1,0 +1,78 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const DIST = join(import.meta.dirname, '..', '..', 'dist');
+const DISCLAIMER_ID = 'Konsep/demo — bukan produk resmi MRT Jakarta; data disimulasikan.';
+const DISCLAIMER_EN = 'Concept/demo — not an official MRT Jakarta product; data simulated.';
+
+const walk = (dir: string): string[] =>
+  readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : [path];
+  });
+
+const files = existsSync(DIST) ? walk(DIST) : [];
+const html = files.filter((f) => extname(f) === '.html');
+const js = files.filter((f) => ['.js', '.mjs'].includes(extname(f)));
+const css = files.filter((f) => extname(f) === '.css');
+const own = [...html, ...css, ...js];
+const read = (f: string) => readFileSync(f, 'utf8');
+const index = existsSync(join(DIST, 'index.html')) ? read(join(DIST, 'index.html')) : '';
+
+describe('dist output (WEB-07, NFR-17)', () => {
+  it('has index.html and healthz', () => {
+    expect(existsSync(join(DIST, 'index.html'))).toBe(true);
+    expect(read(join(DIST, 'healthz')).trim()).toBe('ok');
+  });
+
+  it('ships the splash and the wasm locally', () => {
+    expect(existsSync(join(DIST, 'splash.lottie'))).toBe(true);
+    expect(files.some((f) => f.endsWith('.wasm'))).toBe(true);
+  });
+
+  it('is Indonesian by default with disclaimers in raw HTML', () => {
+    expect(index).toContain('<html lang="id"');
+    expect(index).toContain(DISCLAIMER_ID);
+    expect(index).toContain(DISCLAIMER_EN);
+  });
+
+  it('has no WebSocket, XHR, backend port or API path in any file', () => {
+    for (const f of own) {
+      const text = read(f);
+      expect(text, f).not.toMatch(/new\s+WebSocket/);
+      expect(text, f).not.toContain('XMLHttpRequest');
+      expect(text, f).not.toContain(':8080');
+      expect(text, f).not.toContain('/api/v1');
+      expect(text, f).not.toContain('jakartamrt.co.id/api');
+    }
+  });
+
+  it('has no fetch in HTML or CSS; bundles only fetch same-origin literals', () => {
+    for (const f of [...html, ...css]) expect(read(f), f).not.toContain('fetch(');
+    for (const f of js) {
+      const text = read(f);
+      expect(text, f).not.toMatch(/fetch\(\s*["'`]https?:/);
+    }
+  });
+
+  it('loads no resource from another origin', () => {
+    expect(index).not.toMatch(/<script[^>]+src=["']?(https?:)?\/\//i);
+    expect(index).not.toMatch(/<link[^>]+href=["']?(https?:)?\/\//i);
+    expect(index).not.toMatch(/<img[^>]+src=["']?(https?:)?\/\//i);
+    for (const f of [...html, ...css, ...js]) {
+      const text = read(f);
+      expect(text, f).not.toContain('fonts.googleapis');
+      expect(text, f).not.toContain('fonts.gstatic');
+    }
+    for (const f of css) expect(read(f), f).not.toMatch(/url\(\s*["']?https?:/);
+  });
+
+  it('only references jakartamrt.co.id as anchor hrefs', () => {
+    for (const f of html) {
+      const stripped = read(f).replace(/href="https:\/\/www\.jakartamrt\.co\.id\/[^"]*"/g, '');
+      expect(stripped, f).not.toContain('jakartamrt.co.id');
+    }
+    for (const f of [...css, ...js]) expect(read(f), f).not.toContain('jakartamrt.co.id');
+  });
+});
