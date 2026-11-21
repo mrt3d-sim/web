@@ -1,0 +1,103 @@
+---
+import { formatAccessed, STATION_FACTS } from '../data/station-facts';
+import { t } from '../i18n/catalog';
+import type { Lang } from '../i18n/lang';
+import T from './T.astro';
+
+const LANGS: readonly Lang[] = ['id', 'en'];
+---
+
+<section id="facts" class="facts" aria-labelledby="facts-title">
+  <h2 id="facts-title" class="title"><T k="facts.title" /></h2>
+  <p class="intro"><T k="facts.intro" /></p>
+  <dl class="list">
+    {
+      STATION_FACTS.map((f) => {
+        const v = f.value;
+        return (
+        <div class="row" data-testid="fact-row" data-fact={f.id}>
+          <dt class="label"><T k={f.labelKey} /></dt>
+          <dd class="value">
+            {typeof v === 'object' ? (
+              LANGS.map((lang) => (
+                <span data-lang={lang} lang={lang}>
+                  {v[lang]}
+                </span>
+              ))
+            ) : (
+              <span data-i18n-always>{String(v)}</span>
+            )}
+            <span class="meta">
+              <a href={f.source} target="_blank" rel="noopener">
+                <T k="facts.source" />
+              </a>
+              {f.note === 'owner-capture' &&
+                LANGS.map((lang) => (
+                  <span data-lang={lang} lang={lang}>
+                    {' · '}
+                    {t(lang, 'facts.accessed', { date: formatAccessed(f.accessed, lang) })}
+                  </span>
+                ))}
+            </span>
+          </dd>
+        </div>
+        );
+      })
+    }
+  </dl>
+</section>
+
+<style>
+  .facts {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-5);
+  }
+  .title {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1-line);
+    margin-bottom: var(--space-3);
+  }
+  .intro {
+    max-width: 72ch;
+    margin: 0 0 var(--space-4);
+  }
+  .list {
+    margin: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-md);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) 2fr;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--color-divider);
+  }
+  .row:first-child {
+    border-top: 0;
+  }
+  .label {
+    color: var(--color-text-muted);
+    font-size: var(--text-ui);
+    line-height: var(--text-ui-line);
+  }
+  .value {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .meta {
+    font-size: var(--text-small);
+    line-height: var(--text-small-line);
+    color: var(--color-text-muted);
+  }
+  @media (max-width: 640px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+  }
+</style>
