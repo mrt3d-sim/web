@@ -37,7 +37,9 @@ for (const viewport of VIEWPORTS) {
           });
         });
         expect(occluded).toBe(false);
-        await page.screenshot({ path: `test-results/disclaimer-${viewport.width}x${viewport.height}-${lang}.png` });
+        await page.screenshot({
+          path: `test-results/disclaimer-${viewport.width}x${viewport.height}-${lang}.png`,
+        });
       });
 
       test('header stays pinned after scrolling and does not overflow', async ({ page }) => {
@@ -86,6 +88,20 @@ test('sign band has logo with alt and 3px queue-line rule', async ({ page }) => 
   await expect(logo).toHaveAttribute('alt', 'MRT Jakarta');
   expect((await logo.boundingBox())!.height).toBeGreaterThanOrEqual(24);
   await expect(page.locator('header .sign-band')).toHaveCSS('height', '56px');
+  const rule = page.locator('header .rule');
+  await expect(rule).toHaveCSS('height', '3px');
+  await expect(rule).toHaveCSS('background-color', 'rgb(245, 198, 98)');
+});
+
+test('language toggle focus ring is white on the sign band', async ({ page }) => {
+  await skipSplash(page);
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  const focused = page.locator('.sign-band :focus-visible');
+  await expect(focused).toHaveCount(1);
+  await expect(focused).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
+  await expect(focused).toHaveCSS('outline-width', '2px');
+  await expect(focused).toHaveCSS('outline-offset', '2px');
 });
 
 test('meta description follows the language toggle', async ({ page }) => {

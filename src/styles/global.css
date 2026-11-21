@@ -40,3 +40,7 @@ html[lang='id'] [data-lang='en'],
 html[lang='en'] [data-lang='id'] {
   display: none;
 }
+
+.sign-band :focus-visible {
+  outline-color: var(--color-on-sign);
+}
