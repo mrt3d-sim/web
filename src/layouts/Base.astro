@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import { t } from '../i18n/catalog';
+import SignBand from '../components/SignBand.astro';
+import Footer from '../components/Footer.astro';
 
 const titleId = t('id', 'app.title');
 const titleEn = t('en', 'app.title');
@@ -11,19 +13,30 @@ const titleEn = t('en', 'app.title');
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titleId}</title>
-    <meta name="description" content={t('id', 'meta.description')} />
+    <meta
+      name="description"
+      content={t('id', 'meta.description')}
+      data-i18n-attr="content"
+      data-i18n-id={t('id', 'meta.description')}
+      data-i18n-en={t('en', 'meta.description')}
+    />
     <script is:inline>
       try {
         const l = localStorage.getItem('lang') === 'en' ? 'en' : 'id';
         const d = document.documentElement;
         d.lang = l;
         document.title = l === 'en' ? d.dataset.titleEn : d.dataset.titleId;
+        const m = document.querySelector('meta[name=description]');
+        const c = m && m.getAttribute('data-i18n-' + l);
+        if (c) m.setAttribute('content', c);
       } catch {
         /* storage unavailable */
       }
     </script>
   </head>
   <body>
+    <SignBand />
     <slot />
+    <Footer />
   </body>
 </html>
