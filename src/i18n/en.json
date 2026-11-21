@@ -37,7 +37,7 @@
   "arch.node.web": "Website",
   "arch.tech.web": "Astro, static",
   "arch.node.apiDocs": "API docs",
-  "arch.tech.apiDocs": "Astro Starlight + Scalar",
+  "arch.tech.apiDocs": "Starlight + Scalar",
   "arch.edge.deltas": "Deltas + snapshot",
   "arch.edge.events": "Events",
   "arch.edge.commands": "Commands",

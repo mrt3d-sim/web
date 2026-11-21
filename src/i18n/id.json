@@ -37,7 +37,7 @@
   "arch.node.web": "Situs web",
   "arch.tech.web": "Astro, statis",
   "arch.node.apiDocs": "Dokumentasi API",
-  "arch.tech.apiDocs": "Astro Starlight + Scalar",
+  "arch.tech.apiDocs": "Starlight + Scalar",
   "arch.edge.deltas": "Delta + snapshot",
   "arch.edge.events": "Kejadian",
   "arch.edge.commands": "Perintah",

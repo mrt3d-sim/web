@@ -4,17 +4,17 @@ import { t } from '../i18n/catalog';
 import type { Lang } from '../i18n/lang';
 import T from './T.astro';
 
-const W = 150;
+const W = 136;
 const H = 64;
 const POS: Record<ArchNodeId, { x: number; y: number }> = {
-  simulator: { x: 10, y: 150 },
-  rabbitmq: { x: 320, y: 150 },
-  api: { x: 630, y: 150 },
-  postgresql: { x: 630, y: 310 },
-  dashboard: { x: 960, y: 20 },
-  viewer: { x: 960, y: 150 },
-  'api-docs': { x: 960, y: 310 },
-  web: { x: 1240, y: 150 },
+  simulator: { x: 8, y: 150 },
+  rabbitmq: { x: 262, y: 150 },
+  api: { x: 516, y: 150 },
+  postgresql: { x: 516, y: 300 },
+  dashboard: { x: 770, y: 20 },
+  viewer: { x: 770, y: 150 },
+  'api-docs': { x: 770, y: 300 },
+  web: { x: 1008, y: 150 },
 };
 const LANGS: readonly Lang[] = ['id', 'en'];
 const centre = (id: ArchNodeId) => ({ x: POS[id].x + W / 2, y: POS[id].y + H / 2 });
@@ -66,7 +66,7 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
   <svg
     class="diagram"
     data-testid="arch-diagram"
-    viewBox="0 0 1400 400"
+    viewBox="0 0 1152 390"
     role="img"
     aria-label={t('id', 'architecture.diagram.label')}
     data-i18n-attr="aria-label"
@@ -168,13 +168,13 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
   .node-name {
     fill: var(--color-text);
     font-family: var(--font-display);
-    font-size: 17px;
+    font-size: var(--text-ui);
     font-weight: 600;
   }
   .node-tech {
     fill: var(--color-text-muted);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: var(--text-small);
   }
   .line {
     stroke: var(--color-text-muted);
@@ -189,7 +189,7 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
   .edge-label {
     fill: var(--color-text);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: var(--text-small);
     paint-order: stroke;
     stroke: var(--color-surface);
     stroke-width: 4px;
