@@ -1,0 +1,104 @@
+:root {
+  --color-brand-blue: #24478c;
+  --color-brand-green: #4aab48;
+  --color-primary: #0055b8;
+  --color-on-primary: #ffffff;
+  --color-sign: #111721;
+  --color-on-sign: #ffffff;
+  --color-on-sign-muted: #a9b4c4;
+  --color-queue-line: #f5c662;
+  --color-bg: #f4f6f8;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-text: #1c252e;
+  --color-text-muted: #637381;
+  --color-divider: #dfe3e8;
+  --color-control-border: #7a8797;
+  --color-focus: #0055b8;
+  --color-link: #0055b8;
+
+  --color-status-ok-text: #0f7616;
+  --color-status-warn-text: #a15300;
+  --color-status-bad-text: #b51b15;
+  --color-status-info-text: #0059a1;
+  --color-ok-tint: #e2fad1;
+  --color-warn-tint: #fdf1ca;
+  --color-bad-tint: #fbdfce;
+  --color-info-tint: #cafdf5;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-pill: 999px;
+  --shadow-raised: 0 1px 2px rgb(20 26 33 / 0.12), 0 4px 12px rgb(20 26 33 / 0.08);
+
+  --font-display: 'Barlow', system-ui, sans-serif;
+  --font-body: 'Public Sans Variable', system-ui, sans-serif;
+
+  --text-display: 48px;
+  --text-display-line: 52px;
+  --text-h1: 36px;
+  --text-h1-line: 42px;
+  --text-h2: 24px;
+  --text-h2-line: 30px;
+  --text-h3: 18px;
+  --text-h3-line: 24px;
+  --text-body: 16px;
+  --text-body-line: 24px;
+  --text-ui: 14px;
+  --text-ui-line: 20px;
+  --text-small: 12px;
+  --text-small-line: 16px;
+  --text-stat: 28px;
+  --text-stat-line: 32px;
+  --text-clock: 21px;
+  --text-clock-line: 24px;
+
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --motion-highlight: 600ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-primary: #84a9ff;
+    --color-on-primary: #111721;
+    --color-bg: #111721;
+    --color-surface: #1a2230;
+    --color-surface-raised: #232d3e;
+    --color-text: #f4f6f8;
+    --color-text-muted: #a9b4c4;
+    --color-divider: #2a3447;
+    --color-control-border: #7d8ba3;
+    --color-focus: #84a9ff;
+    --color-link: #84a9ff;
+
+    --color-status-ok-text: #91e374;
+    --color-status-warn-text: #f5c662;
+    --color-status-bad-text: #e8866d;
+    --color-status-info-text: #62daf5;
+
+    --shadow-raised: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+    --motion-highlight: 0ms;
+  }
+}
