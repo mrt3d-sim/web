@@ -31,13 +31,13 @@ const LANGS: readonly Lang[] = ['id', 'en'];
               <a href={f.source} target="_blank" rel="noopener">
                 <T k="facts.source" />
               </a>
-              {f.note === 'owner-capture' &&
-                LANGS.map((lang) => (
-                  <span data-lang={lang} lang={lang}>
-                    {' · '}
-                    {t(lang, 'facts.accessed', { date: formatAccessed(f.accessed, lang) })}
-                  </span>
-                ))}
+              {LANGS.map((lang) => (
+                <span data-lang={lang} lang={lang}>
+                  {' · '}
+                  {t(lang, 'facts.accessed', { date: formatAccessed(f.accessed, lang) })}
+                  {f.note === 'owner-capture' && ` · ${t(lang, 'facts.ownerCapture')}`}
+                </span>
+              ))}
             </span>
           </dd>
         </div>

@@ -38,16 +38,30 @@ test('every station fact row has a public MRT Jakarta source and accessed date',
   expect(await rows.count()).toBeGreaterThanOrEqual(10);
   for (const row of await rows.all()) {
     await expect(row.locator('a[href^="https://www.jakartamrt.co.id/"]')).toHaveCount(1);
-    await expect(row).toContainText('19 Nov 2026');
+    await expect(row).toContainText('Diakses 19 Nov 2026');
   }
   await expect(page.locator('#facts')).not.toContainText(/metromini|tentang stasiun/i);
 });
 
-test('English toggle changes section titles and facts text', async ({ page }) => {
-  await expect(page.locator('#what h2')).toHaveText('Apa ini', { useInnerText: true });
+test('facts show the accessed date in English too', async ({ page }) => {
   await page.getByRole('radio', { name: 'English' }).click();
-  await expect(page.locator('#what h2')).toHaveText('What it is', { useInnerText: true });
-  await expect(page.locator('#architecture h2')).toHaveText('Architecture', { useInnerText: true });
+  for (const row of await page.locator('#facts [data-testid=fact-row]').all()) {
+    await expect(row).toContainText('Accessed 19 Nov 2026');
+    await expect(row.locator('a[href^="https://www.jakartamrt.co.id/"]')).toHaveCount(1);
+  }
+});
+
+test('English toggle changes section titles and facts text', async ({ page }) => {
+  await expect(page.locator('#what h2')).toHaveText('Apa ini', {
+    useInnerText: true,
+  });
+  await page.getByRole('radio', { name: 'English' }).click();
+  await expect(page.locator('#what h2')).toHaveText('What it is', {
+    useInnerText: true,
+  });
+  await expect(page.locator('#architecture h2')).toHaveText('Architecture', {
+    useInnerText: true,
+  });
   await expect(page.locator('#facts')).toContainText('owner capture of the public page');
   await expect(page.getByTestId('arch-diagram')).toHaveAttribute('aria-label', /Architecture diagram/);
 });
@@ -61,33 +75,42 @@ for (const viewport of [
   { width: 1280, height: 800 },
   { width: 1440, height: 900 },
 ]) {
-  test.describe(`architecture diagram legibility ${viewport.width}x${viewport.height}`, () => {
-    test.use({ viewport });
+  for (const lang of ['id', 'en'] as const) {
+    test.describe(`architecture diagram legibility ${viewport.width}x${viewport.height} ${lang}`, () => {
+      test.use({ viewport });
 
-    test('text renders at 12 px or larger and labels do not collide', async ({ page }) => {
-      const result = await page.evaluate(() => {
-        const svg = document.querySelector<SVGSVGElement>('[data-testid=arch-diagram]')!;
-        const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
-        const visible = [...svg.querySelectorAll<SVGTextElement>('text')].filter((el) => el.getClientRects().length > 0);
-        const sizes = visible.map((el) => parseFloat(getComputedStyle(el).fontSize) * scale);
-        const box = (el: Element) => el.getBoundingClientRect();
-        const hit = (a: DOMRect, b: DOMRect) =>
-          a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-        const labels = visible.filter((el) => el.classList.contains('edge-label'));
-        const overlaps: string[] = [];
-        labels.forEach((a, i) => {
-          labels.slice(i + 1).forEach((b) => {
-            if (hit(box(a), box(b))) overlaps.push(`${a.textContent} x ${b.textContent}`);
-          });
-          svg.querySelectorAll('.box').forEach((n) => {
-            if (hit(box(a), box(n))) overlaps.push(`${a.textContent} x node`);
-          });
-        });
-        return { count: visible.length, min: Math.min(...sizes), overlaps };
+      test.beforeEach(async ({ page }) => {
+        await page.addInitScript((l) => localStorage.setItem('lang', l), lang);
+        await page.goto('/');
       });
-      expect(result.count).toBeGreaterThan(20);
-      expect(result.min).toBeGreaterThanOrEqual(12);
-      expect(result.overlaps).toEqual([]);
+
+      test('text renders at 12 px or larger and labels do not collide', async ({ page }) => {
+        const result = await page.evaluate(() => {
+          const svg = document.querySelector<SVGSVGElement>('[data-testid=arch-diagram]')!;
+          const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+          const visible = [...svg.querySelectorAll<SVGTextElement>('text')].filter(
+            (el) => el.getClientRects().length > 0,
+          );
+          const sizes = visible.map((el) => parseFloat(getComputedStyle(el).fontSize) * scale);
+          const box = (el: Element) => el.getBoundingClientRect();
+          const hit = (a: DOMRect, b: DOMRect) =>
+            a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          const labels = visible.filter((el) => el.classList.contains('edge-label'));
+          const overlaps: string[] = [];
+          labels.forEach((a, i) => {
+            labels.slice(i + 1).forEach((b) => {
+              if (hit(box(a), box(b))) overlaps.push(`${a.textContent} x ${b.textContent}`);
+            });
+            svg.querySelectorAll('.box').forEach((n) => {
+              if (hit(box(a), box(n))) overlaps.push(`${a.textContent} x node`);
+            });
+          });
+          return { count: visible.length, min: Math.min(...sizes), overlaps };
+        });
+        expect(result.count).toBeGreaterThan(20);
+        expect(result.min).toBeGreaterThanOrEqual(12);
+        expect(result.overlaps).toEqual([]);
+      });
     });
-  });
+  }
 }
