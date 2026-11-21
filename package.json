@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "e2e": "playwright test",
+    "test:dist": "pnpm build && vitest run --config vitest.dist.config.ts",
     "sync:upstream": "node scripts/sync-upstream.ts",
     "sync:upstream:check": "node scripts/sync-upstream.ts --check"
   },
