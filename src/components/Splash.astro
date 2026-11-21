@@ -38,6 +38,13 @@ import T from './T.astro';
     color: var(--color-sign);
     opacity: 1;
     transition: opacity var(--motion-base) var(--ease-exit);
+    animation: splash-fallback 0s linear 3.2s forwards;
+  }
+  @keyframes splash-fallback {
+    to {
+      visibility: hidden;
+      pointer-events: none;
+    }
   }
   .splash.splash-out {
     opacity: 0;
@@ -95,7 +102,7 @@ import T from './T.astro';
     let done = false;
     let cap = 0;
 
-    function finish(): void {
+    function finish(instant = false): void {
       if (done) return;
       done = true;
       clearTimeout(cap);
@@ -116,7 +123,7 @@ import T from './T.astro';
         root.remove();
         player?.destroy();
         player = null;
-      }, ms);
+      }, instant ? 0 : ms);
     }
 
     function playOutro(): void {
@@ -138,7 +145,7 @@ import T from './T.astro';
       }
     }
 
-    cap = window.setTimeout(finish, reduced ? SPLASH_REDUCED_MS : SPLASH_HARD_CAP_MS);
+    cap = window.setTimeout(() => finish(true), reduced ? SPLASH_REDUCED_MS : SPLASH_HARD_CAP_MS);
     addEventListener('keydown', onKey);
     root.addEventListener('click', skip);
 
@@ -160,7 +167,7 @@ import T from './T.astro';
         if (phase === 'intro') playOutro();
         else finish();
       });
-      player.addEventListener('loadError', finish);
+      player.addEventListener('loadError', () => finish(true));
     } catch {
       finish();
     }
