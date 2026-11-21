@@ -9,5 +9,12 @@
   "lang.short.en": "EN",
   "meta.description": "Simulasi 3D Stasiun MRT Jakarta Bundaran HI: apa, mengapa, dan bagaimana. Konsep/demo dengan data simulasi.",
   "brand.logo.alt": "MRT Jakarta",
-  "footer.note": "Simulasi Stasiun 3D"
+  "footer.note": "Simulasi Stasiun 3D",
+  "links.title": "Buka aplikasi",
+  "links.dashboard.name": "Dasbor",
+  "links.dashboard.desc": "Panel operasi 2D: headway, beban peron, fasilitas, dan kontrol simulasi.",
+  "links.viewer.name": "Penampil 3D",
+  "links.viewer.desc": "Stasiun, kereta, dan kepadatan penumpang dalam 3D.",
+  "links.apiDocs.name": "Dokumentasi API",
+  "links.apiDocs.desc": "Referensi OpenAPI dan AsyncAPI beserta panduan."
 }

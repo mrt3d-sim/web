@@ -9,5 +9,12 @@
   "lang.short.en": "EN",
   "meta.description": "3D simulation of the Bundaran HI MRT Jakarta station: what, why and how. Concept/demo with simulated data.",
   "brand.logo.alt": "MRT Jakarta",
-  "footer.note": "3D Station Simulation"
+  "footer.note": "3D Station Simulation",
+  "links.title": "Open the apps",
+  "links.dashboard.name": "Dashboard",
+  "links.dashboard.desc": "2D ops panel: headway, platform load, facilities and simulation controls.",
+  "links.viewer.name": "3D viewer",
+  "links.viewer.desc": "The station, trains and crowd density in 3D.",
+  "links.apiDocs.name": "API docs",
+  "links.apiDocs.desc": "OpenAPI and AsyncAPI reference with guides."
 }
