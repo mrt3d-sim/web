@@ -1,17 +1,17 @@
 ---
-import '../styles/global.css';
+import Base from '../layouts/Base.astro';
+import LanguageToggle from '../components/LanguageToggle.astro';
+import T from '../components/T.astro';
+import { t } from '../i18n/catalog';
 ---
 
-<html lang="id">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Simulasi Stasiun 3D</title>
-  </head>
-  <body>
-    <main>
-      <h1>Simulasi Stasiun 3D</h1>
-      <p>Konsep/demo — bukan produk resmi MRT Jakarta; data disimulasikan.</p>
-    </main>
-  </body>
-</html>
+<Base>
+  <main>
+    <h1><T k="app.title" /></h1>
+    <LanguageToggle />
+    <p>
+      <span data-lang="id" lang="id">{t('id', 'disclaimer.id')}</span>
+      <span data-i18n-always lang="en">{t('en', 'disclaimer.en')}</span>
+    </p>
+  </main>
+</Base>

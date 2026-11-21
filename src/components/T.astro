@@ -1,0 +1,12 @@
+---
+import { t, type MessageKey } from '../i18n/catalog';
+
+interface Props {
+  k: MessageKey;
+  params?: Record<string, string | number>;
+}
+
+const { k, params } = Astro.props;
+---
+
+<span data-lang="id" lang="id">{t('id', k, params)}</span><span data-lang="en" lang="en">{t('en', k, params)}</span>
