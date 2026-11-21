@@ -12,9 +12,12 @@ Full MacBook bootstrap (Homebrew, Node, pnpm, gh, folder layout): see
    cd web
    git config user.name didapatria && git config user.email didapatria3@gmail.com
    ```
-2. Tools: `brew install node@24 pnpm`. node@24 is keg-only: add `/opt/homebrew/opt/node@24/bin` to PATH (see the platform guide). Astro version is pinned in Phase 1 via `package.json`; no global npm installs (use `pnpm dlx` or project devDependencies, planned).
-3. Env: `cp .env.example .env` and adjust link targets if needed.
-4. Install and run (planned — Phase 1): `pnpm install && pnpm dev` then open http://localhost:4321.
-5. Standalone: `pnpm build && pnpm preview`; no backend required.
+2. Tools: Node 26 and pnpm via Homebrew (`brew install node pnpm`). Homebrew Node 26 ships no corepack, so install pnpm with brew; the repo pins `pnpm@11.9.0` in `package.json`. No global npm installs.
+3. Env: `cp .env.example .env` and adjust link targets if needed (defaults are the local ports).
+4. Install: `pnpm install`.
+5. Splash asset (only when it changes upstream): `pnpm sync:upstream` copies `splash.lottie` from `../assets`; run `git lfs pull` there first. `pnpm sync:upstream:check` verifies it.
+6. Develop: `pnpm dev`, then open http://localhost:4321.
+7. Standalone: `pnpm build && pnpm preview`; no backend required. `pnpm test:dist` guards the build output.
+8. Docker: from `../platform`, `docker compose --profile web up -d --build web`; page at http://127.0.0.1:4321, health at `/healthz`. Stop with `docker compose --profile web down`.
 
-Verify the skeleton today: `bash ../platform/scripts/check-doc.sh CLAUDE.md Purpose Stack Commands Contracts Rules Requirements`.
+Verify everything: `pnpm lint && pnpm check && pnpm test && pnpm test:dist && pnpm e2e`.

@@ -19,17 +19,19 @@ Disclaimer on every page, without scrolling: "Concept/demo — not an official M
 
 ## Commands
 
-All planned — Phase 1 (no product code exists yet).
-
 ```bash
-pnpm install          # planned — Phase 1
-pnpm dev              # planned — Phase 1: Astro dev server on :4321
-pnpm lint             # planned — Phase 1
-pnpm check            # planned — Phase 1: astro check (types)
-pnpm test             # planned — Phase 1: i18n key parity + sources check
-pnpm build            # planned — Phase 1: static output in dist/
-pnpm preview          # planned — Phase 1: serve dist/ (standalone mode)
-bash ../platform/scripts/check-secrets.sh .   # works today
+pnpm install              # install dependencies
+pnpm dev                  # Astro dev server on :4321
+pnpm lint                 # eslint
+pnpm check                # astro check (types)
+pnpm test                 # unit tests: i18n key parity, facts sources, links, tokens
+pnpm build                # static output in dist/
+pnpm preview              # serve dist/ on :4321 (standalone mode)
+pnpm test:dist            # build, then guard dist/ (no fetch/WebSocket/backend, local assets)
+pnpm e2e                  # Playwright (needs a prior pnpm build; previews dist/)
+pnpm sync:upstream        # copy splash.lottie from ../assets (needs git lfs pull)
+pnpm sync:upstream:check  # fail if public/splash.lottie differs from ../assets
+bash ../platform/scripts/check-secrets.sh .   # secrets scan
 ```
 
 ## Contracts
