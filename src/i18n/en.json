@@ -1,0 +1,11 @@
+{
+  "app.title": "3D Station Simulation",
+  "disclaimer.id": "Konsep/demo — bukan produk resmi MRT Jakarta; data disimulasikan.",
+  "disclaimer.en": "Concept/demo — not an official MRT Jakarta product; data simulated.",
+  "lang.group": "Language",
+  "lang.id": "Bahasa Indonesia",
+  "lang.en": "English",
+  "lang.short.id": "ID",
+  "lang.short.en": "EN",
+  "meta.description": "3D simulation of the Bundaran HI MRT Jakarta station: what, why and how. Concept/demo with simulated data."
+}
