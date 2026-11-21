@@ -1,0 +1,90 @@
+---
+import { readLinks } from '../config/links';
+import T from './T.astro';
+
+const links = readLinks(import.meta.env);
+const cards = [
+  { id: 'dashboard', href: links.dashboard },
+  { id: 'viewer', href: links.viewer },
+  { id: 'api-docs', href: links.apiDocs },
+] as const;
+---
+
+<section id="links" class="links" aria-labelledby="links-title">
+  <h2 id="links-title" class="title"><T k="links.title" /></h2>
+  <ul class="cards">
+    {
+      cards.map((c) => (
+        <li>
+          <a class="card" href={c.href} data-testid={`link-${c.id}`}>
+            <span class="name">
+              {c.id === 'dashboard' && <T k="links.dashboard.name" />}
+              {c.id === 'viewer' && <T k="links.viewer.name" />}
+              {c.id === 'api-docs' && <T k="links.apiDocs.name" />}
+            </span>
+            <span class="desc">
+              {c.id === 'dashboard' && <T k="links.dashboard.desc" />}
+              {c.id === 'viewer' && <T k="links.viewer.desc" />}
+              {c.id === 'api-docs' && <T k="links.apiDocs.desc" />}
+            </span>
+            <span class="url" data-i18n-always>{c.href}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .links {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-5);
+  }
+  .title {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1-line);
+    margin-bottom: var(--space-4);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-raised);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .card:hover {
+    border-color: var(--color-primary);
+  }
+  .name {
+    font-family: var(--font-display);
+    font-size: var(--text-h2);
+    line-height: var(--text-h2-line);
+    font-weight: 600;
+    color: var(--color-link);
+  }
+  .desc {
+    max-width: 72ch;
+  }
+  .url {
+    margin-top: auto;
+    font-size: var(--text-small);
+    line-height: var(--text-small-line);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+</style>
