@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import en from '../src/i18n/en.json';
 import id from '../src/i18n/id.json';
-import { t } from '../src/i18n/catalog';
+import { t, type MessageKey } from '../src/i18n/catalog';
 
 const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
 const keys = Object.keys(id);
@@ -57,6 +57,10 @@ describe('t', () => {
 
   it('throws on unknown key', () => {
     expect(() => t('id', 'nope.nope' as never)).toThrow();
+  });
+
+  it('rejects inherited object keys', () => {
+    expect(() => t('id', 'constructor' as MessageKey)).toThrow();
   });
 
   it('substitutes params', () => {
