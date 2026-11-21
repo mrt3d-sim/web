@@ -60,5 +60,12 @@
   "facts.firstLast": "Keberangkatan pertama / terakhir",
   "facts.departures": "Keberangkatan per hari",
   "facts.peakHeadway": "Headway jam sibuk pagi",
-  "facts.exits": "Pintu keluar"
+  "facts.exits": "Pintu keluar",
+  "hero.lede": "Simulasi 3D stasiun MRT Jakarta Bundaran HI: apa, mengapa, dan bagaimana.",
+  "what.title": "Apa ini",
+  "what.body": "Simulasi Stasiun 3D menampilkan stasiun Bundaran HI Bank Jakarta dalam 3D. Kereta tiba, penumpang bergerak, dan kejadian seperti gangguan fasilitas dapat dipicu. Dasbor 2D menampilkan kondisi yang sama sebagai angka dan peringatan.",
+  "why.title": "Mengapa dibuat",
+  "why.body": "Proyek ini adalah konsep untuk memperlihatkan bagaimana sistem tingkat stasiun dapat dirancang: simulator, broker pesan, API, serta klien 3D dan 2D. Semua data dihasilkan simulator, dan proyek ini bukan alat untuk dipakai di lapangan.",
+  "how.title": "Cara kerjanya",
+  "how.body": "Simulator Go menerbitkan kejadian ke RabbitMQ. API Go + Gin meneruskannya lewat WebSocket ke dasbor dan penampil 3D. Kontrak ditulis dalam OpenAPI dan AsyncAPI, dan semuanya berjalan lokal di satu laptop dengan docker compose."
 }

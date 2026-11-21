@@ -41,7 +41,6 @@ for (const viewport of VIEWPORTS) {
       });
 
       test('header stays pinned after scrolling and does not overflow', async ({ page }) => {
-        await page.addStyleTag({ content: 'main{min-height:3000px}' });
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         await expect(page.getByTestId('disclaimer').getByText(DISCLAIMER_EN, { exact: true })).toBeInViewport({
           ratio: 1,

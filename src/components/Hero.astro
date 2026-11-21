@@ -1,0 +1,27 @@
+---
+import T from './T.astro';
+---
+
+<section class="hero">
+  <h1 class="title"><T k="app.title" /></h1>
+  <p class="lede"><T k="hero.lede" /></p>
+</section>
+
+<style>
+  .hero {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-7) var(--space-5) var(--space-5);
+  }
+  .title {
+    font-size: var(--text-display);
+    line-height: var(--text-display-line);
+  }
+  .lede {
+    max-width: 72ch;
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3-line);
+    color: var(--color-text-muted);
+  }
+</style>

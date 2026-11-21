@@ -1,15 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
-import T from '../components/T.astro';
+import Hero from '../components/Hero.astro';
+import AppLinks from '../components/AppLinks.astro';
+import TextSection from '../components/TextSection.astro';
 import ArchitectureDiagram from '../components/ArchitectureDiagram.astro';
 import StationFacts from '../components/StationFacts.astro';
-import AppLinks from '../components/AppLinks.astro';
 ---
 
 <Base>
   <main>
-    <h1><T k="app.title" /></h1>
+    <Hero />
     <AppLinks />
+    <TextSection id="what" titleKey="what.title" bodyKey="what.body" />
+    <TextSection id="why" titleKey="why.title" bodyKey="why.body" />
+    <TextSection id="how" titleKey="how.title" bodyKey="how.body" />
     <ArchitectureDiagram />
     <StationFacts />
   </main>
