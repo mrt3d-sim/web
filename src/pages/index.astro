@@ -11,10 +11,23 @@ import StationFacts from '../components/StationFacts.astro';
   <main id="main" tabindex="-1">
     <Hero />
     <AppLinks />
-    <TextSection id="what" titleKey="what.title" bodyKey="what.body" />
-    <TextSection id="why" titleKey="why.title" bodyKey="why.body" />
-    <TextSection id="how" titleKey="how.title" bodyKey="how.body" />
+    <div class="about">
+      <TextSection id="what" titleKey="what.title" bodyKey="what.body" />
+      <TextSection id="why" titleKey="why.title" bodyKey="why.body" />
+      <TextSection id="how" titleKey="how.title" bodyKey="how.body" />
+    </div>
     <ArchitectureDiagram />
     <StationFacts />
   </main>
 </Base>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--space-6);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-5);
+  }
+</style>
