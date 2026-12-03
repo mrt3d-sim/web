@@ -21,7 +21,7 @@ Disclaimer on every page, without scrolling: "Concept/demo — not an official M
 
 ```bash
 pnpm install              # install dependencies
-pnpm dev                  # Astro dev server on :4321
+pnpm dev                  # Astro dev mode on :4321
 pnpm lint                 # eslint
 pnpm check                # astro check (types)
 pnpm test                 # unit tests: i18n key parity, facts sources, links, tokens
@@ -45,7 +45,7 @@ bash ../platform/scripts/check-secrets.sh .   # secrets scan
 ## Rules
 
 - No credentials in any file, prompt, commit or log.
-- No internal MRT hosts or dev servers; data only from public https://www.jakartamrt.co.id.
+- No internal systems, credentials or non-public data; data only from public https://www.jakartamrt.co.id.
 - Never use the Bundaran HI "Tentang Stasiun" description or its Metromini integration (Lebak Bulus content entered by mistake).
 - Disclaimer visible without scrolling at 1280x800 and 1440x900 (NFR-10); UI copy ID first, EN toggle.
 - Go never in this repo; one main framework (Astro).

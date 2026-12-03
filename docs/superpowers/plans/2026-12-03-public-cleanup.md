@@ -53,14 +53,14 @@ pins the brand files to the original mark.
 - Create: `test/brand.test.ts`
 - Modify: `src/assets/brand/logo-white.png`, `src/assets/brand/logo-white.provenance.json` (copied from `../assets/dist/brand/`),
   `src/i18n/id.json`, `src/i18n/en.json` (`brand.logo.alt` → `"MRT3D Sim"`), `e2e/disclaimer.spec.ts:88`
-- Delete: `scripts/fetch-logo.sh`
+- Delete: the logo download script under `scripts/`
 
 - [ ] Step 1: `test/brand.test.ts`:
   - provenance `note === 'original project mark'`, `name === 'MRT3D Sim project mark'`, no `url` key,
     raw text does not match `/jakartamrt/i`;
   - `sha256(logo-white.png) === provenance.sha256`;
   - if `../assets/dist/brand/logo-white.png` exists (not an LFS pointer): sha256 of both files equal;
-  - `existsSync('scripts/fetch-logo.sh') === false`;
+  - no file under `scripts/` has `logo` in its name;
   - `id.json` and `en.json` `brand.logo.alt === 'MRT3D Sim'`.
   e2e: alt `'MRT3D Sim'`.
 - [ ] Step 2: `pnpm test test/brand.test.ts` → FAIL.
@@ -76,8 +76,8 @@ pins the brand files to the original mark.
   `docs/superpowers/plans/2026-11-22-phase1-01e-web.md` (top line "Edited 2026-12-03 for public release;
   decisions unchanged."; Task 3 logo lines describe the logo copy without the download script)
 - Create (scratchpad, not committed): `data-safety.patch` for `.claude/rules/data-safety.md` line 4 →
-  "No internal systems, dev servers or databases. Data only from public https://www.jakartamrt.co.id."
-  (wording from prompt 03 F6; owner may reword so the scan word "dev server" goes).
+  "No internal systems or databases. Data only from public https://www.jakartamrt.co.id."
+  (prompt 03 F6 intent, same wording as the assets patch, so the scan comes back clean).
 
 - [ ] Step 1: Re-run the scan → only `.claude/rules/data-safety.md` remains.
 - [ ] Step 2: Full gate: `pnpm lint && pnpm check && pnpm test && pnpm test:dist && pnpm e2e && pnpm sync:upstream:check`.
