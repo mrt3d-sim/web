@@ -4,8 +4,8 @@ import T from './T.astro';
 
 const links = readLinks(import.meta.env, import.meta.env.PROD);
 const cards = [
-  { id: 'dashboard', href: links.dashboard },
   { id: 'viewer', href: links.viewer },
+  { id: 'dashboard', href: links.dashboard },
   { id: 'api-docs', href: links.apiDocs },
 ] as const;
 ---
@@ -16,7 +16,7 @@ const cards = [
     {
       cards.map((c) => (
         <li>
-          <a class="card" href={c.href} data-testid={`link-${c.id}`}>
+          <a class:list={['card', { primary: c.id === 'viewer' }]} href={c.href} data-testid={`link-${c.id}`}>
             <span class="name">
               {c.id === 'dashboard' && <T k="links.dashboard.name" />}
               {c.id === 'viewer' && <T k="links.viewer.name" />}
@@ -27,7 +27,6 @@ const cards = [
               {c.id === 'viewer' && <T k="links.viewer.desc" />}
               {c.id === 'api-docs' && <T k="links.apiDocs.desc" />}
             </span>
-            <span class="url" data-i18n-always>{c.href}</span>
           </a>
         </li>
       ))
@@ -70,6 +69,14 @@ const cards = [
   .card:hover {
     border-color: var(--color-primary);
   }
+  .card.primary {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  .card.primary .name {
+    color: var(--color-on-primary);
+  }
   .name {
     font-family: var(--font-display);
     font-size: var(--text-h2);
@@ -79,12 +86,5 @@ const cards = [
   }
   .desc {
     max-width: 72ch;
-  }
-  .url {
-    margin-top: auto;
-    font-size: var(--text-small);
-    line-height: var(--text-small-line);
-    color: var(--color-text-muted);
-    overflow-wrap: anywhere;
   }
 </style>
