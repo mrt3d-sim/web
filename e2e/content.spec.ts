@@ -25,6 +25,20 @@ test('app links use the local defaults and open in the same tab', async ({ page 
   }
 });
 
+test('3D viewer is the first and only primary app link', async ({ page }) => {
+  const cards = page.locator('#links .card');
+  await expect(cards.first()).toHaveAttribute('data-testid', 'link-viewer');
+  await expect(page.locator('#links .card.primary')).toHaveCount(1);
+  await expect(page.getByTestId('link-viewer')).toHaveCSS('background-color', 'rgb(0, 85, 184)');
+});
+
+test('no raw URL is printed on the page', async ({ page }) => {
+  for (const lang of ['ID', 'EN']) {
+    await page.getByRole('radio', { name: lang === 'ID' ? 'Bahasa Indonesia' : 'English' }).click();
+    await expect(page.locator('body')).not.toContainText(/https?:\/\/|localhost/);
+  }
+});
+
 test('architecture diagram has 8 nodes, a labelled role and a flow list', async ({ page }) => {
   const diagram = page.getByTestId('arch-diagram');
   await expect(diagram).toHaveAttribute('role', 'img');
