@@ -101,6 +101,8 @@ import T from './T.astro';
     let phase: 'intro' | 'outro' = 'intro';
     let done = false;
     let cap = 0;
+    const behind = [...document.body.children].filter((el): el is HTMLElement => el !== root && el instanceof HTMLElement);
+    for (const el of behind) el.inert = true;
 
     function finish(instant = false): void {
       if (done) return;
@@ -114,6 +116,7 @@ import T from './T.astro';
         /* storage unavailable */
       }
       markSplashSeen(storage);
+      for (const el of behind) el.inert = false;
       root.removeAttribute('aria-busy');
       const active = document.activeElement;
       if (active instanceof HTMLElement && root.contains(active)) active.blur();

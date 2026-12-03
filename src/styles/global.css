@@ -3,6 +3,11 @@
 @import '@fontsource-variable/public-sans/index.css';
 @import './tokens.css';
 
+html {
+  /* sticky header height, disclaimer wrapped to several lines on narrow screens */
+  scroll-padding-top: 176px;
+}
+
 *,
 *::before,
 *::after {
@@ -42,5 +47,30 @@ html[lang='en'] [data-lang='id'] {
 }
 
 .sign-band :focus-visible {
+  outline-color: var(--color-on-sign);
+}
+
+main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-4);
+  z-index: 20;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: 600 var(--text-ui) / var(--text-ui-line) var(--font-body);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.skip-link:focus-visible {
   outline-color: var(--color-on-sign);
 }
