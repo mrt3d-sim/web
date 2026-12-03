@@ -40,6 +40,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: bash ../platform/scripts/check-secrets.sh .
+        env:
+          CHECK_SECRETS_EXTRA: ${{ secrets.CHECK_SECRETS_EXTRA }}
       - run: pnpm test:dist
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
