@@ -2,7 +2,7 @@
 import { readLinks } from '../config/links';
 import T from './T.astro';
 
-const links = readLinks(import.meta.env);
+const links = readLinks(import.meta.env, import.meta.env.PROD);
 const cards = [
   { id: 'dashboard', href: links.dashboard },
   { id: 'viewer', href: links.viewer },
