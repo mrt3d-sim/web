@@ -5,6 +5,8 @@ export const DISCLAIMER_ID = 'Konsep/demo — bukan produk resmi MRT Jakarta; da
 export const VIEWPORTS = [
   { width: 1280, height: 800 },
   { width: 1440, height: 900 },
+  { width: 720, height: 800 },
+  { width: 390, height: 844 },
 ] as const;
 
 export async function skipSplash(page: Page): Promise<void> {
