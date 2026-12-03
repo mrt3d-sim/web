@@ -14,6 +14,10 @@ jobs:
     defaults:
       run:
         working-directory: web
+    env:
+      PUBLIC_DASHBOARD_URL: http://localhost:5173
+      PUBLIC_VIEWER_URL: http://localhost:5174
+      PUBLIC_API_DOCS_URL: http://localhost:4322
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:

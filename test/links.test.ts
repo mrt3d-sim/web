@@ -6,6 +6,11 @@ const defaults = {
   viewer: 'http://localhost:5174',
   apiDocs: 'http://localhost:4322',
 };
+const explicit = {
+  PUBLIC_DASHBOARD_URL: 'http://localhost:5173',
+  PUBLIC_VIEWER_URL: 'http://localhost:5174',
+  PUBLIC_API_DOCS_URL: 'http://localhost:4322',
+};
 
 describe('readLinks', () => {
   it('returns defaults for empty env', () => {
@@ -27,5 +32,17 @@ describe('readLinks', () => {
     expect(() => readLinks({ PUBLIC_API_DOCS_URL: 'javascript:alert(1)' })).toThrow(/PUBLIC_API_DOCS_URL/);
     expect(() => readLinks({ PUBLIC_VIEWER_URL: 'localhost:5173' })).toThrow(/PUBLIC_VIEWER_URL/);
     expect(() => readLinks({ PUBLIC_DASHBOARD_URL: 'not a url' })).toThrow(/PUBLIC_DASHBOARD_URL/);
+  });
+
+  describe('production build', () => {
+    it('fails on a localhost fallback, naming the unset variable', () => {
+      expect(() => readLinks({}, true)).toThrow(/PUBLIC_DASHBOARD_URL/);
+      expect(() => readLinks({ ...explicit, PUBLIC_VIEWER_URL: ' ' }, true)).toThrow(/PUBLIC_VIEWER_URL/);
+      expect(() => readLinks({ ...explicit, PUBLIC_API_DOCS_URL: undefined }, true)).toThrow(/PUBLIC_API_DOCS_URL/);
+    });
+
+    it('accepts explicitly set URLs, local ones included', () => {
+      expect(readLinks(explicit, true)).toEqual(defaults);
+    });
   });
 });

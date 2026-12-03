@@ -6,7 +6,10 @@ const SPEC = [
   ['apiDocs', 'PUBLIC_API_DOCS_URL', 'http://localhost:4322'],
 ] as const;
 
-function parse(name: string, raw: string | undefined, fallback: string): string {
+function parse(name: string, raw: string | undefined, fallback: string, production: boolean): string {
+  if (production && !raw?.trim()) {
+    throw new Error(`${name} is unset; a production build needs an explicit URL (see .env.example)`);
+  }
   const value = raw?.trim() || fallback;
   let url: URL;
   try {
@@ -20,8 +23,8 @@ function parse(name: string, raw: string | undefined, fallback: string): string 
   return value;
 }
 
-export function readLinks(env: Record<string, string | undefined>): AppLinks {
+export function readLinks(env: Record<string, string | undefined>, production = false): AppLinks {
   const out = {} as AppLinks;
-  for (const [key, name, fallback] of SPEC) out[key] = parse(name, env[name], fallback);
+  for (const [key, name, fallback] of SPEC) out[key] = parse(name, env[name], fallback, production);
   return out;
 }
