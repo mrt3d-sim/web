@@ -104,6 +104,7 @@ test('language toggle focus ring is white on the sign band', async ({ page }) =>
   await skipSplash(page);
   await page.goto('/');
   await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   const focused = page.locator('.sign-band :focus-visible');
   await expect(focused).toHaveCount(1);
   await expect(focused).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
@@ -120,4 +121,21 @@ test('meta description follows the language toggle', async ({ page }) => {
   await expect(meta).toHaveAttribute('content', /^3D simulation/);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(meta).toHaveAttribute('content', /^3D simulation/);
+});
+
+test('skip link is the first tab stop and moves focus past the header', async ({ page }) => {
+  await skipSplash(page);
+  await page.goto('/');
+  await page.evaluate(() => window.scrollTo(0, 600));
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Langsung ke konten' });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+  const hidden = await page.evaluate(() => {
+    const header = document.querySelector('header')!.getBoundingClientRect().bottom;
+    return document.querySelector('main h1')!.getBoundingClientRect().top < header;
+  });
+  expect(hidden).toBe(false);
 });

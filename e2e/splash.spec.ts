@@ -50,6 +50,15 @@ test('Escape skips the splash', async ({ page }) => {
   await expect(page.locator('.splash')).toHaveCount(0, { timeout: 2500 });
 });
 
+test('page behind the splash is inert until it ends', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.splash')).toBeVisible();
+  for (const sel of ['main', 'header', 'footer']) await expect(page.locator(sel)).toHaveAttribute('inert', '');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.splash')).toHaveCount(0, { timeout: 2500 });
+  for (const sel of ['main', 'header', 'footer']) await expect(page.locator(sel)).not.toHaveAttribute('inert');
+});
+
 test('Lewati button skips the splash', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Lewati' }).click();
