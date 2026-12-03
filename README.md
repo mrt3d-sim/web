@@ -12,6 +12,7 @@ Bahasa Indonesia first, English toggle, Lottie splash on first load.
 `web` is the entry page of the platform. It consumes no API and makes no runtime REST or WebSocket
 call: station facts and link targets are baked in at build time. Link targets come from
 `PUBLIC_DASHBOARD_URL`, `PUBLIC_VIEWER_URL` and `PUBLIC_API_DOCS_URL` (see `.env.example`).
+`pnpm dev` falls back to the local ports; `pnpm build` fails unless all three are set.
 
 ## Requirements owned
 

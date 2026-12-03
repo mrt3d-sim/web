@@ -15,7 +15,7 @@ Full MacBook bootstrap (Homebrew, Node, pnpm, gh, folder layout): see
    git config user.name didapatria && git config user.email didapatria3@gmail.com
    ```
 2. Tools: Node 26 and pnpm via Homebrew (`brew install node pnpm`). Homebrew Node 26 ships no corepack, so install pnpm with brew; the repo pins `pnpm@11.9.0` in `package.json`. No global npm installs.
-3. Env: `cp .env.example .env` and adjust link targets if needed (defaults are the local ports).
+3. Env: `cp .env.example .env` and adjust link targets if needed (defaults are the local ports). `pnpm build` fails without them.
 4. Install: `pnpm install`.
 5. Splash asset (only when it changes upstream): `pnpm sync:upstream` copies `splash.lottie` from `../assets`; run `git lfs pull` there first. `pnpm sync:upstream:check` verifies it.
 6. Develop: `pnpm dev`, then open http://localhost:4321.
