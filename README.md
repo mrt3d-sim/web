@@ -34,19 +34,20 @@ pnpm e2e                 # Playwright
 ## Standalone mode (NFR-17)
 
 The build in `dist/` needs no backend. Run `pnpm build && pnpm preview`, or serve `dist/` with any
-static server. In Docker: `docker compose --profile web up -d --build web` from `../platform`
-(busybox httpd on 127.0.0.1:4321, health at `/healthz`).
+static server. In Docker: `docker compose --profile web up -d --build web` from `../platform`, the
+private companion repo `platform` (members only); busybox httpd on 127.0.0.1:4321, health at
+`/healthz`.
 
 ## Links
 
 - Repo rules and requirements: [CLAUDE.md](CLAUDE.md)
 - Setup from zero: [SETUP.md](SETUP.md)
-- Platform docs (sibling clone): [PRD](../platform/docs/PRD.md), [ARCHITECTURE](../platform/docs/ARCHITECTURE.md), [DESIGN](../platform/docs/DESIGN.md)
+- Platform docs (private companion repo `platform`, members only; sibling clone): [PRD](../platform/docs/PRD.md), [ARCHITECTURE](../platform/docs/ARCHITECTURE.md), [DESIGN](../platform/docs/DESIGN.md)
 
 ## Licence
 
-Code: MIT ([LICENSE](LICENSE)). Docs, Markdown and generated assets: CC BY 4.0
-([LICENSE-docs](LICENSE-docs)). Third-party sources keep their own licence. Concept/demo — not an
+Public repo; no deploy, no hosting. Code: MIT ([LICENSE](LICENSE)). Docs, Markdown and generated
+assets: CC BY 4.0 ([LICENSE-docs](LICENSE-docs)). Third-party sources keep their own licence. Concept/demo — not an
 official MRT Jakarta product; data simulated.
 
 ## Status

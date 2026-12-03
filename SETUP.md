@@ -3,9 +3,11 @@
 Concept/demo — not an official MRT Jakarta product; data simulated.
 
 Full MacBook bootstrap (Homebrew, Node, pnpm, gh, folder layout): see
-[../platform/docs/SETUP-MACBOOK.md](../platform/docs/SETUP-MACBOOK.md). Below is only what `web` needs.
+[../platform/docs/SETUP-MACBOOK.md](../platform/docs/SETUP-MACBOOK.md) in the private companion repo
+`platform` (members only). Below is only what `web` needs.
 
-1. Clone as a sibling of `platform` in `~/code/mrt3d-sim/` (default; any sibling folder works):
+1. Clone as a sibling of `platform` (private companion repo, members only) in `~/code/mrt3d-sim/`
+   (default; any sibling folder works):
    ```bash
    cd ~/code/mrt3d-sim
    gh repo clone mrt3d-sim/web

@@ -50,13 +50,14 @@ bash ../platform/scripts/check-secrets.sh .   # secrets scan
 - Disclaimer visible without scrolling at 1280x800 and 1440x900 (NFR-10); UI copy ID first, EN toggle.
 - Go never in this repo; one main framework (Astro).
 - Visual tokens, sign band, disclaimer bar and splash follow [DESIGN](../platform/docs/DESIGN.md).
-- Private repo only; no deploy, no hosting.
+- Public repo; no deploy, no hosting.
 - Conventional Commits, one logical change per commit, no co-author lines.
 - Run `bash ../platform/scripts/check-secrets.sh .` before every commit; push after each commit.
 
 ## Requirements
 
-Binding docs: [PRD](../platform/docs/PRD.md), [ARCHITECTURE](../platform/docs/ARCHITECTURE.md),
+Binding docs (in the private companion repo `platform`, members only):
+[PRD](../platform/docs/PRD.md), [ARCHITECTURE](../platform/docs/ARCHITECTURE.md),
 [DESIGN](../platform/docs/DESIGN.md), [ADR 0003](../platform/docs/decisions/0003-repo-split-and-org.md),
 [ADR 0006](../platform/docs/decisions/0006-sibling-clone-orchestration.md),
 [ADR 0009](../platform/docs/decisions/0009-i18n-id-first.md).
@@ -76,6 +77,6 @@ Standalone mode (NFR-17): static build needs no backend; `pnpm preview` or any s
 | WEB-09 | Phase 3: covers line overview, links to it |
 
 Applicable NFRs: NFR-09 (i18n ID/EN), NFR-10 (disclaimer), NFR-11 (Lottie splash), NFR-12 (data
-provenance), NFR-13 (no credentials), NFR-14 (private only), NFR-16 (one framework), NFR-17
+provenance), NFR-13 (no credentials), NFR-14 (public, no hosting), NFR-16 (one framework), NFR-17
 (standalone), NFR-18 (CI quality gates), NFR-20 (desktop Chrome macOS, >= 1280x800), NFR-23 (no
 official-product impression).
