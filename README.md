@@ -43,6 +43,12 @@ static server. In Docker: `docker compose --profile web up -d --build web` from 
 - Setup from zero: [SETUP.md](SETUP.md)
 - Platform docs (sibling clone): [PRD](../platform/docs/PRD.md), [ARCHITECTURE](../platform/docs/ARCHITECTURE.md), [DESIGN](../platform/docs/DESIGN.md)
 
+## Licence
+
+Code: MIT ([LICENSE](LICENSE)). Docs, Markdown and generated assets: CC BY 4.0
+([LICENSE-docs](LICENSE-docs)). Third-party sources keep their own licence. Concept/demo — not an
+official MRT Jakarta product; data simulated.
+
 ## Status
 
 Phase 1, milestone M1.7: landing page implemented (content, i18n, splash, static build, Docker).
