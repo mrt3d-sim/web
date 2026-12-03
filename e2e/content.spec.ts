@@ -118,6 +118,21 @@ for (const viewport of [
             svg.querySelectorAll('.box').forEach((n) => {
               if (hit(box(a), box(n))) overlaps.push(`${a.textContent} x node`);
             });
+            const own = a.closest('.edge');
+            svg.querySelectorAll<SVGLineElement>('.edge .line').forEach((l) => {
+              if (l.closest('.edge') === own) return;
+              const m = l.getScreenCTM()!;
+              const p = (x: number, y: number) => new DOMPoint(x, y).matrixTransform(m);
+              const p1 = p(l.x1.baseVal.value, l.y1.baseVal.value);
+              const p2 = p(l.x2.baseVal.value, l.y2.baseVal.value);
+              const r = box(a);
+              const crosses = Array.from({ length: 41 }, (_, k) => k / 40).some((t) => {
+                const x = p1.x + (p2.x - p1.x) * t;
+                const y = p1.y + (p2.y - p1.y) * t;
+                return x > r.left && x < r.right && y > r.top && y < r.bottom;
+              });
+              if (crosses) overlaps.push(`${a.textContent} x line ${l.closest('.edge')!.getAttribute('data-from')}-${l.closest('.edge')!.getAttribute('data-to')}`);
+            });
           });
           return { count: visible.length, min: Math.min(...sizes), overlaps };
         });
@@ -127,4 +142,25 @@ for (const viewport of [
       });
     });
   }
+}
+
+for (const viewport of [
+  { width: 720, height: 800 },
+  { width: 390, height: 844 },
+]) {
+  test.describe(`architecture diagram ${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport });
+
+    test('scrolls sideways instead of shrinking text below 12 px', async ({ page }) => {
+      const svg = page.getByTestId('arch-diagram');
+      const scale = await svg.evaluate(
+        (el: SVGSVGElement) => el.getBoundingClientRect().width / el.viewBox.baseVal.width,
+      );
+      expect(scale).toBeGreaterThanOrEqual(1);
+      const scroller = page.locator('#architecture div[role=region]');
+      await expect(scroller).toHaveAttribute('tabindex', '0');
+      const canScroll = await scroller.evaluate((el) => el.scrollWidth > el.clientWidth);
+      expect(canScroll).toBe(true);
+    });
+  });
 }
