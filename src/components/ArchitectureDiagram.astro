@@ -42,7 +42,9 @@ const edges = ARCH_EDGES.map((e) => {
   const nx = -uy;
   const ny = ux;
   const paired = ARCH_EDGES.some((o) => o.from === e.to && o.to === e.from) && !e.undirected;
-  const off = paired ? 14 : 0;
+  const viewerPair = paired && (e.from === 'viewer' || e.to === 'viewer');
+  // dashboard diagonals leave no room outside the viewer pair: labels sit on their own line, one-line label on top
+  const off = viewerPair ? -20 : paired ? 14 : 0;
   const gap = 5;
   const ta = exitDistance(ux, uy);
   const tb = exitDistance(-ux, -uy);
@@ -50,8 +52,7 @@ const edges = ARCH_EDGES.map((e) => {
   const y1 = a.y + ny * off + uy * (ta + gap);
   const x2 = b.x + nx * off - ux * (tb + gap);
   const y2 = b.y + ny * off - uy * (tb + gap);
-  const viewerPair = paired && (e.from === 'viewer' || e.to === 'viewer');
-  const lo = paired ? (viewerPair ? -27 : 27) : 0;
+  const lo = paired && !viewerPair ? 27 : 0;
   const t = paired && Math.abs(uy) > 0.1 ? (e.from === 'api' ? 0.8 : 0.45) : 0.5;
   return {
     ...e,
@@ -72,6 +73,7 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
 <section id="architecture" class="arch" aria-labelledby="architecture-title">
   <h2 id="architecture-title" class="title"><T k="architecture.title" /></h2>
   <p class="intro"><T k="architecture.intro" /></p>
+  <div class="scroller" role="region" tabindex="0" aria-labelledby="architecture-title">
   <svg
     class="diagram"
     data-testid="arch-diagram"
@@ -129,6 +131,7 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
       ))
     }
   </svg>
+  </div>
 
   <h3 class="flow-title"><T k="architecture.flow.title" /></h3>
   <ol class="flow" data-testid="arch-flow">
@@ -165,9 +168,19 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
     max-width: 72ch;
     margin: 0 0 var(--space-4);
   }
+  .scroller {
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+  }
+  .scroller {
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+  }
   .diagram {
     display: block;
     width: 100%;
+    min-width: 1152px;
+    min-width: 1152px;
     height: auto;
     background: var(--color-surface);
     border: 1px solid var(--color-divider);
