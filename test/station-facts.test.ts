@@ -27,6 +27,10 @@ describe('station facts', () => {
     }
   });
 
+  it('shares one accessed date, shown once on the page', () => {
+    expect(new Set(STATION_FACTS.map((f) => f.accessed)).size).toBe(1);
+  });
+
   it('marks every fact as an owner capture', () => {
     for (const f of STATION_FACTS) expect(f.note, f.id).toBe('owner-capture');
   });
