@@ -10,6 +10,8 @@
   "meta.description": "Simulasi 3D stasiun MRT Jakarta Bundaran HI Bank Jakarta: apa, mengapa, dan bagaimana. Konsep/demo dengan data simulasi.",
   "brand.logo.alt": "MRT3D Sim",
   "footer.note": "Simulasi Stasiun 3D",
+  "footer.source": "Kode sumber",
+  "footer.licence": "Lisensi: MIT (kode), CC BY 4.0 (dokumen)",
   "links.title": "Buka aplikasi",
   "links.dashboard.name": "Dasbor",
   "links.dashboard.desc": "Panel operasi 2D: headway, beban peron, fasilitas, dan kontrol simulasi.",
