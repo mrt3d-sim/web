@@ -52,15 +52,21 @@ test('every station fact row has a public MRT Jakarta source and accessed date',
   expect(await rows.count()).toBeGreaterThanOrEqual(10);
   for (const row of await rows.all()) {
     await expect(row.locator('a[href^="https://www.jakartamrt.co.id/"]')).toHaveCount(1);
-    await expect(row).toContainText('Diakses 19 Nov 2026');
+    await expect(row).not.toContainText('Diakses');
   }
+  await expect(page.getByTestId('facts-accessed')).toHaveText(
+    'Diakses 19 Nov 2026 · dicatat pemilik dari halaman publik',
+    { useInnerText: true },
+  );
   await expect(page.locator('#facts')).not.toContainText(/metromini|tentang stasiun/i);
 });
 
 test('facts show the accessed date in English too', async ({ page }) => {
   await page.getByRole('radio', { name: 'English' }).click();
+  await expect(page.getByTestId('facts-accessed')).toHaveText('Accessed 19 Nov 2026 · owner capture of the public page', {
+    useInnerText: true,
+  });
   for (const row of await page.locator('#facts [data-testid=fact-row]').all()) {
-    await expect(row).toContainText('Accessed 19 Nov 2026');
     await expect(row.locator('a[href^="https://www.jakartamrt.co.id/"]')).toHaveCount(1);
   }
 });
