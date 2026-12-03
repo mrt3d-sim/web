@@ -61,6 +61,15 @@ import T from './T.astro';
   .toggle {
     margin-left: auto;
   }
+  @media (max-width: 480px) {
+    .sign-band {
+      padding: 0 var(--space-4);
+    }
+    .divider,
+    .product {
+      display: none;
+    }
+  }
   .rule {
     height: 3px;
     background: var(--color-queue-line);

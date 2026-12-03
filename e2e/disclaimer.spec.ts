@@ -51,6 +51,13 @@ for (const viewport of VIEWPORTS) {
         expect(overflow).toBeLessThanOrEqual(0);
       });
 
+      test('page does not scroll sideways and the language toggle is on screen', async ({ page }) => {
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow).toBeLessThanOrEqual(0);
+        await expect(page.getByRole('radio', { name: 'English' })).toBeInViewport({ ratio: 1 });
+        await expect(page.getByRole('radio', { name: 'Bahasa Indonesia' })).toBeInViewport({ ratio: 1 });
+      });
+
       test('footer repeats the disclaimer', async ({ page }) => {
         const footer = page.getByTestId('disclaimer-footer');
         await expect(footer.getByText(DISCLAIMER_EN, { exact: true })).toHaveCount(1);
