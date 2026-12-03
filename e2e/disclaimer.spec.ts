@@ -85,7 +85,7 @@ test('sign band has logo with alt and 3px queue-line rule', async ({ page }) => 
   await skipSplash(page);
   await page.goto('/');
   const logo = page.locator('header img');
-  await expect(logo).toHaveAttribute('alt', 'MRT Jakarta');
+  await expect(logo).toHaveAttribute('alt', 'MRT3D Sim');
   expect((await logo.boundingBox())!.height).toBeGreaterThanOrEqual(24);
   await expect(page.locator('header .sign-band')).toHaveCSS('height', '56px');
   const rule = page.locator('header .rule');
