@@ -1,18 +1,46 @@
 ---
+import { readLinks } from '../config/links';
 import DisclaimerBar from './DisclaimerBar.astro';
 import T from './T.astro';
+
+const REPO = 'https://github.com/mrt3d-sim/web';
+const links = readLinks(import.meta.env, import.meta.env.PROD);
 ---
 
 <footer class="footer">
-  <p class="note"><T k="footer.note" /></p>
+  <div class="row">
+    <p class="note"><T k="footer.note" /></p>
+    <ul class="nav">
+      <li><a href={links.viewer}><T k="links.viewer.name" /></a></li>
+      <li><a href={links.dashboard}><T k="links.dashboard.name" /></a></li>
+      <li><a href={links.apiDocs}><T k="links.apiDocs.name" /></a></li>
+      <li><a href={REPO}><T k="footer.source" /></a></li>
+      <li><a href={`${REPO}/blob/main/README.md#licence`}><T k="footer.licence" /></a></li>
+    </ul>
+  </div>
   <DisclaimerBar testid="disclaimer-footer" />
 </footer>
 
 <style>
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    font-size: var(--text-ui);
+    line-height: var(--text-ui-line);
+  }
   .note {
     margin: 0;
-    padding: var(--space-4) var(--space-5);
     color: var(--color-text-muted);
-    font-size: var(--text-ui);
+  }
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 </style>

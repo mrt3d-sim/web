@@ -32,6 +32,15 @@ test('3D viewer is the first and only primary app link', async ({ page }) => {
   await expect(page.getByTestId('link-viewer')).toHaveCSS('background-color', 'rgb(0, 85, 184)');
 });
 
+test('footer links the apps, the source repo and the licences', async ({ page }) => {
+  const footer = page.locator('footer');
+  for (const href of ['http://localhost:5174', 'http://localhost:5173', 'http://localhost:4322']) {
+    await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(1);
+  }
+  await expect(footer.getByRole('link', { name: 'Kode sumber' })).toHaveAttribute('href', 'https://github.com/mrt3d-sim/web');
+  await expect(footer.getByRole('link', { name: /Lisensi/ })).toHaveAttribute('href', /\/blob\/main\/README\.md#licence$/);
+});
+
 test('no raw URL is printed on the page', async ({ page }) => {
   for (const lang of ['ID', 'EN']) {
     await page.getByRole('radio', { name: lang === 'ID' ? 'Bahasa Indonesia' : 'English' }).click();

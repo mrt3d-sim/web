@@ -10,6 +10,8 @@
   "meta.description": "3D simulation of the Bundaran HI Bank Jakarta MRT Jakarta station: what, why and how. Concept/demo with simulated data.",
   "brand.logo.alt": "MRT3D Sim",
   "footer.note": "3D Station Simulation",
+  "footer.source": "Source code",
+  "footer.licence": "Licence: MIT (code), CC BY 4.0 (docs)",
   "links.title": "Open the apps",
   "links.dashboard.name": "Dashboard",
   "links.dashboard.desc": "2D ops panel: headway, platform load, facilities and simulation controls.",
