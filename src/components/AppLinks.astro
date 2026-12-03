@@ -65,9 +65,19 @@ const cards = [
     box-shadow: var(--shadow-raised);
     color: var(--color-text);
     text-decoration: none;
+    transition:
+      border-color var(--motion-fast) var(--ease-standard),
+      box-shadow var(--motion-fast) var(--ease-standard);
   }
-  .card:hover {
+  .card:hover,
+  .card:focus-visible {
     border-color: var(--color-primary);
+  }
+  .card:hover .name {
+    text-decoration: underline;
+  }
+  .card:active {
+    box-shadow: none;
   }
   .card.primary {
     background: var(--color-primary);
