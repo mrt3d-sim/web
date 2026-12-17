@@ -4,6 +4,7 @@ test-results
 playwright-report
 .git
 .superpowers
+work
 .astro
 .vitest
 coverage
