@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { skipSplash } from './helpers';
+import { openTools, pick, skipSplash } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await skipSplash(page);
@@ -29,7 +29,7 @@ test('3D viewer is the first and only primary app link', async ({ page }) => {
   const cards = page.locator('#links .card');
   await expect(cards.first()).toHaveAttribute('data-testid', 'link-viewer');
   await expect(page.locator('#links .card.primary')).toHaveCount(1);
-  await expect(page.getByTestId('link-viewer')).toHaveCSS('background-color', 'rgb(0, 85, 184)');
+  await expect(page.getByTestId('link-viewer')).toHaveCSS('background-color', 'rgb(8, 106, 113)');
 });
 
 test('footer links the apps, the source repo and the licences', async ({ page }) => {
@@ -42,8 +42,8 @@ test('footer links the apps, the source repo and the licences', async ({ page })
 });
 
 test('no raw URL is printed on the page', async ({ page }) => {
-  for (const lang of ['ID', 'EN']) {
-    await page.getByRole('radio', { name: lang === 'ID' ? 'Bahasa Indonesia' : 'English' }).click();
+  for (const lang of ['Bahasa Indonesia', 'English']) {
+    await pick(page, 'lang', lang);
     await expect(page.locator('body')).not.toContainText(/https?:\/\/|localhost/);
   }
 });
@@ -56,48 +56,85 @@ test('architecture diagram has 8 nodes, a labelled role and a flow list', async 
   await expect(page.getByTestId('arch-flow').locator('li')).toHaveCount(12);
 });
 
-test('every station fact row has a public MRT Jakarta source and accessed date', async ({ page }) => {
+test('every station fact row has a public source and its accessed date, in both languages', async ({ page }) => {
   const rows = page.locator('#facts [data-testid=fact-row]');
   expect(await rows.count()).toBeGreaterThanOrEqual(10);
-  for (const row of await rows.all()) {
-    await expect(row.locator('a[href^="https://www.jakartamrt.co.id/"]')).toHaveCount(1);
-    await expect(row).not.toContainText('Diakses');
+  for (const [lang, date] of [
+    ['Bahasa Indonesia', /diakses (19 Nov|7 Des) 2026/],
+    ['English', /accessed (19 Nov|7 Dec) 2026/],
+  ] as const) {
+    await pick(page, 'lang', lang);
+    for (const row of await rows.all()) {
+      await expect(row.locator('a')).toHaveAttribute('href', /^https:\/\/(www|bisnis)\.jakartamrt\.co\.id\//);
+      await expect(row.locator('.source')).toHaveText(date, { useInnerText: true });
+    }
   }
-  await expect(page.getByTestId('facts-accessed')).toHaveText(
-    'Diakses 19 Nov 2026 · dicatat pemilik dari halaman publik',
-    { useInnerText: true },
-  );
-  await expect(page.locator('#facts')).not.toContainText(/metromini|tentang stasiun/i);
+  await expect(page.locator('#facts')).not.toContainText(/metromini|tentang stasiun|300 m|33[.,]8/i);
 });
 
-test('facts show the accessed date in English too', async ({ page }) => {
-  await page.getByRole('radio', { name: 'English' }).click();
-  await expect(page.getByTestId('facts-accessed')).toHaveText('Accessed 19 Nov 2026 · owner capture of the public page', {
-    useInnerText: true,
-  });
-  for (const row of await page.locator('#facts [data-testid=fact-row]').all()) {
-    await expect(row.locator('a[href^="https://www.jakartamrt.co.id/"]')).toHaveCount(1);
+test('depths are shown with the finished-floor assumption', async ({ page }) => {
+  for (const [fact, value] of [
+    ['concourse-depth', 'Sekitar 10 m di bawah jalan'],
+    ['platform-depth', 'Sekitar 18 m di bawah jalan'],
+  ] as const) {
+    const row = page.locator(`[data-fact=${fact}]`);
+    await expect(row.getByText(value)).toBeVisible();
+    await expect(row.getByText('Asumsi: diukur sampai permukaan lantai jadi.')).toBeVisible();
   }
 });
 
-test('English toggle changes section titles and facts text', async ({ page }) => {
+test('in-page links land below the sticky header', async ({ page }) => {
+  for (const id of ['how', 'architecture', 'facts']) {
+    await page.locator(`.jump a[href="#${id}"]`).click();
+    const gap = await page.evaluate(
+      (target) => document.querySelector(`#${target} h2`)!.getBoundingClientRect().top - document.querySelector('header')!.getBoundingClientRect().bottom,
+      id,
+    );
+    expect(gap, id).toBeGreaterThanOrEqual(0);
+  }
+});
+
+test('English changes section titles and facts text', async ({ page }) => {
   await expect(page.locator('#what h2')).toHaveText('Apa ini', {
     useInnerText: true,
   });
-  await page.getByRole('radio', { name: 'English' }).click();
+  await pick(page, 'lang', 'English');
   await expect(page.locator('#what h2')).toHaveText('What it is', {
     useInnerText: true,
   });
   await expect(page.locator('#architecture h2')).toHaveText('Architecture', {
     useInnerText: true,
   });
-  await expect(page.locator('#facts')).toContainText('owner capture of the public page');
+  await expect(page.locator('#facts h2')).toHaveText('Bundaran HI Bank Jakarta station facts', { useInnerText: true });
   await expect(page.getByTestId('arch-diagram')).toHaveAttribute('aria-label', /Architecture diagram/);
 });
 
-test('page has no horizontal overflow', async ({ page }) => {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
+for (const width of [1280, 768, 390, 320]) {
+  test(`no horizontal overflow at ${width} px, in both languages`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    for (const lang of ['Bahasa Indonesia', 'English']) {
+      await pick(page, 'lang', lang);
+      const overflow = await page.evaluate(() => {
+        const header = document.querySelector('.header')!;
+        return [document.documentElement.scrollWidth - window.innerWidth, header.scrollWidth - header.clientWidth];
+      });
+      expect(overflow, lang).toEqual([0, 0]);
+    }
+  });
+}
+
+test('phone targets are at least 44 px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openTools(page);
+  const small = await page.evaluate(() =>
+    // The link inside the note is part of a sentence (WCAG 2.5.8 inline exception).
+    [...document.querySelectorAll<HTMLElement>('a, button')]
+      .filter((el) => el.getClientRects().length > 0 && !el.closest('.note, .skip-link'))
+      .map((el) => ({ text: el.innerText.trim(), box: el.getBoundingClientRect() }))
+      .filter(({ box }) => box.width < 44 || box.height < 44)
+      .map(({ text, box }) => `${text} ${box.width}x${box.height}`),
+  );
+  expect(small).toEqual([]);
 });
 
 for (const viewport of [

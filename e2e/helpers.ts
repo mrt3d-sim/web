@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 export const DISCLAIMER_EN = 'Concept/demo — not an official MRT Jakarta product; data simulated.';
 export const DISCLAIMER_ID = 'Konsep/demo — bukan produk resmi MRT Jakarta; data disimulasikan.';
@@ -15,4 +15,17 @@ export async function skipSplash(page: Page): Promise<void> {
 
 export async function setLang(page: Page, lang: 'id' | 'en'): Promise<void> {
   await page.addInitScript((l) => localStorage.setItem('lang', l), lang);
+}
+
+/** On phones the menus sit in a panel behind the header's menu button. */
+export async function openTools(page: Page): Promise<void> {
+  const toggle = page.locator('.header-toggle');
+  if ((await toggle.isVisible()) && (await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
+}
+
+export async function pick(page: Page, menu: 'lang' | 'theme', item: string): Promise<void> {
+  await openTools(page);
+  await page.locator(`.${menu}-button`).click();
+  await page.getByRole('menuitemradio', { name: item, exact: true }).click();
+  await expect(page.locator(`.${menu}-button`)).toHaveAttribute('aria-expanded', 'false');
 }

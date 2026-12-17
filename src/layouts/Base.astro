@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { t } from '../i18n/catalog';
-import SignBand from '../components/SignBand.astro';
+import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Splash from '../components/Splash.astro';
 import T from '../components/T.astro';
@@ -22,12 +22,18 @@ const titleEn = t('en', 'app.title');
       data-i18n-id={t('id', 'meta.description')}
       data-i18n-en={t('en', 'meta.description')}
     />
-    <noscript><style>.splash{display:none!important}</style></noscript>
+    <noscript><style>.splash,.header-tools-wrap{display:none!important}</style></noscript>
     <script is:inline>
       try {
         if (sessionStorage.getItem('splashSeen') === '1') document.documentElement.classList.add('splash-seen');
       } catch {
         /* storage unavailable: show splash */
+      }
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {
+        /* storage unavailable: follow the OS */
       }
       try {
         const l = localStorage.getItem('lang') === 'en' ? 'en' : 'id';
@@ -45,7 +51,7 @@ const titleEn = t('en', 'app.title');
   <body>
     <Splash />
     <a class="skip-link" href="#main"><T k="skip.main" /></a>
-    <SignBand />
+    <Header />
     <slot />
     <Footer />
   </body>

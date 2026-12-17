@@ -1,58 +1,75 @@
 import { describe, expect, it } from 'vitest';
 import en from '../src/i18n/en.json';
 import id from '../src/i18n/id.json';
-import { formatAccessed, STATION_FACTS } from '../src/data/station-facts';
+import { FACT_GROUPS, formatAccessed, SOURCES } from '../src/data/station-facts';
 
 const BANNED = /metromini|depo|depot|elevated|layang|tentang stasiun/i;
+const SUPERSEDED = /300 m|33[.,]8/;
 const today = new Date().toISOString().slice(0, 10);
+const FACTS = FACT_GROUPS.flatMap((g) => g.facts);
+const byId = (factId: string) => FACTS.find((f) => f.id === factId)!;
 
-const valueTexts = (v: (typeof STATION_FACTS)[number]['value']): string[] =>
-  typeof v === 'object' ? [v.id, v.en] : [String(v)];
+const texts = (v: (typeof FACTS)[number]['value']): string[] => (typeof v === 'object' ? [v.id, v.en] : [v]);
 
 describe('station facts', () => {
   it('has at least ten facts with unique ids', () => {
-    expect(STATION_FACTS.length).toBeGreaterThanOrEqual(10);
-    const ids = STATION_FACTS.map((f) => f.id);
-    expect(new Set(ids).size).toBe(ids.length);
+    expect(FACTS.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(FACTS.map((f) => f.id)).size).toBe(FACTS.length);
   });
 
-  it('cites a public MRT Jakarta source for every fact', () => {
-    for (const f of STATION_FACTS) expect(f.source, f.id).toMatch(/^https:\/\/www\.jakartamrt\.co\.id\//);
-  });
-
-  it('has valid accessed dates not after the build date', () => {
-    for (const f of STATION_FACTS) {
-      expect(f.accessed, f.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(f.accessed <= today, f.id).toBe(true);
+  it('cites public MRT Jakarta pages with a valid accessed date', () => {
+    for (const f of FACTS) expect(SOURCES[f.source], f.id).toBeDefined();
+    for (const s of Object.values(SOURCES)) {
+      expect(s.url).toMatch(/^https:\/\/(www|bisnis)\.jakartamrt\.co\.id\//);
+      expect(s.accessed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(s.accessed <= today, s.url).toBe(true);
     }
   });
 
-  it('shares one accessed date, shown once on the page', () => {
-    expect(new Set(STATION_FACTS.map((f) => f.accessed)).size).toBe(1);
-  });
-
-  it('marks every fact as an owner capture', () => {
-    for (const f of STATION_FACTS) expect(f.note, f.id).toBe('owner-capture');
-  });
-
-  it('excludes defective page content and non-official-page facts', () => {
-    for (const f of STATION_FACTS) {
-      for (const text of valueTexts(f.value)) expect(text, f.id).not.toMatch(BANNED);
-      for (const cat of [id, en] as Record<string, string>[]) expect(cat[f.labelKey]!, f.id).not.toMatch(BANNED);
+  it('carries the box and depths of decisions 88 and 89 from the business page', () => {
+    for (const [factId, value] of [
+      ['dimensions', '400 m × 20 m'],
+      ['concourse-depth', '10 m'],
+      ['platform-depth', '18 m'],
+    ] as const) {
+      for (const text of texts(byId(factId).value)) expect(text, factId).toContain(value);
+      expect(byId(factId).source, factId).toBe('business');
     }
   });
 
-  it('has label keys in both catalogs', () => {
-    for (const f of STATION_FACTS) {
-      expect(Object.hasOwn(id, f.labelKey), `id ${f.labelKey}`).toBe(true);
-      expect(Object.hasOwn(en, f.labelKey), `en ${f.labelKey}`).toBe(true);
+  it('labels the finished-floor reading of the depths as an assumption', () => {
+    for (const factId of ['concourse-depth', 'platform-depth']) expect(byId(factId).noteKey).toBe('facts.note.floor');
+    expect(id['facts.note.floor']).toMatch(/^Asumsi:/);
+    expect(en['facts.note.floor']).toMatch(/^Assumption:/);
+  });
+
+  it('carries the stair, escalator and lift counts of decision 87', () => {
+    expect(byId('street-concourse').value).toEqual({
+      id: '4 tangga, 4 eskalator, 2 lift',
+      en: '4 stairs, 4 escalators, 2 lifts',
+    });
+    expect(byId('concourse-platform').value).toEqual({
+      id: '3 tangga, 2 eskalator, 1 lift',
+      en: '3 stairs, 2 escalators, 1 lift',
+    });
+    for (const factId of ['street-concourse', 'concourse-platform']) expect(byId(factId).source).toBe('business');
+  });
+
+  it('excludes defective page content and superseded dimensions', () => {
+    for (const f of FACTS) {
+      for (const text of [...texts(f.value), id[f.labelKey], en[f.labelKey]]) {
+        expect(text, f.id).not.toMatch(BANNED);
+        expect(text, f.id).not.toMatch(SUPERSEDED);
+      }
     }
   });
 
-  it('carries the station dimensions', () => {
-    const dims = STATION_FACTS.find((f) => f.id === 'dimensions')!;
-    expect(String(dims.value)).toContain('300');
-    expect(String(dims.value)).toContain('33.8');
+  it('writes times with a dot in Indonesian and a colon in English', () => {
+    for (const f of FACTS) {
+      if (typeof f.value !== 'object') continue;
+      expect(f.value.id, f.id).not.toMatch(/\d:\d/);
+      expect(f.value.en, f.id).not.toMatch(/\d\d\.\d\d/);
+    }
   });
 
   it('formats the accessed date per language', () => {
@@ -60,9 +77,5 @@ describe('station facts', () => {
     expect(formatAccessed('2026-11-19', 'en')).toBe('19 Nov 2026');
     expect(formatAccessed('2026-08-05', 'id')).toBe('5 Agu 2026');
     expect(formatAccessed('2026-08-05', 'en')).toBe('5 Aug 2026');
-  });
-
-  it('shows the accessed date in the row note template', () => {
-    for (const cat of [id, en] as Record<string, string>[]) expect(cat['facts.accessed']).toContain('{date}');
   });
 });

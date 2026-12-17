@@ -5,11 +5,11 @@ const frame = (canvas: Locator) => canvas.screenshot().then((b) => b.toString('b
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-test('plays via local wasm, animates, ends within 3.5 s of navigation', async ({ page }) => {
+test('plays via local wasm, animates, ends within 3.5 s of navigation', async ({ page, baseURL }) => {
   const wasm: number[] = [];
   page.on('response', (r) => {
     const u = new URL(r.url());
-    if (u.origin === 'http://localhost:4321' && u.pathname.endsWith('.wasm')) wasm.push(r.status());
+    if (u.origin === baseURL && u.pathname.endsWith('.wasm')) wasm.push(r.status());
   });
   await page.addInitScript(() => {
     let present = false;
@@ -42,6 +42,21 @@ test('plays via local wasm, animates, ends within 3.5 s of navigation', async ({
   expect(wasm.length).toBeGreaterThan(0);
   expect(wasm.every((s) => s === 200)).toBe(true);
 });
+
+for (const [theme, stored, os, ground] of [
+  ['light', 'light', 'dark', 'rgb(242, 244, 243)'],
+  ['dark', 'dark', 'light', 'rgb(16, 21, 20)'],
+  ['dark', 'system', 'dark', 'rgb(16, 21, 20)'],
+] as const) {
+  test(`splash uses the ${theme} variant and ground for ${stored} on a ${os} OS`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: os });
+    await page.addInitScript((t) => localStorage.setItem('theme', t), stored);
+    const lottie = page.waitForRequest(/splash-\w+\.lottie$/);
+    await page.goto('/');
+    await expect(page.locator('.splash')).toHaveCSS('background-color', ground);
+    expect((await lottie).url()).toMatch(new RegExp(`splash-${theme}\\.lottie$`));
+  });
+}
 
 test('Escape skips the splash', async ({ page }) => {
   await page.goto('/');
@@ -83,7 +98,7 @@ test('not shown again in the same session', async ({ page }) => {
 });
 
 test('missing lottie file still dismisses within 3.5 s', async ({ page }) => {
-  await page.route('**/splash.lottie', (r) => r.fulfill({ status: 404 }));
+  await page.route('**/splash-*.lottie', (r) => r.fulfill({ status: 404 }));
   await page.goto('/');
   await expect(page.locator('.splash')).toHaveCount(0, { timeout: 3500 });
 });
@@ -94,11 +109,11 @@ test('splash script failing to load still dismisses within 3.5 s', async ({ page
   await expect(page.locator('.splash')).toBeHidden({ timeout: 3500 });
   await expect(page.locator('header')).toBeVisible();
   await expect(page.getByTestId('disclaimer')).toBeVisible();
-  await expect(page.getByRole('radio', { name: 'English' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Bahasa: Bahasa Indonesia' })).toBeVisible();
 });
 
 test('stalled lottie request still dismisses within 3.5 s', async ({ page }) => {
-  await page.route('**/splash.lottie', () => new Promise(() => {}));
+  await page.route('**/splash-*.lottie', () => new Promise(() => {}));
   await page.goto('/');
   await expect(page.locator('.splash')).toBeHidden({ timeout: 3500 });
 });

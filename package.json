@@ -18,8 +18,7 @@
     "sync:upstream:check": "node scripts/sync-upstream.ts --check"
   },
   "dependencies": {
-    "@fontsource-variable/public-sans": "5.3.0",
-    "@fontsource/barlow": "5.3.0",
+    "@fontsource-variable/archivo": "5.3.1",
     "@lottiefiles/dotlottie-web": "0.83.2",
     "astro": "7.4.13"
   },

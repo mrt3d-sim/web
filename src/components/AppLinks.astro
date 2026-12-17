@@ -1,5 +1,6 @@
 ---
 import { readLinks } from '../config/links';
+import Icon from './Icon.astro';
 import T from './T.astro';
 
 const links = readLinks(import.meta.env, import.meta.env.PROD);
@@ -10,8 +11,8 @@ const cards = [
 ] as const;
 ---
 
-<section id="links" class="links" aria-labelledby="links-title">
-  <h2 id="links-title" class="title"><T k="links.title" /></h2>
+<section id="links" class="section" aria-labelledby="links-title">
+  <h2 id="links-title"><T k="links.title" /></h2>
   <ul class="cards">
     {
       cards.map((c) => (
@@ -21,6 +22,7 @@ const cards = [
               {c.id === 'dashboard' && <T k="links.dashboard.name" />}
               {c.id === 'viewer' && <T k="links.viewer.name" />}
               {c.id === 'api-docs' && <T k="links.apiDocs.name" />}
+              <Icon name="arrow" size={20} />
             </span>
             <span class="desc">
               {c.id === 'dashboard' && <T k="links.dashboard.desc" />}
@@ -32,22 +34,13 @@ const cards = [
       ))
     }
   </ul>
+  <p class="note"><T k="links.note" /> <a href="https://github.com/mrt3d-sim"><T k="links.howToRun" /></a></p>
 </section>
 
 <style>
-  .links {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: var(--space-6) var(--space-5);
-  }
-  .title {
-    font-size: var(--text-h1);
-    line-height: var(--text-h1-line);
-    margin-bottom: var(--space-4);
-  }
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: var(--space-4);
     margin: 0;
     padding: 0;
@@ -56,45 +49,44 @@ const cards = [
   .card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-1);
     height: 100%;
     padding: var(--space-4);
-    background: var(--color-surface);
-    border: 1px solid var(--color-divider);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-raised);
-    color: var(--color-text);
+    background: var(--surface);
+    border: var(--hairline) solid var(--border-control);
+    border-radius: var(--radius-control);
+    color: var(--text);
     text-decoration: none;
-    transition:
-      border-color var(--motion-fast) var(--ease-standard),
-      box-shadow var(--motion-fast) var(--ease-standard);
+    transition: background-color var(--dur-fast) var(--ease-standard);
   }
-  .card:hover,
-  .card:focus-visible {
-    border-color: var(--color-primary);
-  }
-  .card:hover .name {
-    text-decoration: underline;
-  }
-  .card:active {
-    box-shadow: none;
+  .card:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
   }
   .card.primary {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
-    color: var(--color-on-primary);
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
   }
-  .card.primary .name {
-    color: var(--color-on-primary);
+  .card.primary:hover {
+    background: color-mix(in srgb, var(--accent) 88%, var(--text));
   }
   .name {
-    font-family: var(--font-display);
-    font-size: var(--text-h2);
-    line-height: var(--text-h2-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--text-lg);
+    line-height: 26px;
     font-weight: 600;
-    color: var(--color-link);
+    color: var(--accent);
   }
-  .desc {
-    max-width: 72ch;
+  .card.primary .name {
+    color: inherit;
+  }
+  .note {
+    margin: var(--space-3) 0 0;
+    color: var(--text-muted);
+    font-size: var(--text-ui);
+    line-height: 20px;
   }
 </style>

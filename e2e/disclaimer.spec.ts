@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { DISCLAIMER_EN, DISCLAIMER_ID, setLang, skipSplash, VIEWPORTS } from './helpers';
+import { DISCLAIMER_EN, DISCLAIMER_ID, openTools, pick, setLang, skipSplash, VIEWPORTS } from './helpers';
 
 for (const viewport of VIEWPORTS) {
   for (const lang of ['id', 'en'] as const) {
@@ -12,10 +12,11 @@ for (const viewport of VIEWPORTS) {
         await page.goto('/');
       });
 
-      test('header disclaimer is fully visible, unoccluded, on sign background', async ({ page }) => {
+      test('header disclaimer is fully visible, unoccluded, on its own ground', async ({ page }) => {
         const bar = page.getByTestId('disclaimer');
-        await expect(bar).toHaveCSS('background-color', 'rgb(17, 23, 33)');
+        await expect(bar).toHaveCSS('background-color', 'rgb(22, 28, 27)');
         await expect(bar).toHaveAttribute('role', 'note');
+        await expect(bar.locator('.line-en')).toHaveAttribute('lang', 'en');
         const en = bar.getByText(DISCLAIMER_EN, { exact: true });
         await expect(en).toBeInViewport({ ratio: 1 });
         const id = bar.getByText(DISCLAIMER_ID, { exact: true });
@@ -51,11 +52,18 @@ for (const viewport of VIEWPORTS) {
         expect(overflow).toBeLessThanOrEqual(0);
       });
 
-      test('page does not scroll sideways and the language toggle is on screen', async ({ page }) => {
+      test('open menus never cover the disclaimer and stay on screen', async ({ page }) => {
+        const bar = (await page.getByTestId('disclaimer').boundingBox())!;
+        await openTools(page);
+        for (const menu of ['lang', 'theme']) {
+          await page.locator(`.${menu}-button`).click();
+          const popup = page.locator(`[data-menu=${menu}] .menu`);
+          for (const item of await popup.getByRole('menuitemradio').all()) await expect(item).toBeInViewport({ ratio: 1 });
+          expect((await popup.boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+          await page.keyboard.press('Escape');
+        }
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         expect(overflow).toBeLessThanOrEqual(0);
-        await expect(page.getByRole('radio', { name: 'English' })).toBeInViewport({ ratio: 1 });
-        await expect(page.getByRole('radio', { name: 'Bahasa Indonesia' })).toBeInViewport({ ratio: 1 });
       });
 
       test('footer repeats the disclaimer', async ({ page }) => {
@@ -88,36 +96,38 @@ for (const viewport of VIEWPORTS) {
   });
 }
 
-test('sign band has logo with alt and 3px queue-line rule', async ({ page }) => {
+test('header is 52 px with one project mark per theme', async ({ page }) => {
   await skipSplash(page);
   await page.goto('/');
-  const logo = page.locator('header img');
-  await expect(logo).toHaveAttribute('alt', 'MRT3D Sim');
-  expect((await logo.boundingBox())!.height).toBeGreaterThanOrEqual(24);
-  await expect(page.locator('header .sign-band')).toHaveCSS('height', '56px');
-  const rule = page.locator('header .rule');
-  await expect(rule).toHaveCSS('height', '3px');
-  await expect(rule).toHaveCSS('background-color', 'rgb(245, 198, 98)');
+  await expect(page.locator('.header')).toHaveCSS('height', '52px');
+  for (const theme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: theme });
+    const mark = page.locator('header img:visible');
+    await expect(mark).toHaveCount(1);
+    await expect(mark).toHaveClass(`logo-${theme}`);
+    await expect(mark).toHaveAttribute('alt', 'MRT3D Sim');
+    expect((await mark.boundingBox())!.height).toBeGreaterThanOrEqual(20);
+  }
 });
 
-test('language toggle focus ring is white on the sign band', async ({ page }) => {
+test('focus ring is 2 px in the focus colour with a 2 px offset', async ({ page }) => {
   await skipSplash(page);
   await page.goto('/');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
-  const focused = page.locator('.sign-band :focus-visible');
+  const focused = page.locator('header :focus-visible');
   await expect(focused).toHaveCount(1);
-  await expect(focused).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
+  await expect(focused).toHaveCSS('outline-color', 'rgb(8, 106, 113)');
   await expect(focused).toHaveCSS('outline-width', '2px');
   await expect(focused).toHaveCSS('outline-offset', '2px');
 });
 
-test('meta description follows the language toggle', async ({ page }) => {
+test('meta description follows the language menu', async ({ page }) => {
   await skipSplash(page);
   await page.goto('/');
   const meta = page.locator('meta[name=description]');
   await expect(meta).toHaveAttribute('content', /^Simulasi 3D/);
-  await page.getByRole('radio', { name: 'English' }).click();
+  await pick(page, 'lang', 'English');
   await expect(meta).toHaveAttribute('content', /^3D simulation/);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(meta).toHaveAttribute('content', /^3D simulation/);

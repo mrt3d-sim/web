@@ -1,34 +1,28 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const PNG = 'src/assets/brand/logo-white.png';
-const PROVENANCE = 'src/assets/brand/logo-white.provenance.json';
-const UPSTREAM_PNG = '../assets/dist/brand/logo-white.png';
-
 const sha256 = (path: string): string => createHash('sha256').update(readFileSync(path)).digest('hex');
-const isLfsPointer = (path: string): boolean =>
-  readFileSync(path).subarray(0, 24).toString('utf8').startsWith('version https://git-lfs');
 
-describe('brand mark', () => {
-  const raw = readFileSync(PROVENANCE, 'utf8');
+// Drift against ../assets is checked by `sync:upstream --check` (test/sync-upstream.test.ts).
+describe.each(['light', 'dark'])('brand mark, %s', (variant) => {
+  const raw = readFileSync(`src/assets/brand/logo-${variant}.provenance.json`, 'utf8');
   const provenance = JSON.parse(raw) as Record<string, unknown>;
 
   it('is the original project mark, not a downloaded logo', () => {
     expect(provenance.name).toBe('MRT3D Sim project mark');
     expect(provenance.note).toBe('original project mark');
+    expect(provenance.variant).toBe(variant);
     expect(provenance).not.toHaveProperty('url');
     expect(raw).not.toMatch(/jakartamrt/i);
   });
 
   it('provenance sha256 matches the PNG', () => {
-    expect(sha256(PNG)).toBe(provenance.sha256);
+    expect(sha256(`src/assets/brand/logo-${variant}.png`)).toBe(provenance.sha256);
   });
+});
 
-  it.skipIf(!existsSync(UPSTREAM_PNG) || isLfsPointer(UPSTREAM_PNG))('matches the assets build', () => {
-    expect(sha256(PNG)).toBe(sha256(UPSTREAM_PNG));
-  });
-
+describe('brand', () => {
   it('has no logo download script', () => {
     expect(readdirSync('scripts').filter((f) => /logo/i.test(f))).toEqual([]);
   });

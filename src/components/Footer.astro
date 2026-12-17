@@ -22,25 +22,39 @@ const links = readLinks(import.meta.env, import.meta.env.PROD);
 </footer>
 
 <style>
+  .footer {
+    border-top: var(--hairline) solid var(--grid);
+  }
   .row {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     gap: var(--space-2) var(--space-5);
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-4) var(--gutter);
     font-size: var(--text-ui);
-    line-height: var(--text-ui-line);
+    line-height: 20px;
   }
   .note {
     margin: 0;
-    color: var(--color-text-muted);
+    color: var(--text-muted);
   }
   .nav {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
+    gap: 0 var(--space-5);
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+  }
+  @media (pointer: coarse), (width < 600px) {
+    .nav a {
+      min-width: var(--target-min);
+      min-height: var(--target-min);
+    }
   }
 </style>

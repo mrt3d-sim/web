@@ -1,54 +1,119 @@
 import type { MessageKey } from '../i18n/catalog';
 import type { Lang } from '../i18n/lang';
 
+export type FactSource = { labelKey: MessageKey; url: string; accessed: string };
+
+/** Public pages recorded in platform/docs/research/bundaran-hi.md (Facts; Layout v2). */
+export const SOURCES = {
+  station: {
+    labelKey: 'facts.source.station',
+    url: 'https://www.jakartamrt.co.id/layanan-pelanggan/stasiun/bundaran-hi-bank-jakarta',
+    accessed: '2026-11-19',
+  },
+  business: {
+    labelKey: 'facts.source.business',
+    url: 'https://bisnis.jakartamrt.co.id/location/details/12',
+    accessed: '2026-12-07',
+  },
+} as const satisfies Record<string, FactSource>;
+
 export type StationFact = {
   id: string;
   labelKey: MessageKey;
-  value: { id: string; en: string } | number | string;
-  source: string;
-  accessed: string;
-  note?: 'owner-capture';
+  value: { id: string; en: string } | string;
+  source: keyof typeof SOURCES;
+  /** What in the value is ours and not the source's: an assumption or a calculation. */
+  noteKey?: MessageKey;
 };
 
-const SOURCE = 'https://www.jakartamrt.co.id/layanan-pelanggan/stasiun/bundaran-hi-bank-jakarta';
-const ACCESSED = '2026-11-19';
+export type FactGroup = { id: string; titleKey: MessageKey; facts: readonly StationFact[] };
 
-const fact = (id: string, labelKey: MessageKey, value: StationFact['value']): StationFact => ({
-  id,
-  labelKey,
-  value,
-  source: SOURCE,
-  accessed: ACCESSED,
-  note: 'owner-capture',
-});
-
-export const STATION_FACTS: readonly StationFact[] = [
-  fact('name', 'facts.name', 'Bundaran HI Bank Jakarta'),
-  fact('dimensions', 'facts.dimensions', '300 m × 33.8 m'),
-  fact('escalators', 'facts.escalators', {
-    id: '4 di concourse, 4 di peron',
-    en: '4 at concourse level, 4 at platform level',
-  }),
-  fact('stairs', 'facts.stairs', {
-    id: '2 di concourse, 5 di peron',
-    en: '2 at concourse level, 5 at platform level',
-  }),
-  fact('lifts', 'facts.lifts', 1),
-  fact('toilets', 'facts.toilets', 5),
-  fact('nursing-room', 'facts.nursingRoom', { id: 'Ada', en: 'Yes' }),
-  fact('first-last', 'facts.firstLast', {
-    id: '05:06:30 / 23:31:30 menuju Lebak Bulus',
-    en: '05:06:30 / 23:31:30 toward Lebak Bulus',
-  }),
-  fact('departures', 'facts.departures', {
-    id: '142 pada hari kerja, 109 pada akhir pekan/libur',
-    en: '142 on weekdays, 109 on weekends/holidays',
-  }),
-  fact('peak-headway', 'facts.peakHeadway', {
-    id: '5 menit, 07:15–09:30 hari kerja (dihitung dari daftar keberangkatan)',
-    en: '5 min, 07:15–09:30 on weekdays (computed from the departure list)',
-  }),
-  fact('exits', 'facts.exits', { id: '6 pintu keluar, A–F', en: '6 exits, A–F' }),
+export const FACT_GROUPS: readonly FactGroup[] = [
+  {
+    id: 'structure',
+    titleKey: 'facts.group.structure',
+    facts: [
+      { id: 'name', labelKey: 'facts.name', value: 'Bundaran HI Bank Jakarta', source: 'station' },
+      {
+        id: 'dimensions',
+        labelKey: 'facts.dimensions',
+        value: {
+          id: '400 m × 20 m, tanpa lorong ke pintu masuk',
+          en: '400 m × 20 m, without the passages to the entrances',
+        },
+        source: 'business',
+      },
+      {
+        id: 'concourse-depth',
+        labelKey: 'facts.concourseDepth',
+        value: { id: 'Sekitar 10 m di bawah jalan', en: 'About 10 m below street level' },
+        source: 'business',
+        noteKey: 'facts.note.floor',
+      },
+      {
+        id: 'platform-depth',
+        labelKey: 'facts.platformDepth',
+        value: { id: 'Sekitar 18 m di bawah jalan', en: 'About 18 m below street level' },
+        source: 'business',
+        noteKey: 'facts.note.floor',
+      },
+    ],
+  },
+  {
+    id: 'access',
+    titleKey: 'facts.group.access',
+    facts: [
+      { id: 'entrances', labelKey: 'facts.entrances', value: { id: '6, yaitu A–F', en: '6, lettered A–F' }, source: 'station' },
+      {
+        id: 'street-concourse',
+        labelKey: 'facts.streetConcourse',
+        value: { id: '4 tangga, 4 eskalator, 2 lift', en: '4 stairs, 4 escalators, 2 lifts' },
+        source: 'business',
+      },
+      {
+        id: 'concourse-platform',
+        labelKey: 'facts.concoursePlatform',
+        value: { id: '3 tangga, 2 eskalator, 1 lift', en: '3 stairs, 2 escalators, 1 lift' },
+        source: 'business',
+      },
+    ],
+  },
+  {
+    id: 'amenities',
+    titleKey: 'facts.group.amenities',
+    facts: [
+      { id: 'toilets', labelKey: 'facts.toilets', value: '5', source: 'station' },
+      { id: 'nursing-room', labelKey: 'facts.nursingRoom', value: { id: 'Ada', en: 'Yes' }, source: 'station' },
+    ],
+  },
+  {
+    id: 'timetable',
+    titleKey: 'facts.group.timetable',
+    facts: [
+      {
+        id: 'first-last',
+        labelKey: 'facts.firstLast',
+        value: { id: '05.06.30 dan 23.31.30', en: '05:06:30 and 23:31:30' },
+        source: 'station',
+      },
+      {
+        id: 'departures',
+        labelKey: 'facts.departures',
+        value: {
+          id: '142 pada hari kerja, 109 pada akhir pekan/libur',
+          en: '142 on weekdays, 109 on weekends/holidays',
+        },
+        source: 'station',
+      },
+      {
+        id: 'peak-headway',
+        labelKey: 'facts.peakHeadway',
+        value: { id: 'Sekitar 5 menit, pukul 07.15–09.30 pada hari kerja', en: 'About 5 min, 07:15–09:30 on weekdays' },
+        source: 'station',
+        noteKey: 'facts.note.computed',
+      },
+    ],
+  },
 ];
 
 const MONTHS: Record<Lang, readonly string[]> = {

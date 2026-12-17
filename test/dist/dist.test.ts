@@ -27,7 +27,7 @@ describe('dist output (WEB-07, NFR-17)', () => {
   });
 
   it('ships the splash and the wasm locally', () => {
-    expect(existsSync(join(DIST, 'splash.lottie'))).toBe(true);
+    for (const theme of ['light', 'dark']) expect(existsSync(join(DIST, `splash-${theme}.lottie`)), theme).toBe(true);
     expect(files.some((f) => f.endsWith('.wasm'))).toBe(true);
   });
 
@@ -35,6 +35,21 @@ describe('dist output (WEB-07, NFR-17)', () => {
     expect(index).toContain('<html lang="id"');
     expect(index).toContain(DISCLAIMER_ID);
     expect(index).toContain(DISCLAIMER_EN);
+  });
+
+  it('sets theme and language in the head before any stylesheet (no flash)', () => {
+    const script = index.indexOf("localStorage.getItem('theme')");
+    expect(script).toBeGreaterThan(-1);
+    expect(index.indexOf("localStorage.getItem('lang')")).toBeGreaterThan(-1);
+    const firstCss = index.search(/<link[^>]+rel="?stylesheet|<style(?![^>]*>\.splash)/);
+    expect(firstCss).toBeGreaterThan(-1);
+    expect(script).toBeLessThan(firstCss);
+  });
+
+  it('self-hosts Archivo and no other font', () => {
+    const fonts = files.filter((f) => /\.(woff2?|ttf|otf)$/.test(f)).map((f) => f.split('/').pop()!);
+    expect(fonts.length).toBeGreaterThan(0);
+    for (const f of fonts) expect(f).toMatch(/^archivo-/);
   });
 
   it('has no WebSocket, XHR, backend port or API path in any file', () => {
@@ -70,7 +85,7 @@ describe('dist output (WEB-07, NFR-17)', () => {
 
   it('only references jakartamrt.co.id as anchor hrefs', () => {
     for (const f of html) {
-      const stripped = read(f).replace(/href="https:\/\/www\.jakartamrt\.co\.id\/[^"]*"/g, '');
+      const stripped = read(f).replace(/href="https:\/\/(www|bisnis)\.jakartamrt\.co\.id\/[^"]*"/g, '');
       expect(stripped, f).not.toContain('jakartamrt.co.id');
     }
     for (const f of [...css, ...js]) expect(read(f), f).not.toContain('jakartamrt.co.id');

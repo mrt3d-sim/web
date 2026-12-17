@@ -11,7 +11,7 @@ import StationFacts from '../components/StationFacts.astro';
   <main id="main" tabindex="-1">
     <Hero />
     <AppLinks />
-    <div class="about">
+    <div class="about section">
       <TextSection id="what" titleKey="what.title" bodyKey="what.body" />
       <TextSection id="why" titleKey="why.title" bodyKey="why.body" />
       <TextSection id="how" titleKey="how.title" bodyKey="how.body" />
@@ -24,10 +24,11 @@ import StationFacts from '../components/StationFacts.astro';
 <style>
   .about {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: var(--space-6);
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: var(--space-6) var(--space-5);
+  }
+  @media (width >= 900px) {
+    .about {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 </style>

@@ -1,11 +1,11 @@
-@import '@fontsource/barlow/500.css';
-@import '@fontsource/barlow/600.css';
-@import '@fontsource-variable/public-sans/index.css';
+@import '@fontsource-variable/archivo/wdth.css';
 @import './tokens.css';
 
 html {
-  /* sticky header height, disclaimer wrapped to several lines on narrow screens */
-  scroll-padding-top: 176px;
+  /* full-width bars line up with the 1200 px content column */
+  --gutter: max(var(--space-5), calc((100% - 1200px) / 2 + var(--space-5)));
+  /* sticky header: 52 px row + disclaimer (two lines, four on a phone) + air */
+  scroll-padding-top: 124px;
 }
 
 *,
@@ -16,24 +16,29 @@ html {
 
 body {
   margin: 0;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-body);
-  font-size: var(--text-body);
-  line-height: var(--text-body-line);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  line-height: 1.5;
 }
 
 h1,
 h2,
-h3,
-h4 {
-  font-family: var(--font-display);
-  font-weight: 600;
+h3 {
   margin: 0;
+  font-weight: 600;
+}
+
+h2 {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-lg);
+  line-height: 26px;
 }
 
 a {
-  color: var(--color-link);
+  color: var(--accent);
+  text-underline-offset: 3px;
 }
 
 p,
@@ -43,7 +48,7 @@ dd {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-focus);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -52,24 +57,39 @@ html[lang='en'] [data-lang='id'] {
   display: none;
 }
 
-.sign-band :focus-visible {
-  outline-color: var(--color-on-sign);
-}
-
 main:focus {
   outline: none;
 }
 
+.section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .skip-link {
   position: fixed;
-  top: var(--space-2);
+  top: var(--space-1);
   left: var(--space-4);
-  z-index: 20;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font: 600 var(--text-ui) / var(--text-ui-line) var(--font-body);
+  z-index: calc(var(--z-disclaimer) + 1);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-ui);
+  font-weight: 600;
   transform: translateY(-200%);
 }
 
@@ -77,6 +97,13 @@ main:focus {
   transform: none;
 }
 
-.skip-link:focus-visible {
-  outline-color: var(--color-on-sign);
+@media (width < 600px) {
+  html {
+    --gutter: var(--space-4);
+    scroll-padding-top: 160px;
+  }
+
+  .section {
+    padding-inline: var(--space-4);
+  }
 }

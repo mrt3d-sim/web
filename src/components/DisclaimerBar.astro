@@ -1,5 +1,6 @@
 ---
 import { t } from '../i18n/catalog';
+import Icon from './Icon.astro';
 
 interface Props {
   testid: string;
@@ -9,11 +10,7 @@ const { testid } = Astro.props;
 ---
 
 <div class="disclaimer" role="note" data-testid={testid}>
-  <svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-    <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5" />
-    <rect x="7.25" y="7" width="1.5" height="4.5" fill="currentColor" />
-    <circle cx="8" cy="4.75" r="1" fill="currentColor" />
-  </svg>
+  <Icon name="info" class="disclaimer-icon" />
   <span class="lines">
     <span data-lang="id" lang="id" class="line-id">{t('id', 'disclaimer.id')}</span>
     <span data-i18n-always lang="en" class="line-en">{t('en', 'disclaimer.en')}</span>
@@ -26,22 +23,24 @@ const { testid } = Astro.props;
     align-items: flex-start;
     gap: var(--space-2);
     min-height: 32px;
-    padding: var(--space-1) var(--space-5);
-    background: var(--color-sign);
-    color: var(--color-on-sign);
+    padding: 6px var(--gutter);
+    background: var(--disclaimer-bg);
+    color: var(--disclaimer-text);
     font-size: var(--text-ui);
-    line-height: var(--text-ui-line);
+    line-height: 20px;
     font-weight: 500;
   }
-  .icon {
+  .disclaimer :global(.disclaimer-icon) {
     flex: none;
     margin-top: 2px;
   }
   .lines {
     display: flex;
     flex-direction: column;
+    text-wrap: pretty;
   }
   :global(html[lang='id']) .line-en {
-    color: var(--color-on-sign-muted);
+    color: var(--disclaimer-muted);
+    font-weight: 400;
   }
 </style>

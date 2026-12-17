@@ -1,27 +1,55 @@
 ---
 import T from './T.astro';
+import { t } from '../i18n/catalog';
 ---
 
-<section class="hero">
+<section class="hero section">
   <h1 class="title"><T k="app.title" /></h1>
   <p class="lede"><T k="hero.lede" /></p>
+  <nav
+    class="jump"
+    aria-label={t('id', 'jump.label')}
+    data-i18n-attr="aria-label"
+    data-i18n-id={t('id', 'jump.label')}
+    data-i18n-en={t('en', 'jump.label')}
+  >
+    <a href="#how"><T k="how.title" /></a>
+    <a href="#architecture"><T k="architecture.title" /></a>
+    <a href="#facts"><T k="jump.facts" /></a>
+  </nav>
 </section>
 
 <style>
   .hero {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: var(--space-7) var(--space-5) var(--space-5);
+    padding-top: var(--space-7);
   }
   .title {
     font-size: var(--text-display);
-    line-height: var(--text-display-line);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
   .lede {
-    max-width: 72ch;
-    margin: var(--space-3) 0 0;
-    font-size: var(--text-h3);
-    line-height: var(--text-h3-line);
-    color: var(--color-text-muted);
+    max-width: 60ch;
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-lg);
+    line-height: 28px;
+    color: var(--text-muted);
+  }
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    margin-top: var(--space-3);
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+  }
+  @media (width < 600px) {
+    .hero {
+      padding-top: var(--space-6);
+    }
   }
 </style>

@@ -34,10 +34,10 @@ import T from './T.astro';
     z-index: 1000;
     display: flex;
     flex-direction: column;
-    background: var(--color-splash-field);
-    color: var(--color-sign);
+    background: var(--bg);
+    color: var(--text);
     opacity: 1;
-    transition: opacity var(--motion-base) var(--ease-exit);
+    transition: opacity var(--dur-base) var(--ease-exit);
     animation: splash-fallback 0s linear 3.2s forwards;
   }
   @keyframes splash-fallback {
@@ -67,15 +67,15 @@ import T from './T.astro';
     bottom: calc(var(--space-8) + var(--space-5));
     min-height: 44px;
     padding: var(--space-2) var(--space-4);
-    border: 1px solid var(--color-control-border);
-    border-radius: var(--radius-md);
-    background: var(--color-splash-field);
-    color: var(--color-sign);
-    font: 500 var(--text-ui) / var(--text-ui-line) var(--font-body);
+    border: var(--hairline) solid var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--bg);
+    color: var(--text);
+    font: 500 var(--text-ui) / 20px var(--font-ui);
     cursor: pointer;
   }
   .splash .skip:hover {
-    border-color: var(--color-primary);
+    background: var(--surface-2);
   }
 </style>
 
@@ -95,6 +95,7 @@ import T from './T.astro';
 
   function run(root: HTMLElement): void {
     const canvas = root.querySelector('canvas');
+    const theme = document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let player: DotLottie | null = null;
     let ready = false;
@@ -120,7 +121,7 @@ import T from './T.astro';
       root.removeAttribute('aria-busy');
       const active = document.activeElement;
       if (active instanceof HTMLElement && root.contains(active)) active.blur();
-      const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-base')) || 0;
+      const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur-base')) || 0;
       root.classList.add('splash-out');
       setTimeout(() => {
         root.remove();
@@ -156,7 +157,7 @@ import T from './T.astro';
       DotLottie.setWasmUrl(wasmUrl);
       player = new DotLottie({
         canvas: canvas!,
-        src: `${import.meta.env.BASE_URL}splash.lottie`,
+        src: `${import.meta.env.BASE_URL}splash-${theme}.lottie`,
         autoplay: !reduced,
         loop: false,
         ...(reduced ? {} : { segment: [INTRO[0], INTRO[1]] as [number, number] }),

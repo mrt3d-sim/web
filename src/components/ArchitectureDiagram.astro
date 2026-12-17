@@ -70,9 +70,10 @@ const edges = ARCH_EDGES.map((e) => {
 const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) => n.id === id)!.labelKey);
 ---
 
-<section id="architecture" class="arch" aria-labelledby="architecture-title">
-  <h2 id="architecture-title" class="title"><T k="architecture.title" /></h2>
+<section id="architecture" class="section" aria-labelledby="architecture-title">
+  <h2 id="architecture-title"><T k="architecture.title" /></h2>
   <p class="intro"><T k="architecture.intro" /></p>
+  <p class="hint"><T k="architecture.scroll" /></p>
   <div class="scroller" role="region" tabindex="0" aria-labelledby="architecture-title">
   <svg
     class="diagram"
@@ -86,7 +87,7 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
   >
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-        <path d="M0 0 L10 5 L0 10 z" class="head"></path>
+        <path d="M0 0 L10 5 L0 10 z" class="head-mark"></path>
       </marker>
     </defs>
     {
@@ -116,7 +117,7 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
     {
       ARCH_NODES.map((n) => (
         <g class="node" data-testid="arch-node" data-node={n.id}>
-          <rect class="box" x={POS[n.id].x} y={POS[n.id].y} width={W} height={H} rx="6" />
+          <rect class="box" x={POS[n.id].x} y={POS[n.id].y} width={W} height={H} rx="2" />
           {LANGS.map((lang) => (
             <>
               <text class="node-name" data-lang={lang} lang={lang} x={POS[n.id].x + W / 2} y={POS[n.id].y + 26} text-anchor="middle">
@@ -154,80 +155,78 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
 </section>
 
 <style>
-  .arch {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: var(--space-6) var(--space-5);
-  }
-  .title {
-    font-size: var(--text-h1);
-    line-height: var(--text-h1-line);
-    margin-bottom: var(--space-3);
-  }
   .intro {
     max-width: 72ch;
     margin: 0 0 var(--space-4);
   }
-  .scroller {
-    overflow-x: auto;
-    border-radius: var(--radius-md);
+  .hint {
+    margin: 0 0 var(--space-2);
+    color: var(--text-muted);
+    font-size: var(--text-ui);
+    line-height: 20px;
+  }
+  @media (width >= 1200px) {
+    .hint {
+      display: none;
+    }
   }
   .scroller {
     overflow-x: auto;
-    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: var(--hairline) solid var(--grid);
+    border-radius: var(--radius-info);
   }
   .diagram {
     display: block;
     width: 100%;
     min-width: 1152px;
-    min-width: 1152px;
     height: auto;
-    background: var(--color-surface);
-    border: 1px solid var(--color-divider);
-    border-radius: var(--radius-md);
   }
   .box {
-    fill: var(--color-surface-raised);
-    stroke: var(--color-control-border);
+    fill: var(--surface);
+    stroke: var(--border-control);
     stroke-width: 1.5;
   }
   .node-name {
-    fill: var(--color-text);
-    font-family: var(--font-display);
+    fill: var(--text);
     font-size: var(--text-ui);
     font-weight: 600;
   }
   .node-tech {
-    fill: var(--color-text-muted);
-    font-family: var(--font-body);
-    font-size: var(--text-small);
+    fill: var(--text-muted);
+    font-size: var(--text-xs);
   }
   .line {
-    stroke: var(--color-text-muted);
+    stroke: var(--text-muted);
     stroke-width: 1.5;
   }
   .line.dashed {
     stroke-dasharray: 5 4;
   }
-  .head {
-    fill: var(--color-text-muted);
+  .head-mark {
+    fill: var(--text-muted);
   }
   .edge-label {
-    fill: var(--color-text);
-    font-family: var(--font-body);
-    font-size: var(--text-small);
+    fill: var(--text);
+    font-size: var(--text-xs);
+    font-weight: 500;
     paint-order: stroke;
-    stroke: var(--color-surface);
+    stroke: var(--surface);
     stroke-width: 4px;
   }
   .flow-title {
-    font-size: var(--text-h3);
-    line-height: var(--text-h3-line);
+    font-size: var(--text-md);
+    line-height: 24px;
     margin: var(--space-5) 0 var(--space-2);
   }
   .flow {
-    max-width: 72ch;
     margin: 0;
     padding-left: var(--space-5);
+  }
+  @media (width >= 900px) {
+    .flow {
+      columns: 2;
+      column-gap: var(--space-7);
+    }
   }
 </style>

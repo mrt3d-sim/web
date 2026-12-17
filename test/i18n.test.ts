@@ -49,6 +49,18 @@ describe('catalogs', () => {
   });
 });
 
+describe('typography and glossary (DESIGN "Typography", "Copy")', () => {
+  it('never puts a space before punctuation', () => {
+    for (const cat of [id, en] as Record<string, string>[]) {
+      for (const [k, v] of Object.entries(cat)) expect(v, k).not.toMatch(/\s[.,:;!?)…]/);
+    }
+  });
+
+  it('says "selang antar keberangkatan" for headway in Indonesian', () => {
+    for (const [k, v] of Object.entries(id)) expect(v, k).not.toMatch(/headway/i);
+  });
+});
+
 describe('t', () => {
   it('returns the title per language', () => {
     expect(t('id', 'app.title')).toBe('Simulasi Stasiun 3D');

@@ -1,0 +1,143 @@
+import { expect, test } from '@playwright/test';
+import { openTools, pick, skipSplash } from './helpers';
+
+const LIGHT = 'rgb(242, 244, 243)';
+const DARK = 'rgb(16, 21, 20)';
+
+test.beforeEach(async ({ page }) => {
+  await skipSplash(page);
+});
+
+test('language menu: flag and endonym on the trigger and on every item', async ({ page }) => {
+  await page.goto('/');
+  const button = page.getByRole('button', { name: 'Bahasa: Bahasa Indonesia' });
+  await expect(button.locator('svg.flag:visible')).toHaveCount(1);
+  await button.click();
+  const items = page.getByRole('menu', { name: 'Bahasa' }).getByRole('menuitemradio');
+  await expect(items).toHaveText(['Bahasa Indonesia', 'English']);
+  for (const [i, lang] of ['id', 'en'].entries()) {
+    await expect(items.nth(i)).toHaveAttribute('lang', lang);
+    await expect(items.nth(i).locator('svg.flag')).toHaveCount(1);
+  }
+});
+
+test('keyboard: ↓ opens on the checked item, arrows wrap, Home/End jump, Enter selects', async ({ page }) => {
+  await page.goto('/');
+  const button = page.getByRole('button', { name: 'Tema: Ikuti sistem' });
+  await button.focus();
+  await page.keyboard.press('ArrowDown');
+  const item = (name: string) => page.getByRole('menuitemradio', { name });
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await expect(item('Ikuti sistem')).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(item('Terang')).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(item('Ikuti sistem')).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(item('Terang')).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(item('Ikuti sistem')).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter');
+  const after = page.getByRole('button', { name: 'Tema: Gelap' });
+  await expect(after).toBeFocused();
+  await expect(after).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test('Space opens and selects; Escape closes without a change; Tab and an outside press close', async ({ page }) => {
+  await page.goto('/');
+  const button = page.locator('.lang-button');
+  await button.focus();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'id');
+
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Tab');
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+
+  await button.click();
+  await page.locator('h1').click();
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+
+  await button.focus();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Space');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('button', { name: 'Language: English' })).toBeFocused();
+});
+
+test('theme: light, dark and system apply, persist and follow the OS', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  const body = page.locator('body');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme');
+  await expect(body).toHaveCSS('background-color', DARK);
+  await pick(page, 'theme', 'Terang');
+  await expect(body).toHaveCSS('background-color', LIGHT);
+  await page.reload();
+  await expect(body).toHaveCSS('background-color', LIGHT);
+  await expect(page.getByRole('button', { name: 'Tema: Terang' })).toBeVisible();
+  await pick(page, 'theme', 'Ikuti sistem');
+  expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('system');
+  await expect(body).toHaveCSS('background-color', DARK);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(body).toHaveCSS('background-color', LIGHT);
+});
+
+for (const [theme, os, ground] of [
+  ['dark', 'light', DARK],
+  ['light', 'dark', LIGHT],
+] as const) {
+  test(`no flash: stored ${theme} and English are set before the body exists`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: os });
+    await page.addInitScript((t) => {
+      localStorage.setItem('theme', t);
+      localStorage.setItem('lang', 'en');
+      new MutationObserver((_, observer) => {
+        if (!document.body) return;
+        const { lang, dataset } = document.documentElement;
+        (window as unknown as { __first: unknown }).__first = { lang, theme: dataset['theme'] };
+        observer.disconnect();
+      }).observe(document, { childList: true, subtree: true });
+    }, theme);
+    // Without the bundles only the inline head script can have set them.
+    await page.route('**/_astro/*.js', (r) => r.abort());
+    await page.goto('/');
+    expect(await page.evaluate(() => (window as unknown as { __first: unknown }).__first)).toEqual({ lang: 'en', theme });
+    await expect(page.locator('body')).toHaveCSS('background-color', ground);
+  });
+}
+
+test.describe('phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('panel holds app links, language and theme; Escape closes the inner menu first', async ({ page }) => {
+    await page.goto('/');
+    const toggle = page.getByRole('button', { name: 'Menu' });
+    const tools = page.locator('.header-tools');
+    await expect(tools).toBeHidden();
+    await openTools(page);
+    await expect(tools.getByRole('navigation').getByRole('link')).toHaveCount(3);
+    await page.locator('.theme-button').click();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.theme-button')).toHaveAttribute('aria-expanded', 'false');
+    await expect(tools).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(tools).toBeHidden();
+    await expect(toggle).toBeFocused();
+  });
+
+  test('language and theme can be changed from the panel', async ({ page }) => {
+    await page.goto('/');
+    await pick(page, 'lang', 'English');
+    await pick(page, 'theme', 'Dark');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('3D Station Simulation', { useInnerText: true });
+    await expect(page.locator('body')).toHaveCSS('background-color', DARK);
+  });
+});
