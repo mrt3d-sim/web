@@ -17,9 +17,9 @@ Full MacBook bootstrap (Homebrew, Node, pnpm, gh, folder layout): see
 2. Tools: Node 26 and pnpm via Homebrew (`brew install node pnpm`). Homebrew Node 26 ships no corepack, so install pnpm with brew; the repo pins `pnpm@11.9.0` in `package.json`. No global npm installs.
 3. Env: `cp .env.example .env` and adjust link targets if needed (defaults are the local ports). `pnpm build` fails without them.
 4. Install: `pnpm install`.
-5. Splash asset (only when it changes upstream): `pnpm sync:upstream` copies `splash.lottie` from `../assets`; run `git lfs pull` there first. `pnpm sync:upstream:check` verifies it.
+5. Upstream copies (only when they change): `pnpm sync:upstream` copies `tokens.css` from `../platform` and the light and dark logo and splash from `../assets`; run `git lfs pull` there first. `pnpm sync:upstream:check` verifies them.
 6. Develop: `pnpm dev`, then open http://localhost:4321.
 7. Standalone: `pnpm build && pnpm preview`; no backend required. `pnpm test:dist` guards the build output.
 8. Docker: from `../platform`, `docker compose --profile web up -d --build web`; page at http://127.0.0.1:4321, health at `/healthz`. Stop with `docker compose --profile web down`.
 
-Verify everything: `pnpm lint && pnpm check && pnpm test && pnpm test:dist && pnpm e2e`.
+Verify everything: `pnpm lint && pnpm check && pnpm test && pnpm test:dist && pnpm e2e`. The e2e run starts its own preview on port 4331 (compose holds 4321); set `PW_MOCK_PORT` to use another.
