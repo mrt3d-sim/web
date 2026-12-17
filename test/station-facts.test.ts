@@ -19,7 +19,7 @@ describe('station facts', () => {
     expect(new Set(FACTS.map((f) => f.id)).size).toBe(FACTS.length);
   });
 
-  it('cites public MRT Jakarta pages with a valid accessed date', () => {
+  it('cites public MRT Jakarta sources with a valid accessed date', () => {
     for (const f of FACTS) expect(SOURCES[f.source], f.id).toBeDefined();
     for (const s of Object.values(SOURCES)) {
       expect(s.url).toMatch(/^https:\/\/(www|bisnis)\.jakartamrt\.co\.id\//);
@@ -28,7 +28,7 @@ describe('station facts', () => {
     }
   });
 
-  it('carries the box and depths of decisions 88 and 89 from the business page', () => {
+  it('carries the box and depths of decisions 88 and 89 from the business site', () => {
     for (const [factId, value] of [
       ['dimensions', '400 m × 20 m'],
       ['concourse-depth', '10 m'],
@@ -37,6 +37,13 @@ describe('station facts', () => {
       for (const text of texts(byId(factId).value)) expect(text, factId).toContain(value);
       expect(byId(factId).source, factId).toBe('business');
     }
+  });
+
+  it('links the business values to the data that holds them and says where the station page differs', () => {
+    expect(SOURCES.business.url).toBe('https://bisnis.jakartamrt.co.id/api/retailarea/13');
+    for (const label of [id, en]) expect(label[SOURCES.business.labelKey]).toContain('JSON');
+    expect(id['facts.intro']).toContain('Halaman stasiun menulis 300 × 33,8 m dan 8 eskalator');
+    expect(en['facts.intro']).toContain('The station page says 300 × 33.8 m and 8 escalators');
   });
 
   it('labels the finished-floor reading of the depths as an assumption', () => {
@@ -69,9 +76,15 @@ describe('station facts', () => {
   it.skipIf(!existsSync(SEED))('names the facility counts the API reference data really lists', () => {
     const seed = JSON.parse(readFileSync(SEED, 'utf8')) as { type: string }[];
     const count = (type: string) => seed.filter((f) => f.type === type).length;
-    const [escalators, stairs, lifts] = [count('escalator'), count('stair'), count('lift')];
-    expect(id['facts.intro']).toContain(`${escalators} eskalator, ${stairs} tangga, dan ${lifts} lift`);
-    expect(en['facts.intro']).toContain(`${escalators} escalators, ${stairs} stairs and ${lifts} lift`);
+    const [escalators, lifts] = [count('escalator'), count('lift')];
+    expect(id['facts.intro']).toContain(`Simulasi masih mencatat ${escalators} eskalator dan ${lifts} lift,`);
+    expect(en['facts.intro']).toContain(`The simulation still lists ${escalators} escalators and ${lifts} lift,`);
+    // Only what differs is named: the stairs add up to the same total as the table.
+    const table = (word: string) =>
+      ['street-concourse', 'concourse-platform'].reduce((n, f) => n + Number(texts(byId(f).value)[0]!.match(`(\\d+) ${word}`)![1]), 0);
+    expect(table('tangga')).toBe(count('stair'));
+    expect(table('eskalator')).not.toBe(escalators);
+    expect(table('lift')).not.toBe(lifts);
   });
 
   it('writes times with a dot in Indonesian and a colon in English', () => {

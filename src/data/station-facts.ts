@@ -3,17 +3,17 @@ import type { Lang } from '../i18n/lang';
 
 export type FactSource = { labelKey: MessageKey; url: string; accessed: string };
 
-/** Public pages recorded in platform/docs/research/bundaran-hi.md (Facts; Layout v2). */
+/** Public sources recorded in platform/docs/research/bundaran-hi.md (Facts; Layout v2). The business page itself shows none of its values as text: only its data does. */
 export const SOURCES = {
   station: {
     labelKey: 'facts.source.station',
     url: 'https://www.jakartamrt.co.id/layanan-pelanggan/stasiun/bundaran-hi-bank-jakarta',
-    accessed: '2026-11-19',
+    accessed: '2026-12-17',
   },
   business: {
     labelKey: 'facts.source.business',
-    url: 'https://bisnis.jakartamrt.co.id/location/details/12',
-    accessed: '2026-12-07',
+    url: 'https://bisnis.jakartamrt.co.id/api/retailarea/13',
+    accessed: '2026-12-17',
   },
 } as const satisfies Record<string, FactSource>;
 
@@ -93,7 +93,7 @@ export const FACT_GROUPS: readonly FactGroup[] = [
       {
         id: 'first-last',
         labelKey: 'facts.firstLast',
-        value: { id: '05.06.30 dan 23.31.30', en: '05:06:30 and 23:31:30' },
+        value: { id: '05.06 dan 23.31', en: '05:06 and 23:31' },
         source: 'station',
       },
       {
@@ -104,6 +104,7 @@ export const FACT_GROUPS: readonly FactGroup[] = [
           en: '142 on weekdays, 109 on weekends/holidays',
         },
         source: 'station',
+        noteKey: 'facts.note.computed',
       },
       {
         id: 'peak-headway',

@@ -60,8 +60,8 @@ test('every station fact row has a public source and its accessed date, in both 
   const rows = page.locator('#facts [data-testid=fact-row]');
   expect(await rows.count()).toBeGreaterThanOrEqual(10);
   for (const [lang, date] of [
-    ['Bahasa Indonesia', /diakses (19 Nov|7 Des) 2026/],
-    ['English', /accessed (19 Nov|7 Dec) 2026/],
+    ['Bahasa Indonesia', /diakses 17 Des 2026/],
+    ['English', /accessed 17 Dec 2026/],
   ] as const) {
     await pick(page, 'lang', lang);
     for (const row of await rows.all()) {
@@ -69,7 +69,8 @@ test('every station fact row has a public source and its accessed date, in both 
       await expect(row.locator('.source')).toHaveText(date, { useInnerText: true });
     }
   }
-  await expect(page.locator('#facts')).not.toContainText(/metromini|tentang stasiun|300 m|33[.,]8/i);
+  await expect(page.locator('#facts')).not.toContainText(/metromini|tentang stasiun/i);
+  for (const row of await rows.all()) await expect(row).not.toContainText(/300|33[.,]8/);
 });
 
 test('depths are shown with the finished-floor assumption', async ({ page }) => {
