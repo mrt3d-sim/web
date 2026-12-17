@@ -21,7 +21,7 @@ const alt = t('id', 'brand.logo.alt');
     </a>
     <div class="station-chip" data-i18n-always lang="id">
       <span class="station-code" aria-hidden="true">BHI</span>
-      <span>{t('id', 'station.bhi')}</span>
+      <span class="station-name">{t('id', 'station.bhi')}</span>
     </div>
     <div class="header-tools-wrap">
       <button type="button" class="header-control header-toggle" aria-expanded="false" aria-controls="header-tools">
@@ -246,6 +246,7 @@ const alt = t('id', 'brand.logo.alt');
     .theme-button .menu-chevron {
       display: none;
     }
+    .control-label,
     .theme-button .tool-label {
       position: absolute;
       width: 1px;
@@ -259,9 +260,19 @@ const alt = t('id', 'brand.logo.alt');
       display: none;
     }
   }
-  @media (600px <= width < 900px) {
+  /* Below these widths the Indonesian labels no longer fit the row. */
+  @media (600px <= width < 960px) {
     .app-nav {
       display: none;
+    }
+  }
+  @media (600px <= width < 640px) {
+    .station-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
   }
   @media (pointer: coarse), (width < 600px) {
@@ -313,6 +324,9 @@ const alt = t('id', 'brand.logo.alt');
       gap: 0;
       padding-bottom: var(--space-2);
       border-bottom: var(--hairline) solid var(--grid);
+    }
+    .control-label {
+      color: var(--text-muted);
     }
     .header-tools .menu-chevron {
       margin-left: auto;

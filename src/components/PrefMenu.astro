@@ -30,7 +30,7 @@ const title = { 'data-i18n-id': t('id', label), 'data-i18n-en': t('en', label) }
     aria-expanded="false"
     aria-controls={`menu-${pref}`}
   >
-    <span class="sr-only">{LANGS.map((l) => <span data-lang={l} lang={l}>{t(l, label)}:{' '}</span>)}</span>
+    <span class="control-label">{LANGS.map((l) => <span data-lang={l} lang={l}>{t(l, label)}:{' '}</span>)}</span>
     {
       pref === 'lang'
         ? LANGS.map((l) => (

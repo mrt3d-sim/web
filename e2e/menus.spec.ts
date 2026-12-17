@@ -123,6 +123,9 @@ test.describe('phone', () => {
     const tools = page.locator('.header-tools');
     await expect(tools).toBeHidden();
     await openTools(page);
+    await expect(page.locator('.theme-button')).toHaveText('Tema: Ikuti sistem', { useInnerText: true });
+    await expect(page.locator('.theme-button .control-label')).toHaveCSS('clip-path', 'none');
+    await expect(page.locator('.lang-button')).toHaveText('Bahasa: Bahasa Indonesia', { useInnerText: true });
     await expect(tools.getByRole('navigation').getByRole('link')).toHaveCount(3);
     await page.locator('.theme-button').click();
     await page.keyboard.press('Escape');
