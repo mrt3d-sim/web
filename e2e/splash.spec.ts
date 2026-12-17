@@ -65,6 +65,33 @@ test('Escape skips the splash', async ({ page }) => {
   await expect(page.locator('.splash')).toHaveCount(0, { timeout: 2500 });
 });
 
+test('fades out over its transition time before it is removed', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __fade: { from?: number; to?: number } };
+    w.__fade = {};
+    new MutationObserver(() => {
+      if (document.querySelector('.splash-out')) w.__fade.from ??= performance.now();
+      else if (w.__fade.from) w.__fade.to ??= performance.now();
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  });
+  await page.goto('/');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.splash')).toHaveCount(0, { timeout: 2500 });
+  const { from, to } = await page.evaluate(() => (window as unknown as { __fade: { from: number; to: number } }).__fade);
+  expect(to - from).toBeGreaterThanOrEqual(190);
+});
+
+for (const width of [390, 320, 1280]) {
+  test(`skip button stays above the disclaimer at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const gap = await page.evaluate(
+      () => document.querySelector('.splash .bar')!.getBoundingClientRect().top - document.querySelector('.splash .skip')!.getBoundingClientRect().bottom,
+    );
+    expect(gap).toBeGreaterThanOrEqual(8);
+  });
+}
+
 test('page behind the splash is inert until it ends', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.splash')).toBeVisible();

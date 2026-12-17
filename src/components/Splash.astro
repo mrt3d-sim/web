@@ -17,8 +17,8 @@ import T from './T.astro';
     <div class="player" aria-hidden="true">
       <canvas width="480" height="480"></canvas>
     </div>
+    <button type="button" class="skip"><T k="splash.skip" /></button>
   </div>
-  <button type="button" class="skip"><T k="splash.skip" /></button>
   <div class="bar">
     <DisclaimerBar testid="disclaimer-splash" />
   </div>
@@ -50,6 +50,7 @@ import T from './T.astro';
     opacity: 0;
   }
   .splash .stage {
+    position: relative;
     flex: 1;
     display: flex;
     align-items: center;
@@ -64,7 +65,7 @@ import T from './T.astro';
   .splash .skip {
     position: absolute;
     right: var(--space-5);
-    bottom: calc(var(--space-8) + var(--space-5));
+    bottom: var(--space-5);
     min-height: 44px;
     padding: var(--space-2) var(--space-4);
     border: var(--hairline) solid var(--border-control);
@@ -121,8 +122,9 @@ import T from './T.astro';
       root.removeAttribute('aria-busy');
       const active = document.activeElement;
       if (active instanceof HTMLElement && root.contains(active)) active.blur();
-      const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur-base')) || 0;
       root.classList.add('splash-out');
+      // A computed transition-duration is always in seconds; the raw custom property keeps whatever unit the minifier wrote.
+      const ms = parseFloat(getComputedStyle(root).transitionDuration) * 1000;
       setTimeout(() => {
         root.remove();
         player?.destroy();
