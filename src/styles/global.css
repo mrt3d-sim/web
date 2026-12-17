@@ -3,6 +3,8 @@
 
 html {
   /* full-width bars line up with the 1200 px content column */
+  /* 72 characters at most: an Archivo `0` is wider than its average letter */
+  --measure: 47ch;
   --gutter: max(var(--space-5), calc((100% - 1200px) / 2 + var(--space-5)));
   /* sticky header: 52 px row + disclaimer (two lines, four on a phone) + air */
   scroll-padding-top: 124px;

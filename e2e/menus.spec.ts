@@ -114,8 +114,8 @@ for (const [theme, os, ground] of [
   });
 }
 
-test.describe('phone', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
+for (const width of [390, 1079]) test.describe(`menu button at ${width} px`, () => {
+  test.use({ viewport: { width, height: 844 } });
 
   test('panel holds app links, language and theme; Escape closes the inner menu first', async ({ page }) => {
     await page.goto('/');

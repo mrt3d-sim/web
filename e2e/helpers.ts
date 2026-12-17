@@ -17,7 +17,7 @@ export async function setLang(page: Page, lang: 'id' | 'en'): Promise<void> {
   await page.addInitScript((l) => localStorage.setItem('lang', l), lang);
 }
 
-/** On phones the menus sit in a panel behind the header's menu button. */
+/** Below 1080 px the menus sit in a panel behind the header's menu button. */
 export async function openTools(page: Page): Promise<void> {
   const toggle = page.locator('.header-toggle');
   if ((await toggle.isVisible()) && (await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();

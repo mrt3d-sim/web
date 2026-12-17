@@ -242,7 +242,7 @@ const alt = t('id', 'brand.logo.alt');
     line-height: 16px;
   }
 
-  @media (width >= 600px) {
+  @media (width >= 1080px) {
     .theme-button .menu-chevron {
       display: none;
     }
@@ -260,21 +260,6 @@ const alt = t('id', 'brand.logo.alt');
       display: none;
     }
   }
-  /* Below these widths the Indonesian labels no longer fit the row. */
-  @media (600px <= width < 960px) {
-    .app-nav {
-      display: none;
-    }
-  }
-  @media (600px <= width < 640px) {
-    .station-name {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-  }
   @media (pointer: coarse), (width < 600px) {
     .header-control,
     .menu-item,
@@ -287,11 +272,14 @@ const alt = t('id', 'brand.logo.alt');
     }
   }
   @media (width < 600px) {
-    .header {
-      padding-right: var(--space-2);
-    }
     .station-chip {
       display: none;
+    }
+  }
+  /* Narrower, the row would leave the Indonesian labels less than 25 % to grow. */
+  @media (width < 1080px) {
+    .header {
+      padding-right: var(--space-2);
     }
     .header-toggle {
       display: inline-flex;

@@ -124,12 +124,12 @@ for (const width of [1280, 768, 390, 320]) {
   });
 }
 
-// Around every header breakpoint (600, 640, 960, 1400), plus the widths where the Indonesian row used to overflow.
+// Around every header breakpoint (600, 1080, 1400), plus widths where the Indonesian row used to overflow.
 for (const lang of ['id', 'en'] as const) {
   test(`header controls stay whole and apart at the critical widths, ${lang}`, async ({ page }) => {
     await setLang(page, lang);
     await page.goto('/');
-    for (const width of [599, 600, 604, 605, 639, 640, 900, 916, 917, 959, 960, 1199, 1399, 1400]) {
+    for (const width of [599, 600, 604, 605, 639, 640, 900, 916, 917, 959, 960, 1079, 1080, 1199, 1399, 1400]) {
       await page.setViewportSize({ width, height: 800 });
       const problems = await page.evaluate(() => {
         const boxes = [...document.querySelectorAll('.brand, .station-chip, .header-control')]
@@ -138,6 +138,47 @@ for (const lang of ['id', 'en'] as const) {
         return boxes.filter((b, i) => b.right > document.documentElement.clientWidth || (i > 0 && b.left < boxes[i - 1]!.right)).length;
       });
       expect(problems, `${width} px`).toBe(0);
+    }
+  });
+}
+
+test('the row leaves Indonesian labels 25 % to grow at its narrowest', async ({ page }) => {
+  await page.setViewportSize({ width: 1080, height: 800 });
+  const { gap, labels } = await page.evaluate(() => {
+    const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+    const visible = [...document.querySelectorAll('.station-name, .app-nav a > span, .lang-button .current')];
+    return {
+      gap: box('.header-tools-wrap').left - box('.station-chip').right,
+      labels: visible.map((el) => el.getBoundingClientRect().width).filter((w) => w > 1),
+    };
+  });
+  expect(labels).toHaveLength(5);
+  expect(gap).toBeGreaterThanOrEqual(labels.reduce((a, b) => a + b, 0) / 4);
+});
+
+for (const lang of ['id', 'en'] as const) {
+  test(`text lines hold at most 72 characters, ${lang}`, async ({ page }) => {
+    await setLang(page, lang);
+    for (const path of ['/', '/no-such-page']) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const long = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('main p')].flatMap((p) => {
+          const lines = new Map<number, string>();
+          const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            [...node.textContent!].forEach((char, i) => {
+              const range = document.createRange();
+              range.setStart(node, i);
+              range.setEnd(node, i + 1);
+              const rect = range.getClientRects()[0];
+              if (rect?.width) lines.set(Math.round(rect.bottom), (lines.get(Math.round(rect.bottom)) ?? '') + char);
+            });
+          }
+          return [...lines.values()].filter((line) => line.trim().length > 72);
+        }),
+      );
+      expect(long, path).toEqual([]);
     }
   });
 }
