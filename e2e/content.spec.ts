@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openTools, pick, skipSplash } from './helpers';
+import { openTools, pick, setLang, skipSplash } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await skipSplash(page);
@@ -123,13 +123,41 @@ for (const width of [1280, 768, 390, 320]) {
   });
 }
 
+// Around every header breakpoint (600, 640, 960, 1400), plus the widths where the Indonesian row used to overflow.
+for (const lang of ['id', 'en'] as const) {
+  test(`header controls stay whole and apart at the critical widths, ${lang}`, async ({ page }) => {
+    await setLang(page, lang);
+    await page.goto('/');
+    for (const width of [599, 600, 604, 605, 639, 640, 900, 916, 917, 959, 960, 1199, 1399, 1400]) {
+      await page.setViewportSize({ width, height: 800 });
+      const problems = await page.evaluate(() => {
+        const boxes = [...document.querySelectorAll('.brand, .station-chip, .header-control')]
+          .map((el) => el.getBoundingClientRect())
+          .filter((b) => b.width > 0);
+        return boxes.filter((b, i) => b.right > document.documentElement.clientWidth || (i > 0 && b.left < boxes[i - 1]!.right)).length;
+      });
+      expect(problems, `${width} px`).toBe(0);
+    }
+  });
+}
+
+test('404 page: header, disclaimer, both languages and a way home', async ({ page }) => {
+  const response = await page.goto('/no-such-page');
+  expect(response!.status()).toBe(404);
+  await expect(page).toHaveTitle('Halaman tidak ditemukan');
+  await expect(page.getByTestId('disclaimer')).toBeInViewport({ ratio: 1 });
+  await pick(page, 'lang', 'English');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found', { useInnerText: true });
+  await page.getByRole('link', { name: 'Go to the home page' }).click();
+  await expect(page.locator('#facts')).toBeVisible();
+});
+
 test('phone targets are at least 44 px', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openTools(page);
   const small = await page.evaluate(() =>
-    // The link inside the note is part of a sentence (WCAG 2.5.8 inline exception).
     [...document.querySelectorAll<HTMLElement>('a, button')]
-      .filter((el) => el.getClientRects().length > 0 && !el.closest('.note, .skip-link'))
+      .filter((el) => el.getClientRects().length > 0 && !el.closest('.skip-link'))
       .map((el) => ({ text: el.innerText.trim(), box: el.getBoundingClientRect() }))
       .filter(({ box }) => box.width < 44 || box.height < 44)
       .map(({ text, box }) => `${text} ${box.width}x${box.height}`),

@@ -31,6 +31,13 @@ describe('dist output (WEB-07, NFR-17)', () => {
     expect(files.some((f) => f.endsWith('.wasm'))).toBe(true);
   });
 
+  it('has a 404 page with the disclaimers and a way home, served by httpd', () => {
+    const page = read(join(DIST, '404.html'));
+    for (const text of [DISCLAIMER_ID, DISCLAIMER_EN, 'Halaman tidak ditemukan', 'Page not found']) expect(page).toContain(text);
+    expect(page).toMatch(/<a class="home"[^>]* href="\/"/);
+    expect(read(join(DIST, '..', 'httpd.conf'))).toMatch(/^E404:\/www\/404\.html$/m);
+  });
+
   it('is Indonesian by default with disclaimers in raw HTML', () => {
     expect(index).toContain('<html lang="id"');
     expect(index).toContain(DISCLAIMER_ID);
