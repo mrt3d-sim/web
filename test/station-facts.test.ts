@@ -1,8 +1,10 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import en from '../src/i18n/en.json';
 import id from '../src/i18n/id.json';
 import { FACT_GROUPS, formatAccessed, SOURCES } from '../src/data/station-facts';
 
+const SEED = new URL('../../api/internal/refdata/seed/facilities.json', import.meta.url);
 const BANNED = /metromini|depo|depot|elevated|layang|tentang stasiun/i;
 const SUPERSEDED = /300 m|33[.,]8/;
 const today = new Date().toISOString().slice(0, 10);
@@ -62,6 +64,14 @@ describe('station facts', () => {
         expect(text, f.id).not.toMatch(SUPERSEDED);
       }
     }
+  });
+
+  it.skipIf(!existsSync(SEED))('names the facility counts the API reference data really lists', () => {
+    const seed = JSON.parse(readFileSync(SEED, 'utf8')) as { type: string }[];
+    const count = (type: string) => seed.filter((f) => f.type === type).length;
+    const [escalators, stairs, lifts] = [count('escalator'), count('stair'), count('lift')];
+    expect(id['facts.intro']).toContain(`${escalators} eskalator, ${stairs} tangga, dan ${lifts} lift`);
+    expect(en['facts.intro']).toContain(`${escalators} escalators, ${stairs} stairs and ${lifts} lift`);
   });
 
   it('writes times with a dot in Indonesian and a colon in English', () => {

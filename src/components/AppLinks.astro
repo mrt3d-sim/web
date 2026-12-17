@@ -3,6 +3,7 @@ import { readLinks } from '../config/links';
 import Icon from './Icon.astro';
 import T from './T.astro';
 
+const RUN_GUIDE = 'https://github.com/mrt3d-sim/.github/blob/main/profile/README.md#try-it';
 const links = readLinks(import.meta.env, import.meta.env.PROD);
 const cards = [
   { id: 'viewer', href: links.viewer },
@@ -34,7 +35,7 @@ const cards = [
       ))
     }
   </ul>
-  <p class="note"><T k="links.note" /> <a href="https://github.com/mrt3d-sim"><T k="links.howToRun" /></a></p>
+  <p class="note"><T k="links.note" /> <a href={RUN_GUIDE}><T k="links.howToRun" /></a></p>
 </section>
 
 <style>
@@ -88,5 +89,12 @@ const cards = [
     color: var(--text-muted);
     font-size: var(--text-ui);
     line-height: 20px;
+  }
+  @media (pointer: coarse), (width < 600px) {
+    .note a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--target-min);
+    }
   }
 </style>

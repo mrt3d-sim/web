@@ -17,13 +17,16 @@ const POS: Record<ArchNodeId, { x: number; y: number }> = {
   web: { x: 1008, y: 150 },
 };
 const LANGS: readonly Lang[] = ['id', 'en'];
-function wrapLabel(text: string): string[] {
-  if (text.length <= 18) return [text];
+/** Splits at the punctuation (else the space) nearest the middle until every line fits `max` characters. */
+function wrapLabel(text: string, max: number): string[] {
+  if (text.length <= max) return [text];
   const mid = text.length / 2;
-  const cuts = [...text.matchAll(/[:,] /g)].map((m) => m.index! + 1);
+  const at = (re: RegExp, offset: number) => [...text.matchAll(re)].map((m) => m.index! + offset);
+  const cuts = at(/[:,] /g, 1);
+  if (cuts.length === 0) cuts.push(...at(/ /g, 0));
   if (cuts.length === 0) return [text];
   const cut = cuts.reduce((best, c) => (Math.abs(c - mid) < Math.abs(best - mid) ? c : best));
-  return [text.slice(0, cut), text.slice(cut + 1)];
+  return [...wrapLabel(text.slice(0, cut), max), ...wrapLabel(text.slice(cut + 1), max)];
 }
 const centre = (id: ArchNodeId) => ({ x: POS[id].x + W / 2, y: POS[id].y + H / 2 });
 
@@ -63,6 +66,8 @@ const edges = ARCH_EDGES.map((e) => {
     lx: x1 + (x2 - x1) * t + nx * lo,
     ly: y1 + (y2 - y1) * t + ny * lo,
     paired,
+    // The viewer pair runs through the narrow gap between two boxes.
+    maxChars: viewerPair ? 18 : 21,
     dashed: e.labelKey === 'arch.edge.links',
   };
 });
@@ -104,7 +109,7 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
           />
           {LANGS.map((lang) => (
             <text class="edge-label" data-lang={lang} lang={lang} x={e.lx} y={e.ly} text-anchor="middle" dominant-baseline="middle">
-              {wrapLabel(t(lang, e.labelKey)).map((line, i, lines) => (
+              {wrapLabel(t(lang, e.labelKey), e.maxChars).map((line, i, lines) => (
                 <tspan x={e.lx} dy={i === 0 ? `${-(lines.length - 1) * 0.6}em` : '1.2em'}>
                   {line}
                 </tspan>

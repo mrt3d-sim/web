@@ -63,7 +63,7 @@ export const FACT_GROUPS: readonly FactGroup[] = [
     id: 'access',
     titleKey: 'facts.group.access',
     facts: [
-      { id: 'entrances', labelKey: 'facts.entrances', value: { id: '6, yaitu A–F', en: '6, lettered A–F' }, source: 'station' },
+      { id: 'entrances', labelKey: 'facts.entrances', value: '6 (A–F)', source: 'station' },
       {
         id: 'street-concourse',
         labelKey: 'facts.streetConcourse',
