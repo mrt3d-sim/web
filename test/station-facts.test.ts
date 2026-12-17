@@ -39,9 +39,11 @@ describe('station facts', () => {
     }
   });
 
-  it('links the business values to the data that holds them and says where the station page differs', () => {
-    expect(SOURCES.business.url).toBe('https://bisnis.jakartamrt.co.id/api/retailarea/13');
-    for (const label of [id, en]) expect(label[SOURCES.business.labelKey]).toContain('JSON');
+  it('links only public pages and says what the business page does not show and where the station page differs', () => {
+    expect(SOURCES.business.url).toBe('https://bisnis.jakartamrt.co.id/location/details/12');
+    expect(SOURCES.station.url).toBe('https://www.jakartamrt.co.id/layanan-pelanggan/stasiun/bundaran-hi-bank-jakarta');
+    expect(id['facts.intro']).toContain('Halaman bisnis yang ditautkan tidak menampilkan angka itu maupun kedalaman sebagai teks');
+    expect(en['facts.intro']).toContain('The linked business page does not show these numbers or the depths as text');
     expect(id['facts.intro']).toContain('Halaman stasiun menulis 300 × 33,8 m dan 8 eskalator');
     expect(en['facts.intro']).toContain('The station page says 300 × 33.8 m and 8 escalators');
   });

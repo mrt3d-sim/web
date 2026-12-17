@@ -3,7 +3,7 @@ import type { Lang } from '../i18n/lang';
 
 export type FactSource = { labelKey: MessageKey; url: string; accessed: string };
 
-/** Public sources recorded in platform/docs/research/bundaran-hi.md (Facts; Layout v2). The business page itself shows none of its values as text: only its data does. */
+/** Public sources recorded in platform/docs/research/bundaran-hi.md (Facts; Layout v2). The business page does not show its values as text: they are in the station record behind it. */
 export const SOURCES = {
   station: {
     labelKey: 'facts.source.station',
@@ -12,7 +12,7 @@ export const SOURCES = {
   },
   business: {
     labelKey: 'facts.source.business',
-    url: 'https://bisnis.jakartamrt.co.id/api/retailarea/13',
+    url: 'https://bisnis.jakartamrt.co.id/location/details/12',
     accessed: '2026-12-17',
   },
 } as const satisfies Record<string, FactSource>;
@@ -82,7 +82,6 @@ export const FACT_GROUPS: readonly FactGroup[] = [
     id: 'amenities',
     titleKey: 'facts.group.amenities',
     facts: [
-      { id: 'toilets', labelKey: 'facts.toilets', value: '5', source: 'station' },
       { id: 'nursing-room', labelKey: 'facts.nursingRoom', value: { id: 'Ada', en: 'Yes' }, source: 'station' },
     ],
   },

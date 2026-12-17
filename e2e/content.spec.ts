@@ -65,7 +65,7 @@ test('every station fact row has a public source and its accessed date, in both 
   ] as const) {
     await pick(page, 'lang', lang);
     for (const row of await rows.all()) {
-      await expect(row.locator('a')).toHaveAttribute('href', /^https:\/\/(www|bisnis)\.jakartamrt\.co\.id\//);
+      await expect(row.locator('a')).toHaveAttribute('href', /^https:\/\/(www\.jakartamrt\.co\.id\/layanan-pelanggan\/stasiun\/bundaran-hi-bank-jakarta|bisnis\.jakartamrt\.co\.id\/location\/details\/12)$/);
       await expect(row.locator('.source')).toHaveText(date, { useInnerText: true });
     }
   }

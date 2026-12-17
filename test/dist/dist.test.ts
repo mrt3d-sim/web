@@ -66,9 +66,7 @@ describe('dist output (WEB-07, NFR-17)', () => {
       expect(text, f).not.toContain('XMLHttpRequest');
       expect(text, f).not.toContain(':8080');
       expect(text, f).not.toContain('/api/v1');
-      // A source link the visitor can follow is fine; anything else would be the page calling it.
-      const withoutLinks = text.replace(/<a href="https:\/\/bisnis\.jakartamrt\.co\.id\/api\/[^"]*"/g, '');
-      expect(withoutLinks, f).not.toContain('jakartamrt.co.id/api');
+      expect(text, f).not.toContain('jakartamrt.co.id/api');
     }
   });
 
