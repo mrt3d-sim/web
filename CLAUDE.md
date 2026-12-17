@@ -12,7 +12,8 @@ Disclaimer on every page, without scrolling: "Concept/demo — not an official M
 ## Stack
 
 - **Astro** (static output) — the one main framework. TypeScript strict. Named exports.
-- i18n: Bahasa Indonesia default, English toggle, message catalogs (ADR 0009).
+- i18n: Bahasa Indonesia default, language menu, message catalogs (ADR 0009). Theme menu: light / dark / system.
+- Font: Archivo, self-hosted (`@fontsource-variable/archivo`). Tokens: verbatim copy of `../platform/design/tokens.css`.
 - Splash: `@lottiefiles/dotlottie-web` (spec in DESIGN.md "Splash").
 - Package manager: pnpm. Node LTS. Dev port 4321.
 - No Go, no second framework, no UI framework islands unless the owner decides otherwise.
@@ -28,9 +29,9 @@ pnpm test                 # unit tests: i18n key parity, facts sources, links, t
 pnpm build                # static output in dist/
 pnpm preview              # serve dist/ on :4321 (standalone mode)
 pnpm test:dist            # build, then guard dist/ (no fetch/WebSocket/backend, local assets)
-pnpm e2e                  # Playwright (needs a prior pnpm build; previews dist/)
-pnpm sync:upstream        # copy splash.lottie from ../assets (needs git lfs pull)
-pnpm sync:upstream:check  # fail if public/splash.lottie differs from ../assets
+pnpm e2e                  # Playwright (needs a prior pnpm build; previews dist/ on :4331, PW_MOCK_PORT overrides)
+pnpm sync:upstream        # copy tokens.css from ../platform, logos and splash from ../assets (needs git lfs pull)
+pnpm sync:upstream:check  # fail if a copy differs from its source (sha256)
 bash ../platform/scripts/check-secrets.sh .   # secrets scan
 ```
 
@@ -47,9 +48,9 @@ bash ../platform/scripts/check-secrets.sh .   # secrets scan
 - No credentials in any file, prompt, commit or log.
 - No internal systems, credentials or non-public data; data only from public https://www.jakartamrt.co.id.
 - Never use the Bundaran HI "Tentang Stasiun" description or its Metromini integration (Lebak Bulus content entered by mistake).
-- Disclaimer visible without scrolling at 1280x800 and 1440x900 (NFR-10); UI copy ID first, EN toggle.
+- Disclaimer visible without scrolling at 1280x800, 1440x900 and 390x844 (NFR-10); UI copy ID first, EN equal.
 - Go never in this repo; one main framework (Astro).
-- Visual tokens, sign band, disclaimer bar and splash follow [DESIGN](../platform/docs/DESIGN.md).
+- Tokens, header, menus, disclaimer bar and splash follow [DESIGN](../platform/docs/DESIGN.md).
 - Public repo; no deploy, no hosting.
 - Conventional Commits, one logical change per commit, no co-author lines.
 - Run `bash ../platform/scripts/check-secrets.sh .` before every commit; push after each commit.
