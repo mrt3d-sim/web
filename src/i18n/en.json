@@ -46,7 +46,7 @@
   "arch.edge.rest": "REST: reference data, return to real time",
   "arch.edge.links": "Links",
   "facts.title": "Bundaran HI Bank Jakarta station facts",
-  "facts.intro": "Recorded from public MRT Jakarta sites. The station page says 300 × 33.8 m and 8 escalators, unlike the business site data, which this table follows for size, stairs, escalators and lifts. The linked business page does not show these numbers or the depths as text; they are in the station record behind it. The simulation still lists 8 escalators and 1 lift, so the dashboard does not match this table yet.",
+  "facts.intro": "Recorded from public MRT Jakarta sites. The station page says 300 × 33.8 m and 8 escalators, unlike the business site data, which this table follows for size, stairs, escalators and lifts. The linked business page does not show these numbers or the depths as text; they are in the station record behind it.",
   "facts.accessed": "accessed {date}",
   "facts.name": "Station name",
   "facts.dimensions": "Station box",

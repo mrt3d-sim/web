@@ -75,18 +75,15 @@ describe('station facts', () => {
     }
   });
 
-  it.skipIf(!existsSync(SEED))('names the facility counts the API reference data really lists', () => {
-    const seed = JSON.parse(readFileSync(SEED, 'utf8')) as { type: string }[];
-    const count = (type: string) => seed.filter((f) => f.type === type).length;
-    const [escalators, lifts] = [count('escalator'), count('lift')];
-    expect(id['facts.intro']).toContain(`Simulasi masih mencatat ${escalators} eskalator dan ${lifts} lift,`);
-    expect(en['facts.intro']).toContain(`The simulation still lists ${escalators} escalators and ${lifts} lift,`);
-    // Only what differs is named: the stairs add up to the same total as the table.
-    const table = (word: string) =>
-      ['street-concourse', 'concourse-platform'].reduce((n, f) => n + Number(texts(byId(f).value)[0]!.match(`(\\d+) ${word}`)![1]), 0);
-    expect(table('tangga')).toBe(count('stair'));
-    expect(table('eskalator')).not.toBe(escalators);
-    expect(table('lift')).not.toBe(lifts);
+  it.skipIf(!existsSync(SEED))('gives the same stair, escalator and lift counts per level as the API reference data', () => {
+    const seed = JSON.parse(readFileSync(SEED, 'utf8')) as { type: string; level: string }[];
+    for (const [factId, level] of [
+      ['street-concourse', 'concourse'],
+      ['concourse-platform', 'platform'],
+    ] as const) {
+      const counts = ['stair', 'escalator', 'lift'].map((type) => seed.filter((f) => f.type === type && f.level === level).length);
+      for (const text of texts(byId(factId).value)) expect(text.match(/\d+/g)!.map(Number), `${factId}: ${text}`).toEqual(counts);
+    }
   });
 
   it('writes times with a dot in Indonesian and a colon in English', () => {
