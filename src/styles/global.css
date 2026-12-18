@@ -94,6 +94,11 @@ html[lang='en'] [data-lang='id'] {
   display: none;
 }
 
+/* A light capture with no dark twin, toned down so it does not glare on the dark page. */
+:root[data-theme='dark'] .dim-dark img {
+  filter: brightness(0.8);
+}
+
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) .when-dark {
     display: none;
@@ -103,6 +108,9 @@ html[lang='en'] [data-lang='id'] {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .when-light {
     display: none;
+  }
+  :root:not([data-theme]) .dim-dark img {
+    filter: brightness(0.8);
   }
 }
 

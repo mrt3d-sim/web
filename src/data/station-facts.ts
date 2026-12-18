@@ -42,6 +42,7 @@ export const FACT_GROUPS: readonly FactGroup[] = [
           en: '400 m × 20 m, without the passages to the entrances',
         },
         source: 'business',
+        noteKey: 'facts.note.size',
       },
       {
         id: 'concourse-depth',
@@ -69,12 +70,14 @@ export const FACT_GROUPS: readonly FactGroup[] = [
         labelKey: 'facts.streetConcourse',
         value: { id: '4 tangga, 4 eskalator, 2 lift', en: '4 stairs, 4 escalators, 2 lifts' },
         source: 'business',
+        noteKey: 'facts.note.escalators',
       },
       {
         id: 'concourse-platform',
         labelKey: 'facts.concoursePlatform',
         value: { id: '3 tangga, 2 eskalator, 1 lift', en: '3 stairs, 2 escalators, 1 lift' },
         source: 'business',
+        noteKey: 'facts.note.record',
       },
     ],
   },

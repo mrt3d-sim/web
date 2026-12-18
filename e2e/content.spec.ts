@@ -72,7 +72,9 @@ test('every station fact row has a public source and its accessed date, in both 
     }
   }
   await expect(page.locator('#facts')).not.toContainText(/metromini|tentang stasiun/i);
-  for (const row of await rows.all()) await expect(row).not.toContainText(/300|33[.,]8/);
+  // The superseded box size may be quoted in a note, never shown as a value.
+  for (const v of await page.locator('#facts .value > span:not(.note)').allTextContents()) expect(v).not.toMatch(/300|33[.,]8/);
+  await expect(page.locator('[data-fact=dimensions] .note')).toContainText('300 × 33,8 m');
 });
 
 test('depths are shown with the finished-floor assumption', async ({ page }) => {

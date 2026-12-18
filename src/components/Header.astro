@@ -9,6 +9,12 @@ import T from './T.astro';
 
 const links = readLinks(import.meta.env, import.meta.env.PROD);
 const alt = t('id', 'brand.logo.alt');
+const hint = {
+  title: t('id', 'nav.localHint'),
+  'data-i18n-attr': 'title',
+  'data-i18n-id': t('id', 'nav.localHint'),
+  'data-i18n-en': t('en', 'nav.localHint'),
+};
 ---
 
 <header class="head">
@@ -31,9 +37,9 @@ const alt = t('id', 'brand.logo.alt');
           data-i18n-id={t('id', 'links.title')}
           data-i18n-en={t('en', 'links.title')}
         >
-          <a class="header-control" href={links.viewer} data-app-link={links.viewer}><T k="links.viewer.name" /></a>
-          <a class="header-control" href={links.dashboard} data-app-link={links.dashboard}><T k="links.dashboard.name" /></a>
-          <a class="header-control" href={links.apiDocs} data-app-link={links.apiDocs}><T k="links.apiDocs.name" /></a>
+          <a class="header-control" href={links.viewer} data-app-link={links.viewer} {...hint}><T k="links.viewer.name" /></a>
+          <a class="header-control" href={links.dashboard} data-app-link={links.dashboard} {...hint}><T k="links.dashboard.name" /></a>
+          <a class="header-control" href={links.apiDocs} data-app-link={links.apiDocs} {...hint}><T k="links.apiDocs.name" /></a>
         </nav>
         <PrefMenu pref="lang" />
         <PrefMenu pref="theme" />

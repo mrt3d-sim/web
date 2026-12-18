@@ -8,6 +8,7 @@ import clockNoon from '../assets/capture/clock-noon.jpg';
 import view from '../assets/capture/view.jpg';
 import { t, type MessageKey } from '../i18n/catalog';
 import { LANGS } from '../i18n/lang';
+import Icon from './Icon.astro';
 import T from './T.astro';
 import TrackLines from './TrackLines.astro';
 
@@ -63,7 +64,8 @@ const daylight = [
           </p>
         </div>
         {c.image ? (
-          <figure class="shot" data-reveal="wipe">
+          <figure class="shot dim-dark" data-reveal="wipe">
+            <span class="shot-chip"><Icon name="info" size={14} /><T k="story.shot.view" /></span>
             <Picture
               src={c.image}
               formats={['avif', 'webp']}
@@ -79,6 +81,7 @@ const daylight = [
           </figure>
         ) : c.dash ? (
           <figure class="shot" data-reveal="wipe" data-testid={`shot-${c.id}`}>
+            <span class="shot-chip"><Icon name="info" size={14} /><T k="story.shot.dash" /></span>
             {variants(c.id).map((v) => (
               <Picture
                 src={v.src}
@@ -206,6 +209,18 @@ const daylight = [
     border: var(--hairline) solid var(--grid);
     border-radius: var(--radius-info);
     background: var(--surface-2);
+  }
+  .shot-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px var(--space-3);
+    border-bottom: var(--hairline) solid var(--grid);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    line-height: 18px;
+    font-weight: 600;
   }
   .shot :global(img) {
     display: block;
