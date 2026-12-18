@@ -46,7 +46,8 @@ bash ../platform/scripts/check-secrets.sh .   # secrets scan
 ## Rules
 
 - No credentials in any file, prompt, commit or log.
-- No internal systems, credentials or non-public data; data only from public https://www.jakartamrt.co.id.
+- No internal systems, credentials or non-public data; data only from public https://www.jakartamrt.co.id
+  and https://bisnis.jakartamrt.co.id (decision 127).
 - Never use the Bundaran HI "Tentang Stasiun" description or its Metromini integration (Lebak Bulus content entered by mistake).
 - Disclaimer visible without scrolling at 1280x800, 1440x900 and 390x844 (NFR-10); UI copy ID first, EN equal.
 - Go never in this repo; one main framework (Astro).
