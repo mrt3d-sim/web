@@ -35,7 +35,7 @@ const tracks = [1, 2] as const;
     <div class="row gaps-row" aria-hidden="true">
       <span class="row-label"><T k="graph.gapsLabel" /></span>
       <span class="gaps">
-        {gaps.map((g) => <span class="gap" style={`left:${g.mid}%`}>{chartDuration(g.s)}</span>)}
+        {gaps.map((g) => <span class="gap" style={`left:${g.mid}%;--at:${g.mid}`}>{chartDuration(g.s)}</span>)}
       </span>
     </div>
     {
@@ -49,7 +49,7 @@ const tracks = [1, 2] as const;
             {blocks
               .filter((b) => b.track === track)
               .map((b) => (
-                <span class:list={['block', `s${track}`]} style={`left:${b.left}%;width:${b.width}%`}>
+                <span class:list={['block', `s${track}`]} style={`left:${b.left}%;width:${b.width}%;--at:${b.left}`}>
                   <span class="ts">TS-</span>
                   {b.train.replace('TS-', '')}
                 </span>
@@ -63,7 +63,7 @@ const tracks = [1, 2] as const;
       <span class="lane">
         {
           MARKERS.map((m) => (
-            <span class:list={['event', m.kind]} style={`left:${percent(seconds(m.at))}%`}>
+            <span class:list={['event', m.kind]} style={`left:${percent(seconds(m.at))}%;--at:${percent(seconds(m.at))}`}>
               <Icon name={m.kind === 'incident' ? 'octagonAlert' : 'triangleAlert'} size={14} />
               <T k={m.kind === 'incident' ? 'graph.incidentLabel' : 'graph.crowded'} />
             </span>

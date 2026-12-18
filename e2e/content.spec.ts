@@ -325,3 +325,43 @@ for (const viewport of [
     });
   });
 }
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1280, height: 800 },
+  { width: 390, height: 844 },
+]) {
+  for (const lang of ['id', 'en'] as const) {
+    test.describe(`occupancy graph ${viewport.width}x${viewport.height} ${lang}`, () => {
+      test.use({ viewport });
+
+      test('no label or block leaves its plot box or is cut, while and after it reveals', async ({ page }) => {
+        await setLang(page, lang);
+        await page.goto('/');
+        const graph = page.locator('.graph');
+        await graph.scrollIntoViewIfNeeded();
+        const cut = () =>
+          graph.evaluate((g) =>
+            [...g.querySelectorAll<HTMLElement>('.lane, .gaps')].flatMap((plot) => {
+              const box = plot.getBoundingClientRect();
+              const clipped = getComputedStyle(plot).clipPath !== 'none' ? [`clip-path on ${plot.className}`] : [];
+              return [
+                ...clipped,
+                ...[...plot.children]
+                  .filter((el) => el.getClientRects().length > 0)
+                  .filter((el) => {
+                    const r = el.getBoundingClientRect();
+                    return r.left < box.left - 0.5 || r.right > box.right + 0.5 || el.scrollWidth > el.clientWidth + 1;
+                  })
+                  .map((el) => (el as HTMLElement).innerText),
+              ];
+            }),
+          );
+        expect(await cut()).toEqual([]);
+        await expect(graph).toHaveClass(/in/);
+        await expect.poll(() => graph.locator('.block').last().evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+        expect(await cut()).toEqual([]);
+      });
+    });
+  }
+}

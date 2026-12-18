@@ -114,36 +114,36 @@ main:focus {
 }
 
 /* Scroll reveal: time runs left to right, as in the occupancy graph. Set only without reduced motion (head script).
-   Vertical slack keeps the event lines that rise out of the events lane visible. */
-.motion [data-reveal='wipe'],
-.motion [data-reveal='graph'] :is(.lane, .gaps) {
+   Vertical slack keeps the content's own edges visible. */
+.motion [data-reveal='wipe'] {
   transition: clip-path 1100ms var(--ease-enter);
-}
-
-.motion [data-reveal='graph'] :is(.lane, .gaps) {
-  transition-duration: 1600ms;
-  transition-timing-function: var(--ease-standard);
-}
-
-.motion [data-reveal='wipe'],
-.motion [data-reveal='graph'] :is(.lane, .gaps) {
   clip-path: inset(-120px 0 -120px 0);
 }
 
-.motion [data-reveal='wipe']:not(.in),
-.motion [data-reveal='graph']:not(.in) :is(.lane, .gaps) {
+.motion [data-reveal='wipe']:not(.in) {
   clip-path: inset(-120px 100% -120px 0);
+}
+
+/* The graph fades in item by item in time order (--at, 0–100 % along the axis): no label or block is ever cut. */
+.motion [data-reveal='graph'] :is(.block, .gap, .event) {
+  --at: 0;
+  transition: opacity var(--dur-slow) var(--ease-enter) calc(var(--at) * 14ms);
+}
+
+.motion [data-reveal='graph']:not(.in) :is(.block, .gap, .event) {
+  opacity: 0;
 }
 
 /* If the script never attaches the observer, the content still shows. */
 .motion:not(.reveal-ready) [data-reveal='wipe']:not(.in),
-.motion:not(.reveal-ready) [data-reveal='graph']:not(.in) :is(.lane, .gaps) {
+.motion:not(.reveal-ready) [data-reveal='graph']:not(.in) :is(.block, .gap, .event) {
   animation: reveal-fallback 0s linear 4s forwards;
 }
 
 @keyframes reveal-fallback {
   to {
     clip-path: inset(-120px 0 -120px 0);
+    opacity: 1;
   }
 }
 
