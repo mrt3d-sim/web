@@ -31,3 +31,11 @@ export function readLinks(env: Record<string, string | undefined>, production = 
   for (const [key, name, fallback] of SPEC) out[key] = parse(name, env[name], fallback, production);
   return out;
 }
+
+/** Decision 144: a link to another app carries the current theme and language, which that app stores and strips. */
+export function carryPrefs(href: string, theme: string, lang: string): string {
+  const url = new URL(href);
+  url.searchParams.set('theme', theme);
+  url.searchParams.set('lang', lang);
+  return url.href;
+}

@@ -1,4 +1,4 @@
-import { readLang } from '../i18n/lang';
+import { carryPrefs } from '../config/links';
 
 const html = document.documentElement;
 
@@ -14,15 +14,30 @@ function applyLang(lang: string): void {
 }
 
 /** Same rule as the inline head script: an attribute only for light/dark, none for system (tokens.css follows the OS). */
-function applyTheme(theme: string): void {
+function setTheme(theme: string): void {
   if (theme === 'system') delete html.dataset.theme;
   else html.dataset.theme = theme;
 }
 
+let themePref = html.dataset.theme ?? 'system';
+/** Decision 144: a chosen theme cross-fades over 200 ms (global.css); at once under reduced motion. First paint never comes here. */
+function applyTheme(theme: string): void {
+  themePref = theme;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.startViewTransition) setTheme(theme);
+  else document.startViewTransition(() => setTheme(theme));
+}
+
 const PREFS = {
   lang: { current: () => html.lang, apply: applyLang },
-  theme: { current: () => html.dataset.theme ?? 'system', apply: applyTheme },
+  theme: { current: () => themePref, apply: applyTheme },
 };
+
+/** Links to the other apps carry the current theme and language (decision 144). */
+function updateAppLinks(): void {
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-app-link]')) {
+    a.href = carryPrefs(a.dataset.appLink!, PREFS.theme.current(), PREFS.lang.current());
+  }
+}
 
 /** Closes on Escape (focus back to the trigger) and when a press or the focus leaves `root`; an inner layer consumes Escape first. */
 function popup(trigger: HTMLElement, panel: HTMLElement, root: HTMLElement) {
@@ -67,6 +82,7 @@ function initMenu(root: HTMLElement): void {
     }
     pref.apply(value);
     mark();
+    updateAppLinks();
     setOpen(false);
     button.focus();
   };
@@ -94,13 +110,8 @@ function initMenu(root: HTMLElement): void {
   });
 }
 
-let stored: Storage | null;
-try {
-  stored = localStorage;
-} catch {
-  stored = null;
-}
-applyLang(readLang(stored));
+applyLang(html.lang);
+updateAppLinks();
 // Before the phone panel, so Escape closes an inner menu first.
 for (const root of document.querySelectorAll<HTMLElement>('[data-menu]')) initMenu(root);
 

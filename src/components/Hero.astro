@@ -17,11 +17,11 @@ const base = import.meta.env.BASE_URL;
     <div class="side">
       <p class="lede"><T k="hero.lede" /></p>
       <div class="actions">
-        <a class="button primary" href={links.viewer} data-testid="hero-viewer">
+        <a class="button primary" href={links.viewer} data-app-link={links.viewer} data-testid="hero-viewer">
           <T k="hero.primary" />
           <Icon name="arrow" size={18} />
         </a>
-        <a class="button" href={links.dashboard}><T k="hero.secondary" /></a>
+        <a class="button" href={links.dashboard} data-app-link={links.dashboard}><T k="hero.secondary" /></a>
       </div>
       <p class="local">
         <T k="hero.local" />{' '}<a href={RUN_GUIDE}><T k="hero.runGuide" /></a>{' '}<T k="hero.and" />{' '}<a href={SOURCE}

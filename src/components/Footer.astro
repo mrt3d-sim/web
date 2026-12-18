@@ -10,9 +10,9 @@ const links = readLinks(import.meta.env, import.meta.env.PROD);
   <div class="row">
     <p class="note"><T k="footer.note" /></p>
     <ul class="nav">
-      <li><a href={links.viewer}><T k="links.viewer.name" /></a></li>
-      <li><a href={links.dashboard}><T k="links.dashboard.name" /></a></li>
-      <li><a href={links.apiDocs}><T k="links.apiDocs.name" /></a></li>
+      <li><a href={links.viewer} data-app-link={links.viewer}><T k="links.viewer.name" /></a></li>
+      <li><a href={links.dashboard} data-app-link={links.dashboard}><T k="links.dashboard.name" /></a></li>
+      <li><a href={links.apiDocs} data-app-link={links.apiDocs}><T k="links.apiDocs.name" /></a></li>
       <li><a href={REPO}><T k="footer.source" /></a></li>
       <li><a href={`${REPO}/blob/main/README.md#licence`}><T k="footer.licence" /></a></li>
     </ul>

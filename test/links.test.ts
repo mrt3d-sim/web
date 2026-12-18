@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readLinks } from '../src/config/links';
+import { carryPrefs, readLinks } from '../src/config/links';
 
 const defaults = {
   dashboard: 'http://localhost:5173',
@@ -44,5 +44,15 @@ describe('readLinks', () => {
     it('accepts explicitly set URLs, local ones included', () => {
       expect(readLinks(explicit, true)).toEqual(defaults);
     });
+  });
+});
+
+describe('carryPrefs', () => {
+  it('adds theme and lang, keeping the path and other parameters', () => {
+    expect(carryPrefs('http://localhost:5174/?focus=esc-2', 'dark', 'en')).toBe('http://localhost:5174/?focus=esc-2&theme=dark&lang=en');
+  });
+
+  it('replaces values it carried before', () => {
+    expect(carryPrefs('http://localhost:5173/?theme=light&lang=id', 'system', 'en')).toBe('http://localhost:5173/?theme=system&lang=en');
   });
 });

@@ -146,6 +146,13 @@ main:focus {
   }
 }
 
+/* Decision 144: a theme choice cross-fades the page (header.ts starts it, never under reduced motion or on first paint). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-base);
+  animation-timing-function: var(--ease-standard);
+}
+
 ::selection {
   background: var(--accent-soft);
   color: var(--text);

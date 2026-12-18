@@ -17,7 +17,7 @@ const cards = [
     {
       cards.map((c) => (
         <li>
-          <a class:list={['card', { primary: c.id === 'viewer' }]} href={c.href} data-testid={`link-${c.id}`}>
+          <a class:list={['card', { primary: c.id === 'viewer' }]} href={c.href} data-app-link={c.href} data-testid={`link-${c.id}`}>
             <span class="name">
               {c.id === 'dashboard' && <T k="links.dashboard.name" />}
               {c.id === 'viewer' && <T k="links.viewer.name" />}

@@ -50,26 +50,38 @@ const base = import.meta.env.BASE_URL;
       } catch {
         /* storage unavailable: show splash */
       }
-      try {
-        const theme = localStorage.getItem('theme');
-        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-      } catch {
-        /* storage unavailable: follow the OS */
-      }
       if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
         document.documentElement.classList.add('motion');
       }
-      try {
-        const l = localStorage.getItem('lang') === 'en' ? 'en' : 'id';
+      // Decision 144: `?theme=&lang=` from another app win over storage, are stored, and leave the address bar;
+      // other parameters stay. Unknown values are ignored.
+      (() => {
         const d = document.documentElement;
+        const q = new URLSearchParams(location.search);
+        let theme = q.get('theme');
+        let lang = q.get('lang');
+        try {
+          if (['light', 'dark', 'system'].includes(theme)) localStorage.setItem('theme', theme);
+          else theme = localStorage.getItem('theme');
+          if (lang === 'id' || lang === 'en') localStorage.setItem('lang', lang);
+          else lang = localStorage.getItem('lang');
+        } catch {
+          /* storage unavailable: the parameters still apply to this page, else the defaults */
+        }
+        if (theme === 'light' || theme === 'dark') d.dataset.theme = theme;
+        const l = lang === 'en' ? 'en' : 'id';
         d.lang = l;
         document.title = l === 'en' ? d.dataset.titleEn : d.dataset.titleId;
         const m = document.querySelector('meta[name=description]');
         const c = m && m.getAttribute('data-i18n-' + l);
         if (c) m.setAttribute('content', c);
-      } catch {
-        /* storage unavailable */
-      }
+        if (q.has('theme') || q.has('lang')) {
+          q.delete('theme');
+          q.delete('lang');
+          const rest = q.toString();
+          history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+        }
+      })();
     </script>
   </head>
   <body>
