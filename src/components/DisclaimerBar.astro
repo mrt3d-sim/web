@@ -43,6 +43,12 @@ const { testid, pinned = false } = Astro.props;
       font-stretch: 75%;
     }
   }
+  /* Below the 360 px floor of decision 142 the line still fits, in the narrowest cut. */
+  @media (width < 360px) {
+    .disclaimer {
+      font-stretch: 62.5%;
+    }
+  }
   .pinned {
     position: sticky;
     bottom: 0;
