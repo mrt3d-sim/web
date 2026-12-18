@@ -19,7 +19,7 @@ const { testid, pinned = false } = Astro.props;
 </div>
 
 <style>
-  /* Decision 142: one line in the active language, 32 px at every width; never wraps or truncates. */
+  /* Decision 142: one line in the active language, 32 px down to 360 px; never truncates. */
   .disclaimer {
     display: flex;
     align-items: center;
@@ -43,10 +43,13 @@ const { testid, pinned = false } = Astro.props;
       font-stretch: 75%;
     }
   }
-  /* Below the 360 px floor of decision 142 the line still fits, in the narrowest cut. */
+  /* Decision 151: below the 360 px floor the line may wrap to two, in the same condensed cut. */
   @media (width < 360px) {
     .disclaimer {
-      font-stretch: 62.5%;
+      height: auto;
+      min-height: 32px;
+      padding-block: var(--space-1);
+      white-space: normal;
     }
   }
   .pinned {

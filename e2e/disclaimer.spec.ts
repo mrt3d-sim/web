@@ -19,7 +19,7 @@ for (const viewport of VIEWPORTS) {
         // Decision 131: at the bottom of the viewport, never between the header and the content.
         const box = (await bar.boundingBox())!;
         expect(Math.abs(box.y + box.height - viewport.height)).toBeLessThanOrEqual(1);
-        // Decision 142: one 32 px line in the active language only, never wrapped or cut.
+        // Decision 142: one 32 px line in the active language only, never wrapped or cut (360 px and up).
         expect(box.height).toBe(32);
         const [shown, other] = lang === 'id' ? [DISCLAIMER_ID, DISCLAIMER_EN] : [DISCLAIMER_EN, DISCLAIMER_ID];
         const line = bar.getByText(shown, { exact: true });
@@ -79,6 +79,30 @@ for (const viewport of VIEWPORTS) {
       });
     });
   }
+}
+
+// Decision 151: below 360 px the line may wrap (two lines at most) in the normal condensed cut; never cut, never overflowing.
+for (const lang of ['id', 'en'] as const) {
+  test(`disclaimer at 320 px may wrap but stays whole, ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await skipSplash(page);
+    await setLang(page, lang);
+    await page.goto('/');
+    const bar = page.getByTestId('disclaimer');
+    await expect(bar).toHaveCSS('white-space', 'normal');
+    const box = (await bar.boundingBox())!;
+    expect(Math.abs(box.y + box.height - 700)).toBeLessThanOrEqual(1);
+    const line = bar.getByText(lang === 'id' ? DISCLAIMER_ID : DISCLAIMER_EN, { exact: true });
+    await expect(line).toBeInViewport({ ratio: 1 });
+    await expect(line).toHaveCSS('font-stretch', '75%');
+    const fit = await line.evaluate((el) => ({
+      lines: new Set([...el.getClientRects()].map((r) => Math.round(r.top))).size,
+      clipped: el.getBoundingClientRect().right > el.parentElement!.getBoundingClientRect().right,
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+    }));
+    expect(fit.lines).toBeLessThanOrEqual(2);
+    expect({ clipped: fit.clipped, overflow: fit.overflow }).toEqual({ clipped: false, overflow: 0 });
+  });
 }
 
 for (const viewport of VIEWPORTS) {
