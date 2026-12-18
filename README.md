@@ -1,66 +1,69 @@
 # web
 
-Static Astro landing page for the MRT Jakarta 3D station simulation (Bundaran HI first). It explains
-what the project is, why it exists and how it works, shows the architecture overview and Bundaran HI
-station facts with public source links, and links to the dashboard, the 3D viewer and the API docs.
-Bahasa Indonesia first with a language menu, light / dark / system theme, Lottie splash on first load.
+The landing page of MRT3D Sim: a static site that explains the simulated Bundaran HI station and links to its apps.
 
-> Concept/demo — not an official MRT Jakarta product; data simulated.
+> **Concept/demo — not an official MRT Jakarta product; data simulated.**
+> Konsep/demo — bukan produk resmi MRT Jakarta; data disimulasikan.
+
+![MRT3D Sim — simulated Bundaran HI station, 3D view](https://raw.githubusercontent.com/mrt3d-sim/viewer/main/docs/media/demo-light.gif)
+
+Simulation recording
+
+## What it is
+
+MRT3D Sim simulates one underground MRT station, Bundaran HI in Jakarta: trains, waiting passengers and faults
+such as an escalator out of service. A server runs the simulation; a 3D viewer and an operations dashboard show
+the same state live. This repo is the front door: a single page, in Bahasa Indonesia with an English toggle,
+that says what the project is, how the parts fit together and where the station facts come from, and links to
+the viewer, the dashboard and the API docs. It is a static build with no server and no runtime API call. All
+repos: [github.com/mrt3d-sim](https://github.com/mrt3d-sim).
+
+| Light | Dark |
+|---|---|
+| ![Landing page, light theme, Indonesian: the hero with the 3D recording and the track-occupancy graph](docs/media/hero-light.webp) | ![Landing page, dark theme, English: the hero with the 3D recording and the track-occupancy graph](docs/media/hero-dark.webp) |
+| ![The "What the system does" section, light theme, Indonesian, with the train-graph lines in the background](docs/media/story-light.webp) | ![The "What the system does" section, dark theme, English, with the train-graph lines in the background](docs/media/story-dark.webp) |
+
+## Run it
+
+Standalone, from a fresh clone (Node LTS and pnpm; no backend needed):
+
+```bash
+pnpm install
+cp .env.example .env     # link targets for the apps; the defaults are the local ports
+pnpm build
+pnpm preview             # http://localhost:4321
+```
+
+Full stack (simulator, API, viewer, dashboard, API docs and this page): `make up` in the private companion repo
+`platform` (members only).
 
 ## How it fits
 
-`web` is the entry page of the platform. It consumes no API and makes no runtime REST or WebSocket
-call: station facts and link targets are baked in at build time. Link targets come from
-`PUBLIC_DASHBOARD_URL`, `PUBLIC_VIEWER_URL` and `PUBLIC_API_DOCS_URL` (see `.env.example`).
-`pnpm dev` falls back to the local ports; `pnpm build` fails unless all three are set.
-
-## Requirements owned
-
-WEB-01 (what/why/how, ID + EN), WEB-02 (disclaimer without scrolling), WEB-03 (links),
-WEB-04 (architecture overview), WEB-05 (Lottie splash), WEB-06 (station facts with sources),
-WEB-07 (static build, no server runtime). WEB-08 and WEB-09 come in Phase 2 and 3.
+The page consumes no API and makes no REST or WebSocket call at runtime: station facts and link targets are baked
+in at build time. Link targets come from `PUBLIC_DASHBOARD_URL`, `PUBLIC_VIEWER_URL` and `PUBLIC_API_DOCS_URL`
+(see `.env.example`); `pnpm dev` falls back to the local ports, `pnpm build` fails unless all three are set. Every
+station fact carries a public source link.
 
 ## Commands
 
 ```bash
-pnpm install
 pnpm dev                 # http://localhost:4321
 pnpm lint && pnpm check && pnpm test
 pnpm build               # static output in dist/
-pnpm test:dist           # build + guard: no fetch/WebSocket/backend, assets served locally
-pnpm preview             # serve dist/ on :4321
+pnpm test:dist           # guard the build: no fetch/WebSocket/backend, assets served locally
 pnpm e2e                 # Playwright; previews dist/ on :4331 (PW_MOCK_PORT=<port> to change it)
-pnpm sync:upstream       # copy tokens.css from ../platform, logos and splash from ../assets
-pnpm sync:upstream:check # fail when a copy differs from its source (sha256; runs in CI)
+pnpm sync:upstream       # copy design tokens, logos and splash from the sibling repos
+pnpm sync:upstream:check # fail when a copy differs from its source (runs in CI)
 ```
-
-## Standalone mode (NFR-17)
-
-The build in `dist/` needs no backend. Run `pnpm build && pnpm preview`, or serve `dist/` with any
-static server. In Docker: `docker compose --profile web up -d --build web` from `../platform`, the
-private companion repo `platform` (members only); busybox httpd on 127.0.0.1:4321, health at
-`/healthz`.
 
 ## Design
 
-Direction B "Grafik" ([DESIGN](../platform/docs/DESIGN.md)). `src/styles/tokens.css` is a verbatim copy of
-`../platform/design/tokens.css`; never edit it here. The font is Archivo, self-hosted from
-`@fontsource-variable/archivo`. Theme and language are stored in `localStorage` (`theme`, `lang`) and applied
-by an inline head script before the first paint.
-
-## Links
-
-- Repo rules and requirements: [CLAUDE.md](CLAUDE.md)
-- Setup from zero: [SETUP.md](SETUP.md)
-- Platform docs (private companion repo `platform`, members only; sibling clone): [PRD](../platform/docs/PRD.md), [ARCHITECTURE](../platform/docs/ARCHITECTURE.md), [DESIGN](../platform/docs/DESIGN.md)
+Astro, TypeScript strict, little client JS (menus, splash, theme, hero video, one scroll reveal).
+`src/styles/tokens.css` is a synced copy of the shared design tokens; never edit it here. The font is Archivo,
+self-hosted. Theme (light / dark / system) and language are stored in `localStorage` and applied by an inline head
+script before the first paint. Light and dark pictures and clips load only for the active theme.
 
 ## Licence
 
-Public repo; no deploy, no hosting. Code: MIT ([LICENSE](LICENSE)). Docs, Markdown and generated
-assets: CC BY 4.0 ([LICENSE-docs](LICENSE-docs)). Third-party sources keep their own licence. Concept/demo — not an
-official MRT Jakarta product; data simulated.
-
-## Status
-
-Phase 1 done. UI redesign step 4.1 done (tokens, header, theme and language menus, corrected station facts);
-step 4.2 (hero imagery, diagram spacing, favicon and social image) is next.
+Code: MIT ([LICENSE](LICENSE)). Docs and generated media: CC BY 4.0 ([LICENSE-docs](LICENSE-docs)). Third-party
+parts keep their own licence: the Archivo font (SIL Open Font License 1.1) and npm dependencies under theirs.
