@@ -294,4 +294,10 @@ const hint = {
       box-shadow: none;
     }
   }
+  /* On phones the panel spans the screen, so no half-hidden text shows beside it. */
+  @media (width < 600px) {
+    .header-tools {
+      width: calc(100vw - 2 * var(--space-2));
+    }
+  }
 </style>
