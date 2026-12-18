@@ -12,7 +12,7 @@ test('language menu: flag only on the trigger, named and tooltipped; flag and en
   await page.goto('/');
   const button = page.getByRole('button', { name: 'Bahasa: Bahasa Indonesia' });
   await expect(button.locator('svg.flag:visible')).toHaveCount(1);
-  await expect(button).toHaveAttribute('title', 'Bahasa: Bahasa Indonesia');
+  await expect(button).not.toHaveAttribute('title');
   // Decision 143: the desktop trigger is the flag alone, no visible text.
   expect((await button.boundingBox())!.width).toBeLessThanOrEqual(44);
   await button.click();
@@ -21,6 +21,52 @@ test('language menu: flag only on the trigger, named and tooltipped; flag and en
   for (const [i, lang] of ['id', 'en'].entries()) {
     await expect(items.nth(i)).toHaveAttribute('lang', lang);
     await expect(items.nth(i).locator('svg.flag')).toHaveCount(1);
+  }
+});
+
+// Decision 156: language then theme; language a 36 px framed square with a 20 × 14 flag, theme a ghost; app-drawn tooltips.
+test('header controls: order, style and app-drawn tooltips', async ({ page }) => {
+  await page.goto('/');
+  const lang = page.locator('.lang-button');
+  const theme = page.locator('.theme-button');
+  const [l, th] = [(await lang.boundingBox())!, (await theme.boundingBox())!];
+  expect(l.x + l.width).toBeLessThanOrEqual(th.x);
+  expect([l.width, l.height, th.width, th.height]).toEqual([36, 36, 36, 36]);
+  const flag = (await lang.locator('svg.flag:visible').boundingBox())!;
+  expect([flag.width, flag.height]).toEqual([20, 14]);
+  const style = await page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'border: 1px solid var(--grid); background: var(--surface)';
+    document.body.append(probe);
+    const want = getComputedStyle(probe);
+    const [lang, theme] = ['.lang-button', '.theme-button'].map((s) => getComputedStyle(document.querySelector(s)!));
+    return {
+      lang: [lang.borderTopWidth, lang.borderTopColor === want.borderTopColor, lang.backgroundColor === want.backgroundColor],
+      theme: [theme.borderTopColor, theme.backgroundColor],
+    };
+  });
+  expect(style).toEqual({ lang: ['1px', true, true], theme: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'] });
+  for (const button of [lang, theme]) await expect(button).not.toHaveAttribute('title');
+  await expect(lang.locator('.tip')).toBeHidden();
+  await lang.focus();
+  await expect(lang.locator('.tip')).toBeVisible();
+  await expect(lang.locator('.tip')).toHaveText('Bahasa: Bahasa Indonesia', { useInnerText: true });
+  await theme.hover();
+  await expect(theme.locator('.tip')).toBeVisible();
+  await expect(theme.locator('.tip')).toHaveText('Tema: Ikuti sistem', { useInnerText: true });
+  await theme.click();
+  await expect(theme.locator('.tip')).toBeHidden();
+});
+
+test('header controls are 44 px below 600 px, without tooltips in the panel', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await openTools(page);
+  for (const sel of ['.lang-button', '.theme-button']) {
+    const button = page.locator(sel);
+    expect((await button.boundingBox())!.height).toBe(44);
+    await button.hover();
+    await expect(button.locator('.tip')).toBeHidden();
   }
 });
 
@@ -74,7 +120,7 @@ test('Space opens and selects; Escape closes without a change; Tab and an outsid
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   const english = page.getByRole('button', { name: 'Language: English' });
   await expect(english).toBeFocused();
-  await expect(english).toHaveAttribute('title', 'Language: English');
+  await expect(english.locator('.tip')).toHaveText('Language: English', { useInnerText: true });
 });
 
 test('theme: light, dark and system apply, persist and follow the OS', async ({ page }) => {

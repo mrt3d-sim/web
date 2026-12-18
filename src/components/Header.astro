@@ -133,6 +133,48 @@ const hint = {
   .header-control[aria-expanded='true'] {
     background: var(--accent-soft);
   }
+  /* Decision 156: language framed on the surface, theme a ghost button. */
+  .lang-button {
+    border-color: var(--grid);
+    background: var(--surface);
+  }
+  .lang-button,
+  .theme-button {
+    position: relative;
+  }
+  .tip {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    display: none;
+    padding: 4px 7px;
+    border-radius: 3px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: var(--text-xs);
+    line-height: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: var(--z-menu);
+  }
+  .header-control:hover > .tip,
+  .header-control:focus-visible > .tip {
+    display: block;
+    animation: tip-in var(--dur-fast) var(--ease-enter) 300ms both;
+  }
+  .header-control:focus-visible > .tip {
+    animation-delay: 0ms;
+  }
+  .header-control[aria-expanded='true'] > .tip {
+    display: none;
+  }
+  @keyframes tip-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
   .header-toggle,
   [aria-expanded='false'] > .icon-close,
   [aria-expanded='true'] > .icon-open {
@@ -143,9 +185,9 @@ const hint = {
     align-items: center;
     gap: var(--space-2);
   }
-  :root[data-theme='light'] .current[data-for]:not([data-for='light']),
-  :root[data-theme='dark'] .current[data-for]:not([data-for='dark']),
-  :root:not([data-theme]) .current[data-for]:not([data-for='system']) {
+  :root[data-theme='light'] .theme-button [data-for]:not([data-for='light']),
+  :root[data-theme='dark'] .theme-button [data-for]:not([data-for='dark']),
+  :root:not([data-theme]) .theme-button [data-for]:not([data-for='system']) {
     display: none;
   }
   .menu-chevron {
@@ -244,6 +286,10 @@ const hint = {
     .header-tools .menu-chevron {
       display: none;
     }
+    /* 36 px square with its 1 px frame */
+    .lang-button {
+      padding-inline: 7px;
+    }
     .control-label,
     .tool-label {
       position: absolute;
@@ -305,6 +351,10 @@ const hint = {
     }
     .header-tools .menu-chevron {
       margin-left: auto;
+    }
+    /* The panel names every tool in its row. */
+    .header-tools .header-control > .tip {
+      display: none;
     }
     .header-tools .menu {
       position: static;
