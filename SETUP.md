@@ -14,7 +14,7 @@ Full MacBook bootstrap (Homebrew, Node, pnpm, gh, folder layout): see
    cd web
    git config user.name "Your Name" && git config user.email you@example.com
    ```
-2. Tools: Node 26 and pnpm via Homebrew (`brew install node pnpm`). Homebrew Node 26 ships no corepack, so install pnpm with brew; the repo pins `pnpm@11.9.0` in `package.json`. No global npm installs.
+2. Tools: Node 26 (pinned in `.nvmrc`; `nvm use`) and pnpm via Homebrew (`brew install node pnpm`). Homebrew Node 26 ships no corepack, so install pnpm with brew; the repo pins `pnpm@11.9.0` in `package.json`. No global npm installs.
 3. Env: `cp .env.example .env` and adjust link targets if needed (defaults are the local ports). `pnpm build` fails without them.
 4. Install: `pnpm install`.
 5. Upstream copies (only when they change): `pnpm sync:upstream` copies `tokens.css` from `../platform` and the light and dark logo and splash from `../assets`; run `git lfs pull` there first. `pnpm sync:upstream:check` verifies them.
