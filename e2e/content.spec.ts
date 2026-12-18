@@ -365,3 +365,28 @@ for (const viewport of [
     });
   }
 }
+
+test.describe('tall architecture diagram 390x844', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('arrowheads clear the boxes and no badge hides most of its line', async ({ page }) => {
+    const problems = await page.getByTestId('arch-diagram-tall').evaluate((svg: SVGSVGElement) => {
+      const boxes = [...svg.querySelectorAll<SVGRectElement>('.box')].map((b) => b.getBBox());
+      return [...svg.querySelectorAll<SVGGElement>('.edge')].flatMap((edge, i) => {
+        const line = edge.querySelector<SVGPolylineElement>('.line')!;
+        const c = edge.querySelector<SVGCircleElement>('.badge circle')!;
+        const [cx, cy, r] = [c.cx, c.cy, c.r].map((a) => a.baseVal.value) as [number, number, number];
+        const points = [...line.points];
+        const ends = [points[0]!, points.at(-1)!];
+        // The arrowhead tip reaches ~1.2 px past the line end; keep at least 2 px of air beyond that.
+        const inside = ends.some((p) => boxes.some((b) => p.x > b.x - 3 && p.x < b.x + b.width + 3 && p.y > b.y - 3 && p.y < b.y + b.height + 3));
+        const length = line.getTotalLength();
+        const hidden = Array.from({ length: 41 }, (_, k) => line.getPointAtLength((k / 40) * length)).filter(
+          (p) => Math.hypot(p.x - cx, p.y - cy) < r + 1,
+        ).length;
+        return [...(inside ? [`edge ${i + 1} touches a box`] : []), ...(hidden > 20 ? [`edge ${i + 1} hidden by its badge`] : [])];
+      });
+    });
+    expect(problems).toEqual([]);
+  });
+});

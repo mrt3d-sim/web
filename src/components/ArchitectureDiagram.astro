@@ -69,8 +69,12 @@ function wrapLabel(text: string, max: number): string[] {
 
 function layoutEdges(L: Layout) {
   const centre = (id: ArchNodeId) => ({ x: L.pos[id].x + L.w / 2, y: L.pos[id].y + L.h / 2 });
-  const exitDistance = (dx: number, dy: number) =>
-    Math.min(dx === 0 ? Infinity : L.w / 2 / Math.abs(dx), dy === 0 ? Infinity : L.h / 2 / Math.abs(dy));
+  /** Distance from the centre, moved by (ox, oy), along (dx, dy) to the box edge. */
+  const exitDistance = (ox: number, oy: number, dx: number, dy: number) =>
+    Math.min(
+      dx === 0 ? Infinity : (L.w / 2 - Math.sign(dx) * ox) / Math.abs(dx),
+      dy === 0 ? Infinity : (L.h / 2 - Math.sign(dy) * oy) / Math.abs(dy),
+    );
   return ARCH_EDGES.map((e, index) => {
     const a = centre(e.from);
     const b = centre(e.to);
@@ -83,8 +87,9 @@ function layoutEdges(L: Layout) {
     const paired = !e.undirected && ARCH_EDGES.some((o) => o.from === e.to && o.to === e.from);
     const off = paired ? L.pair : 0;
     const gap = 5;
-    const ta = exitDistance(ux, uy);
-    const tb = exitDistance(-ux, -uy);
+    // A paired line runs off-centre, so it meets the box edge at its own distance.
+    const ta = exitDistance(nx * off, ny * off, ux, uy);
+    const tb = exitDistance(nx * off, ny * off, -ux, -uy);
     const x1 = a.x + nx * off + ux * (ta + gap);
     const y1 = a.y + ny * off + uy * (ta + gap);
     const x2 = b.x + nx * off - ux * (tb + gap);
@@ -107,7 +112,8 @@ function layoutEdges(L: Layout) {
       [x1, y1],
       [x2, y2],
     ];
-    let badge = { x: mx, y: my };
+    // On a short horizontal run the badge sits above the line, so the whole line (and its dashes) shows.
+    let badge = { x: mx, y: Math.abs(uy) < 0.1 && Math.abs(x2 - x1) < 60 ? my - 14 : my };
     const elbow = L.elbow;
     if (elbow && paired && [e.from, e.to].every((id) => elbow.includes(id))) {
       const [low, side] = elbow.map((id) => L.pos[id]) as [Layout['pos'][ArchNodeId], Layout['pos'][ArchNodeId]];
