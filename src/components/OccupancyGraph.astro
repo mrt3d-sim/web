@@ -1,0 +1,321 @@
+---
+import { chartDuration, DEPARTURES, DWELL_S, headways, MARKERS, percent, RECORDING, seconds } from '../data/recording';
+import { LANGS, type Lang } from '../i18n/lang';
+import Icon from './Icon.astro';
+import T from './T.astro';
+
+const clock = (s: number, lang: Lang) => {
+  const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+  const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+  return lang === 'id' ? `${hh}.${mm}` : `${hh}:${mm}`;
+};
+const from = seconds(RECORDING.from);
+const to = seconds(RECORDING.to);
+const ticks = Array.from({ length: Math.floor((to - from) / 300) + 1 }, (_, i) => from + i * 300);
+const blocks = DEPARTURES.map((d) => {
+  const end = seconds(d.departs);
+  const left = percent(end - DWELL_S);
+  return { ...d, end, left, width: percent(end) - left };
+});
+const gaps = headways(DEPARTURES).map((h) => ({ ...h, mid: percent(h.at - h.s / 2) }));
+const tracks = [1, 2] as const;
+---
+
+<figure class="graph" data-reveal="graph" aria-labelledby="graph-title">
+  <figcaption class="head">
+    <span id="graph-title" class="title"><T k="graph.title" /></span>
+    <span class="legend" aria-hidden="true">
+      <span class="key"><span class="swatch s1"></span><T k="graph.track1" /></span>
+      <span class="key"><span class="swatch s2"></span><T k="graph.track2" /></span>
+      <span class="key"><span class="rule"></span><T k="graph.incident" /></span>
+      <span class="key"><span class="rule warn"></span><T k="graph.crowdedKey" /></span>
+    </span>
+  </figcaption>
+  <div class="chart" data-i18n-always role="img" aria-labelledby="graph-title" aria-describedby="graph-table">
+    <div class="row gaps-row" aria-hidden="true">
+      <span class="row-label"><T k="graph.gapsLabel" /></span>
+      <span class="gaps">
+        {gaps.map((g) => <span class="gap" style={`left:${g.mid}%`}>{chartDuration(g.s)}</span>)}
+      </span>
+    </div>
+    {
+      tracks.map((track) => (
+        <div class="row" aria-hidden="true">
+          <span class="row-label">
+            <span class:list={['swatch', `s${track}`]} />
+            <T k={track === 1 ? 'graph.track1' : 'graph.track2'} />
+          </span>
+          <span class="lane">
+            {blocks
+              .filter((b) => b.track === track)
+              .map((b) => (
+                <span class:list={['block', `s${track}`]} style={`left:${b.left}%;width:${b.width}%`}>
+                  <span class="ts">TS-</span>
+                  {b.train.replace('TS-', '')}
+                </span>
+              ))}
+          </span>
+        </div>
+      ))
+    }
+    <div class="row events" aria-hidden="true">
+      <span class="row-label"><T k="graph.events" /></span>
+      <span class="lane">
+        {
+          MARKERS.map((m) => (
+            <span class:list={['event', m.kind]} style={`left:${percent(seconds(m.at))}%`}>
+              <Icon name={m.kind === 'incident' ? 'octagonAlert' : 'triangleAlert'} size={14} />
+              <T k={m.kind === 'incident' ? 'graph.incidentLabel' : 'graph.crowded'} />
+            </span>
+          ))
+        }
+      </span>
+    </div>
+    <div class="axis" aria-hidden="true">
+      {
+        ticks.map((s) => (
+          <span
+            class:list={['tick', { minor: (s / 60) % 10 !== 0, sparse: (s / 60) % 20 !== 0, end: s === to }]}
+            style={`left:${percent(s)}%`}
+          >
+            {LANGS.map((lang) => (
+              <span data-lang={lang}>{clock(s, lang)}</span>
+            ))}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+  <p class="note"><T k="graph.note" /> <span class="note-gaps"><T k="graph.noteGaps" /></span><span class="note-ts"><T k="graph.noteTrains" /></span></p>
+  <table id="graph-table" class="sr-only">
+    <caption><T k="graph.tableCaption" /></caption>
+    <thead>
+      <tr>
+        <th scope="col"><T k="graph.col.train" /></th>
+        <th scope="col"><T k="graph.col.track" /></th>
+        <th scope="col"><T k="graph.col.departs" /></th>
+      </tr>
+    </thead>
+    <tbody data-i18n-always>
+      {
+        blocks.map((b) => (
+          <tr>
+            <td>{b.train}</td>
+            <td>{b.track}</td>
+            <td>
+              {LANGS.map((lang) => (
+                <span data-lang={lang}>{clock(b.end, lang)}</span>
+              ))}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</figure>
+
+<style>
+  .graph {
+    margin: 0;
+    padding: var(--space-4) var(--space-4) var(--space-3);
+    background: var(--surface);
+    border: var(--hairline) solid var(--grid);
+    border-top: 0;
+    font-size: var(--text-xs);
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-5);
+    margin-bottom: var(--space-3);
+  }
+  .title {
+    display: block;
+    text-wrap: balance;
+    font-size: var(--text-ui);
+    line-height: 20px;
+    font-weight: 600;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    color: var(--text-muted);
+  }
+  .key,
+  .row-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 1px;
+  }
+  .s1 {
+    background: var(--series-1);
+  }
+  .s2 {
+    background: var(--series-2);
+  }
+  .rule {
+    width: 0;
+    height: 12px;
+    border-left: 1.5px dashed var(--crit-signal);
+  }
+  .chart {
+    position: relative;
+    display: grid;
+    gap: 6px;
+  }
+  .gaps,
+  .axis {
+    position: relative;
+    height: 16px;
+    color: var(--text-muted);
+    font-stretch: 82%;
+  }
+  .axis {
+    margin-left: 76px;
+  }
+  .gap,
+  .tick {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    align-items: center;
+  }
+  .row-label {
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+  .lane {
+    position: relative;
+    height: 26px;
+    background-image: repeating-linear-gradient(
+      to right,
+      var(--grid) 0 1px,
+      transparent 1px calc(100% / 11)
+    );
+    border-block: var(--hairline) solid var(--grid);
+  }
+  .block {
+    position: absolute;
+    z-index: 1;
+    top: 3px;
+    bottom: 3px;
+    display: flex;
+    align-items: center;
+    padding-left: 4px;
+    overflow: hidden;
+    border-radius: 1px;
+    color: var(--surface);
+    font-weight: 600;
+    font-stretch: 82%;
+    white-space: nowrap;
+  }
+  .axis {
+    margin-top: 2px;
+  }
+  .tick.minor {
+    color: transparent;
+  }
+  .tick.end {
+    transform: translateX(-100%);
+  }
+  .events .lane {
+    height: 22px;
+    background: none;
+    border: 0;
+  }
+  .event {
+    position: absolute;
+    z-index: 2;
+    top: 3px;
+    background: var(--surface);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding-left: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .event::before {
+    content: '';
+    position: absolute;
+    left: -0.75px;
+    bottom: 100%;
+    height: calc(2 * 26px + 2 * 6px + 3px);
+    border-left: 1.5px dashed currentColor;
+  }
+  .event.incident {
+    color: var(--crit-text);
+  }
+  .event.crowded {
+    color: var(--warn-text);
+  }
+  .event.crowded {
+    flex-direction: row-reverse;
+    padding: 0 4px 0 0;
+    transform: translateX(-100%);
+  }
+  .event.crowded::before {
+    left: auto;
+    right: -0.75px;
+    height: calc(26px + 6px + 3px);
+  }
+  .rule.warn {
+    border-left-color: var(--warn-signal);
+  }
+  .note-gaps {
+    display: block;
+  }
+  .note-ts {
+    display: none;
+  }
+  .note {
+    max-width: 54ch;
+    margin: var(--space-3) 0 0;
+    color: var(--text-muted);
+  }
+  @media (width < 700px) {
+    .graph {
+      padding-inline: var(--space-3);
+    }
+    .axis {
+      margin-left: 64px;
+    }
+    .row {
+      grid-template-columns: 64px 1fr;
+    }
+    .gaps-row,
+    .note-gaps,
+    .ts {
+      display: none;
+    }
+    .note-ts {
+      display: block;
+    }
+    .events .lane {
+      height: 44px;
+    }
+    .event.crowded {
+      top: 25px;
+    }
+    .event.crowded::before {
+      height: calc(26px + 6px + 3px + 22px);
+    }
+    .tick.sparse {
+      color: transparent;
+    }
+  }
+</style>

@@ -6,8 +6,9 @@ html {
   /* 72 characters at most: an Archivo `0` is wider than its average letter */
   --measure: 47ch;
   --gutter: max(var(--space-5), calc((100% - 1200px) / 2 + var(--space-5)));
-  /* sticky header: 52 px row + disclaimer (two lines, four on a phone) + air */
-  scroll-padding-top: 124px;
+  /* sticky 52 px header + air; the disclaimer bar (two lines, four on a phone) is pinned at the bottom */
+  scroll-padding-top: 68px;
+  scroll-padding-bottom: 64px;
 }
 
 *,
@@ -35,8 +36,9 @@ h3 {
 
 h2 {
   margin-bottom: var(--space-3);
-  font-size: var(--text-lg);
-  line-height: 26px;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 a {
@@ -103,10 +105,49 @@ main:focus {
 @media (width < 600px) {
   html {
     --gutter: var(--space-4);
-    scroll-padding-top: 160px;
+    scroll-padding-bottom: 104px;
   }
 
   .section {
     padding-inline: var(--space-4);
   }
+}
+
+/* Scroll reveal: time runs left to right, as in the occupancy graph. Set only without reduced motion (head script).
+   Vertical slack keeps the event lines that rise out of the events lane visible. */
+.motion [data-reveal='wipe'],
+.motion [data-reveal='graph'] :is(.lane, .gaps) {
+  transition: clip-path 1100ms var(--ease-enter);
+}
+
+.motion [data-reveal='graph'] :is(.lane, .gaps) {
+  transition-duration: 1600ms;
+  transition-timing-function: var(--ease-standard);
+}
+
+.motion [data-reveal='wipe'],
+.motion [data-reveal='graph'] :is(.lane, .gaps) {
+  clip-path: inset(-120px 0 -120px 0);
+}
+
+.motion [data-reveal='wipe']:not(.in),
+.motion [data-reveal='graph']:not(.in) :is(.lane, .gaps) {
+  clip-path: inset(-120px 100% -120px 0);
+}
+
+/* If the script never attaches the observer, the content still shows. */
+.motion:not(.reveal-ready) [data-reveal='wipe']:not(.in),
+.motion:not(.reveal-ready) [data-reveal='graph']:not(.in) :is(.lane, .gaps) {
+  animation: reveal-fallback 0s linear 4s forwards;
+}
+
+@keyframes reveal-fallback {
+  to {
+    clip-path: inset(-120px 0 -120px 0);
+  }
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
 }

@@ -8,14 +8,14 @@ test.beforeEach(async ({ page }) => {
 test('defaults to Indonesian', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'id');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Simulasi Stasiun 3D', { useInnerText: true });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Stasiun Bundaran HI, disimulasikan dalam 3D', { useInnerText: true });
 });
 
 test('switches to English and persists across reload', async ({ page }) => {
   await page.goto('/');
   await pick(page, 'lang', 'English');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('3D Station Simulation', { useInnerText: true });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bundaran HI station, simulated in 3D', { useInnerText: true });
   await expect(page).toHaveTitle('3D Station Simulation');
   await expect(page.locator('[data-lang=id]:visible')).toHaveCount(0);
 

@@ -3,7 +3,6 @@ import logoDark from '../assets/brand/logo-dark.png';
 import logoLight from '../assets/brand/logo-light.png';
 import { readLinks } from '../config/links';
 import { t } from '../i18n/catalog';
-import DisclaimerBar from './DisclaimerBar.astro';
 import Icon from './Icon.astro';
 import PrefMenu from './PrefMenu.astro';
 import T from './T.astro';
@@ -17,12 +16,7 @@ const alt = t('id', 'brand.logo.alt');
     <a class="brand" href={import.meta.env.BASE_URL}>
       <img class="logo-light" src={logoLight.src} width={logoLight.width} height={logoLight.height} alt={alt} />
       <img class="logo-dark" src={logoDark.src} width={logoDark.width} height={logoDark.height} alt={alt} />
-      <span class="brand-title"><T k="app.title" /></span>
     </a>
-    <div class="station-chip" data-i18n-always lang="id">
-      <span class="station-code" aria-hidden="true">BHI</span>
-      <span class="station-name">{t('id', 'station.bhi')}</span>
-    </div>
     <div class="header-tools-wrap">
       <button type="button" class="header-control header-toggle" aria-expanded="false" aria-controls="header-tools">
         <span class="sr-only"><T k="header.menu" /></span>
@@ -46,7 +40,6 @@ const alt = t('id', 'brand.logo.alt');
       </div>
     </div>
   </div>
-  <DisclaimerBar testid="disclaimer" />
 </header>
 
 <script>
@@ -57,7 +50,7 @@ const alt = t('id', 'brand.logo.alt');
   .head {
     position: sticky;
     top: 0;
-    z-index: var(--z-disclaimer);
+    z-index: var(--z-menu);
   }
   .header {
     display: flex;
@@ -97,24 +90,6 @@ const alt = t('id', 'brand.logo.alt');
     :root:not([data-theme]) .logo-dark {
       display: block;
     }
-  }
-  .brand-title {
-    color: var(--text-muted);
-  }
-  .station-chip {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .station-code {
-    padding: 1px 5px;
-    border: 1.5px solid currentColor;
-    border-radius: var(--radius-info);
-    font-size: var(--text-xs);
-    line-height: 16px;
-    font-weight: 700;
   }
   .header-tools-wrap {
     margin-left: auto;
@@ -184,7 +159,6 @@ const alt = t('id', 'brand.logo.alt');
   }
   .menu {
     position: absolute;
-    /* .head is the containing block, so menus open below the disclaimer, never over it. */
     top: calc(100% + 6px);
     right: var(--gutter);
     min-width: 220px;
@@ -255,11 +229,6 @@ const alt = t('id', 'brand.logo.alt');
       clip-path: inset(50%);
     }
   }
-  @media (width < 1400px) {
-    .brand-title {
-      display: none;
-    }
-  }
   @media (pointer: coarse), (width < 600px) {
     .header-control,
     .menu-item,
@@ -269,11 +238,6 @@ const alt = t('id', 'brand.logo.alt');
     }
     [data-menu='lang'] .menu {
       right: calc(var(--gutter) + var(--target-min) + var(--space-2));
-    }
-  }
-  @media (width < 600px) {
-    .station-chip {
-      display: none;
     }
   }
   /* Narrower, the row would leave the Indonesian labels less than 25 % to grow. */
@@ -289,7 +253,8 @@ const alt = t('id', 'brand.logo.alt');
       top: calc(100% + 6px);
       right: var(--space-2);
       width: min(300px, calc(100vw - 2 * var(--space-2)));
-      max-height: calc(100dvh - 220px);
+      /* room for the header above and the disclaimer bar (four lines on a phone) below */
+      max-height: calc(100dvh - 170px);
       overflow: auto;
       padding: var(--space-2);
       flex-direction: column;

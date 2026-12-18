@@ -1,55 +1,262 @@
 ---
-import T from './T.astro';
+import { Picture } from 'astro:assets';
+import still from '../assets/capture/hero.jpg';
+import { readLinks, RUN_GUIDE, SOURCE } from '../config/links';
 import { t } from '../i18n/catalog';
+import Icon from './Icon.astro';
+import OccupancyGraph from './OccupancyGraph.astro';
+import T from './T.astro';
+
+const links = readLinks(import.meta.env, import.meta.env.PROD);
+const base = import.meta.env.BASE_URL;
 ---
 
-<section class="hero section">
-  <h1 class="title"><T k="app.title" /></h1>
-  <p class="lede"><T k="hero.lede" /></p>
-  <nav
-    class="jump"
-    aria-label={t('id', 'jump.label')}
-    data-i18n-attr="aria-label"
-    data-i18n-id={t('id', 'jump.label')}
-    data-i18n-en={t('en', 'jump.label')}
-  >
-    <a href="#how"><T k="how.title" /></a>
-    <a href="#architecture"><T k="architecture.title" /></a>
-    <a href="#facts"><T k="jump.facts" /></a>
-  </nav>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="intro">
+    <h1 id="hero-title" class="title"><T k="hero.title" /></h1>
+    <div class="side">
+      <p class="lede"><T k="hero.lede" /></p>
+      <div class="actions">
+        <a class="button primary" href={links.viewer} data-testid="hero-viewer">
+          <T k="hero.primary" />
+          <Icon name="arrow" size={18} />
+        </a>
+        <a class="button" href={links.dashboard}><T k="hero.secondary" /></a>
+      </div>
+      <p class="local">
+        <T k="hero.local" />{' '}<a href={RUN_GUIDE}><T k="hero.runGuide" /></a>{' '}<T k="hero.and" />{' '}<a href={SOURCE}
+          ><T k="hero.source" /></a
+        >{' '}<T k="hero.onGithub" />
+      </p>
+    </div>
+  </div>
+
+  <div class="stage">
+    <figure class="media" aria-labelledby="media-caption">
+      <Picture
+        src={still}
+        formats={['avif', 'webp']}
+        widths={[640, 960, 1280]}
+        sizes="(width >= 1248px) 776px, (width >= 1080px) 64vw, calc(100vw - 32px)"
+        alt={t('id', 'hero.still.alt')}
+        data-i18n-attr="alt"
+        data-i18n-id={t('id', 'hero.still.alt')}
+        data-i18n-en={t('en', 'hero.still.alt')}
+        loading="eager"
+        fetchpriority="high"
+        class="still"
+      />
+      <video class="clip" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
+        <source src={`${base}capture/hero-720.mp4`} type="video/mp4" media="(width < 700px)" />
+        <source src={`${base}capture/hero-1280.mp4`} type="video/mp4" />
+      </video>
+      <span class="sim-chip"><Icon name="info" size={14} /><T k="hero.chip" /></span>
+      <button type="button" class="clip-toggle" data-state="paused" hidden>
+        <Icon name="pause" size={16} class="when-playing" />
+        <Icon name="play" size={16} class="when-paused" />
+        <span class="when-playing toggle-label"><T k="hero.pause" /></span>
+        <span class="when-paused toggle-label"><T k="hero.play" /></span>
+      </button>
+      <figcaption id="media-caption" class="sr-only"><T k="hero.caption" /></figcaption>
+    </figure>
+    <OccupancyGraph />
+  </div>
 </section>
 
 <style>
   .hero {
-    padding-top: var(--space-7);
+    display: grid;
+    gap: var(--space-6);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-7) var(--space-5) var(--space-8);
+  }
+  .intro {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
   }
   .title {
     font-size: var(--text-display);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    font-weight: 650;
   }
   .lede {
-    max-width: var(--measure);
-    margin: var(--space-4) 0 0;
-    font-size: var(--text-lg);
-    line-height: 28px;
+    max-width: 44ch;
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: 24px;
     color: var(--text-muted);
   }
-  .jump {
+  .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--space-5);
-    margin-top: var(--space-3);
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-4);
   }
-  .jump a {
+  .button {
     display: inline-flex;
     align-items: center;
+    gap: var(--space-2);
     min-height: var(--target-min);
+    padding: 0 var(--space-4);
+    border: var(--hairline) solid var(--border-control);
+    border-radius: var(--radius-control);
+    color: var(--text);
+    font-size: var(--text-md);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-standard);
+  }
+  .button:hover {
+    background: var(--surface-2);
+  }
+  .button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .button.primary:hover {
+    background: color-mix(in srgb, var(--accent) 86%, var(--text));
+  }
+  .button :global(svg) {
+    transition: transform var(--dur-fast) var(--ease-standard);
+  }
+  .button:hover :global(svg) {
+    transform: translateX(2px);
+  }
+  .local {
+    max-width: 44ch;
+    margin: var(--space-3) 0 0;
+    color: var(--text-muted);
+    font-size: var(--text-ui);
+    line-height: 20px;
+  }
+  .media {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 1280 / 672;
+    overflow: hidden;
+    background: var(--surface-2);
+    border: var(--hairline) solid var(--grid);
+    border-radius: var(--radius-info) var(--radius-info) 0 0;
+  }
+  @media (width < 600px) {
+    .media {
+      aspect-ratio: 4 / 3;
+    }
+  }
+  .media :global(.still),
+  .clip {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .clip {
+    opacity: 0;
+    transition: opacity var(--dur-slow) var(--ease-standard);
+  }
+  .clip.playing {
+    opacity: 1;
+  }
+  .sim-chip,
+  .clip-toggle {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: var(--radius-info);
+    background: var(--disclaimer-bg);
+    color: var(--disclaimer-text);
+    font-size: var(--text-sm);
+    line-height: 18px;
+    font-weight: 600;
+  }
+  .sim-chip {
+    top: var(--space-3);
+    left: var(--space-3);
+    padding: 3px 8px;
+  }
+  .clip-toggle {
+    right: var(--space-3);
+    bottom: var(--space-3);
+    min-height: 32px;
+    padding: 0 10px;
+    border: 0;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .clip-toggle[hidden] {
+    display: none;
+  }
+  .clip-toggle[data-state='playing'] :global(.when-paused),
+  .clip-toggle[data-state='paused'] :global(.when-playing) {
+    display: none;
+  }
+  @media (pointer: coarse), (width < 600px) {
+    /* 44 px touch target without stretching the line */
+    .local a {
+      display: inline-block;
+      margin-block: -12px;
+      padding-block: 12px;
+      line-height: 20px;
+    }
+  }
+  @media (width >= 1080px) {
+    .hero {
+      grid-template-columns: minmax(0, 4.5fr) minmax(0, 7.5fr);
+      gap: var(--space-7);
+      align-content: center;
+      /* Fills the view above the pinned bar, so the next section never starts under it. */
+      min-height: calc(100svh - 104px);
+      padding-block: var(--space-5) var(--space-7);
+    }
+    .intro {
+      align-self: center;
+    }
+    .title {
+      font-size: clamp(2.25rem, 1rem + 2vw, 2.75rem);
+    }
   }
   @media (width < 600px) {
     .hero {
-      padding-top: var(--space-6);
+      gap: var(--space-5);
+      padding: var(--space-5) var(--space-4) var(--space-7);
+    }
+    .intro {
+      gap: var(--space-3);
+    }
+    .title {
+      font-size: 2rem;
+    }
+    .actions {
+      margin-top: var(--space-1);
+    }
+    .button {
+      padding: 0 var(--space-3);
+      font-size: var(--text-ui);
+    }
+    .clip-toggle {
+      right: var(--space-2);
+      bottom: var(--space-2);
+      justify-content: center;
+      min-width: var(--target-min);
+      min-height: var(--target-min);
+      padding: 0;
+    }
+    .toggle-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
   }
 </style>
+
+<script>
+  import '../scripts/motion';
+</script>

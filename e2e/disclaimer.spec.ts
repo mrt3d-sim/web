@@ -12,10 +12,13 @@ for (const viewport of VIEWPORTS) {
         await page.goto('/');
       });
 
-      test('header disclaimer is fully visible, unoccluded, on its own ground', async ({ page }) => {
+      test('disclaimer bar is fully visible at the bottom, unoccluded, on its own ground', async ({ page }) => {
         const bar = page.getByTestId('disclaimer');
         await expect(bar).toHaveCSS('background-color', 'rgb(22, 28, 27)');
         await expect(bar).toHaveAttribute('role', 'note');
+        // Decision 131: at the bottom of the viewport, never between the header and the content.
+        const box = (await bar.boundingBox())!;
+        expect(Math.abs(box.y + box.height - viewport.height)).toBeLessThanOrEqual(1);
         await expect(bar.locator('.line-en')).toHaveAttribute('lang', 'en');
         const en = bar.getByText(DISCLAIMER_EN, { exact: true });
         await expect(en).toBeInViewport({ ratio: 1 });
@@ -43,7 +46,7 @@ for (const viewport of VIEWPORTS) {
         });
       });
 
-      test('header stays pinned after scrolling and does not overflow', async ({ page }) => {
+      test('header and disclaimer stay pinned after scrolling, header does not overflow', async ({ page }) => {
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         await expect(page.getByTestId('disclaimer').getByText(DISCLAIMER_EN, { exact: true })).toBeInViewport({
           ratio: 1,
@@ -59,17 +62,19 @@ for (const viewport of VIEWPORTS) {
           await page.locator(`.${menu}-button`).click();
           const popup = page.locator(`[data-menu=${menu}] .menu`);
           for (const item of await popup.getByRole('menuitemradio').all()) await expect(item).toBeInViewport({ ratio: 1 });
-          expect((await popup.boundingBox())!.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+          const box = (await popup.boundingBox())!;
+          expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
           await page.keyboard.press('Escape');
         }
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         expect(overflow).toBeLessThanOrEqual(0);
       });
 
-      test('footer repeats the disclaimer', async ({ page }) => {
-        const footer = page.getByTestId('disclaimer-footer');
-        await expect(footer.getByText(DISCLAIMER_EN, { exact: true })).toHaveCount(1);
-        await expect(page.locator('footer')).toContainText(DISCLAIMER_EN);
+      test('disclaimer shows once and never covers the footer at the end of the page', async ({ page }) => {
+        await expect(page.getByText(DISCLAIMER_EN, { exact: true }).filter({ visible: true })).toHaveCount(1);
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        const [footer, bar] = await Promise.all([page.locator('footer').boundingBox(), page.getByTestId('disclaimer').boundingBox()]);
+        expect(footer!.y + footer!.height).toBeLessThanOrEqual(bar!.y + 1);
       });
     });
   }

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import Story from '../components/Story.astro';
 import AppLinks from '../components/AppLinks.astro';
 import TextSection from '../components/TextSection.astro';
 import ArchitectureDiagram from '../components/ArchitectureDiagram.astro';
@@ -10,25 +11,27 @@ import StationFacts from '../components/StationFacts.astro';
 <Base>
   <main id="main" tabindex="-1">
     <Hero />
-    <AppLinks />
+    <Story />
     <div class="about section">
-      <TextSection id="what" titleKey="what.title" bodyKey="what.body" />
       <TextSection id="why" titleKey="why.title" bodyKey="why.body" />
       <TextSection id="how" titleKey="how.title" bodyKey="how.body" />
     </div>
     <ArchitectureDiagram />
     <StationFacts />
+    <AppLinks />
   </main>
 </Base>
 
 <style>
   .about {
     display: grid;
-    gap: var(--space-6);
+    gap: var(--space-6) var(--space-7);
+    padding-top: var(--space-7);
+    border-top: var(--hairline) solid var(--border-control);
   }
   @media (width >= 900px) {
     .about {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

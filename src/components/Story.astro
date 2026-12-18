@@ -1,0 +1,344 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import clockDawn from '../assets/capture/clock-dawn.jpg';
+import clockDusk from '../assets/capture/clock-dusk.jpg';
+import clockNight from '../assets/capture/clock-night.jpg';
+import clockNoon from '../assets/capture/clock-noon.jpg';
+import dashboardPhone from '../assets/capture/dashboard-phone.png';
+import dashboard from '../assets/capture/dashboard.png';
+import incidentPhone from '../assets/capture/incident-phone.png';
+import incident from '../assets/capture/incident.png';
+import view from '../assets/capture/view.jpg';
+import { t, type MessageKey } from '../i18n/catalog';
+import T from './T.astro';
+
+// phone: a tighter crop that stays readable on a narrow screen.
+type Chapter = { id: string; image?: ImageMetadata; phone?: ImageMetadata };
+const chapters: Chapter[] = [
+  { id: 'view', image: view },
+  { id: 'clock' },
+  { id: 'incident', image: incident, phone: incidentPhone },
+  { id: 'dashboard', image: dashboard, phone: dashboardPhone },
+];
+const key = (id: string, part: string) => `story.${id}.${part}` as MessageKey;
+const daylight = [
+  { id: 'dawn', image: clockDawn },
+  { id: 'noon', image: clockNoon },
+  { id: 'dusk', image: clockDusk },
+  { id: 'night', image: clockNight },
+] as const;
+---
+
+<section id="what" class="story section" aria-labelledby="what-title">
+  <h2 id="what-title"><T k="what.title" /></h2>
+  <p class="story-intro"><T k="what.body" /></p>
+  <nav
+    class="jump"
+    aria-label={t('id', 'jump.label')}
+    data-i18n-attr="aria-label"
+    data-i18n-id={t('id', 'jump.label')}
+    data-i18n-en={t('en', 'jump.label')}
+  >
+    <a href="#why"><T k="jump.about" /></a>
+    <a href="#architecture"><T k="architecture.title" /></a>
+    <a href="#facts"><T k="jump.facts" /></a>
+    <a href="#links"><T k="jump.links" /></a>
+  </nav>
+  {
+    chapters.map((c) => (
+      <article class:list={['chapter', `chapter-${c.id}`]} aria-labelledby={`story-${c.id}`}>
+        <div class="text">
+          <h3 id={`story-${c.id}`}>
+            <T k={key(c.id, 'title')} />
+          </h3>
+          <p>
+            <T k={key(c.id, 'body')} />
+          </p>
+        </div>
+        {c.image ? (
+          <figure class="shot" data-reveal="wipe">
+            <Picture
+              src={c.image}
+              formats={['avif', 'webp']}
+              widths={c.id === 'dashboard' ? [480, 800, 1168] : [480, 800, 1200]}
+              sizes={c.id === 'dashboard' ? '(width >= 1200px) 1168px, calc(100vw - 32px)' : '(width >= 900px) 760px, calc(100vw - 32px)'}
+              alt={t('id', key(c.id, 'alt'))}
+              data-i18n-attr="alt"
+              data-i18n-id={t('id', key(c.id, 'alt'))}
+              data-i18n-en={t('en', key(c.id, 'alt'))}
+              loading="lazy"
+              decoding="async"
+              class:list={{ wide: c.phone }}
+            />
+            {c.phone && (
+              <Picture
+                src={c.phone}
+                formats={['avif', 'webp']}
+                widths={[384]}
+                sizes="calc(100vw - 32px)"
+                alt={t('id', key(c.id, 'altPhone'))}
+                data-i18n-attr="alt"
+                data-i18n-id={t('id', key(c.id, 'altPhone'))}
+                data-i18n-en={t('en', key(c.id, 'altPhone'))}
+                loading="lazy"
+                decoding="async"
+                class="narrow"
+              />
+            )}
+          </figure>
+        ) : (
+          <div class="clock-card">
+            <p class="clock-caption clock-live">
+              <T k="story.clock.now" />
+            </p>
+            <p class="clock clock-live" data-wib-clock data-i18n-always>
+              <time class="clock-time">--.--.--</time> <span class="zone">WIB</span>
+            </p>
+            <p class="clock-caption">
+              <T k="story.clock.modes" />
+            </p>
+            <ul class="chips">
+              <li class="chip solid">
+                <span class="dot info" />
+                <T k="story.clock.chip.sim" />
+              </li>
+              <li class="chip solid">
+                <span class="dot warn" />
+                <T k="story.clock.chip.paused" />
+              </li>
+              <li class="chip dashed">
+                <span class="dot info" />
+                <T k="story.clock.chip.recording" />
+              </li>
+              <li class="chip action">
+                <T k="story.clock.chip.back" />
+              </li>
+            </ul>
+            <p class="clock-caption daylight-caption">
+              <T k="story.clock.daylight" />
+            </p>
+            <ul class="daylight" data-reveal="wipe">
+              {daylight.map((d) => (
+                <li>
+                  <Picture
+                    src={d.image}
+                    formats={['avif', 'webp']}
+                    widths={[320, 640]}
+                    sizes="(width >= 900px) 180px, 45vw"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>
+                    <T k={key('clock', d.id)} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </article>
+    ))
+  }
+</section>
+
+<style>
+  .story {
+    padding-top: var(--space-8);
+  }
+  .story-intro {
+    max-width: var(--measure);
+    margin: 0;
+    color: var(--text-muted);
+  }
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    margin: var(--space-2) 0 var(--space-7);
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+    font-size: var(--text-ui);
+  }
+  .chapter {
+    display: grid;
+    gap: var(--space-4) var(--space-7);
+    padding: var(--space-6) 0 var(--space-7);
+    border-top: var(--hairline) solid var(--border-control);
+  }
+  .text h3 {
+    font-size: var(--text-lg);
+    line-height: 26px;
+    margin-bottom: var(--space-2);
+  }
+  .text p {
+    max-width: 40ch;
+    margin: 0;
+  }
+  .shot {
+    margin: 0;
+    overflow: hidden;
+    border: var(--hairline) solid var(--grid);
+    border-radius: var(--radius-info);
+    background: var(--surface-2);
+  }
+  .shot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .shot :global(img.narrow) {
+    display: none;
+  }
+  @media (width < 600px) {
+    .shot :global(img.wide) {
+      display: none;
+    }
+    .shot :global(img.narrow) {
+      display: block;
+    }
+  }
+  .clock-card {
+    padding: var(--space-6);
+    background: var(--surface);
+    border: var(--hairline) solid var(--grid);
+    border-radius: var(--radius-info);
+  }
+  .clock {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin: var(--space-1) 0 var(--space-6);
+    font-size: clamp(3rem, 2rem + 4vw, 5.5rem);
+    line-height: 1;
+    font-weight: 500;
+    font-stretch: 82%;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .zone {
+    font-size: var(--text-clock);
+    color: var(--text-muted);
+    letter-spacing: 0;
+  }
+  .clock-caption {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    line-height: 18px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    padding: 0 8px;
+    border: var(--hairline) solid transparent;
+    border-radius: var(--radius-info);
+    background: var(--neutral-tint);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .chip.dashed {
+    border-color: var(--border-control);
+    border-style: dashed;
+    background: none;
+  }
+  /* Specimens of the viewer's chips, not controls: information radius, default cursor, the action in plain text. */
+  .chip {
+    cursor: default;
+  }
+  .chip.action {
+    padding-inline: var(--space-1);
+    background: none;
+    color: var(--text-muted);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .dot.info {
+    background: var(--info-signal);
+  }
+  .dot.warn {
+    background: var(--warn-signal);
+  }
+  .daylight-caption {
+    max-width: 48ch;
+    margin-top: var(--space-6);
+  }
+  .daylight {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    line-height: 18px;
+    color: var(--text-muted);
+  }
+  .daylight :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: var(--space-1);
+    border-radius: var(--radius-info);
+  }
+  @media (width >= 700px) {
+    .daylight {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (width >= 900px) {
+    .chapter {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      align-items: start;
+    }
+    .text {
+      position: sticky;
+      top: 92px;
+      padding-top: var(--space-1);
+    }
+    /* The dashboard capture is dense; at full content width its text stays readable. */
+    .chapter-dashboard {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .chapter-dashboard .text {
+      position: static;
+    }
+  }
+  @media (width < 600px) {
+    .chip.action {
+      flex-basis: 100%;
+      padding-inline: 0;
+    }
+    .jump {
+      display: grid;
+      grid-template-columns: repeat(2, max-content);
+    }
+    .story {
+      padding-top: var(--space-7);
+    }
+    .chapter {
+      padding: var(--space-5) 0 var(--space-6);
+    }
+    .clock-card {
+      padding: var(--space-4);
+    }
+  }
+</style>

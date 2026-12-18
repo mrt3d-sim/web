@@ -1,6 +1,5 @@
 ---
 import { readLinks } from '../config/links';
-import DisclaimerBar from './DisclaimerBar.astro';
 import T from './T.astro';
 
 const REPO = 'https://github.com/mrt3d-sim/web';
@@ -18,7 +17,6 @@ const links = readLinks(import.meta.env, import.meta.env.PROD);
       <li><a href={`${REPO}/blob/main/README.md#licence`}><T k="footer.licence" /></a></li>
     </ul>
   </div>
-  <DisclaimerBar testid="disclaimer-footer" />
 </footer>
 
 <style>

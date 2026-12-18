@@ -4,12 +4,14 @@ import Icon from './Icon.astro';
 
 interface Props {
   testid: string;
+  /** Sticks to the bottom of the viewport (decision 131); last in the page flow, so it never covers the footer. */
+  pinned?: boolean;
 }
 
-const { testid } = Astro.props;
+const { testid, pinned = false } = Astro.props;
 ---
 
-<div class="disclaimer" role="note" data-testid={testid}>
+<div class:list={['disclaimer', { pinned }]} role="note" data-testid={testid}>
   <Icon name="info" class="disclaimer-icon" />
   <span class="lines">
     <span data-lang="id" lang="id" class="line-id">{t('id', 'disclaimer.id')}</span>
@@ -29,6 +31,16 @@ const { testid } = Astro.props;
     font-size: var(--text-ui);
     line-height: 20px;
     font-weight: 500;
+  }
+  @media (width < 600px) {
+    .disclaimer {
+      padding-block: 4px;
+    }
+  }
+  .pinned {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-disclaimer);
   }
   .disclaimer :global(.disclaimer-icon) {
     flex: none;

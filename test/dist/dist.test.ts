@@ -26,6 +26,20 @@ describe('dist output (WEB-07, NFR-17)', () => {
     expect(read(join(DIST, 'healthz')).trim()).toBe('ok');
   });
 
+  it('ships the favicon, touch icon and social image, and points the page at them', () => {
+    for (const f of ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'og.png']) expect(existsSync(join(DIST, f)), f).toBe(true);
+    expect(index).toMatch(/<link rel="icon" href="\/favicon\.svg" type="image\/svg\+xml"/);
+    expect(index).toMatch(/<meta property="og:image" content="http:\/\/localhost:4321\/og\.png"/);
+  });
+
+  it('serves the hero clip locally in two sizes, at most 6 MB each', () => {
+    for (const f of ['hero-1280.mp4', 'hero-720.mp4']) {
+      const path = join(DIST, 'capture', f);
+      expect(existsSync(path), f).toBe(true);
+      expect(statSync(path).size, f).toBeLessThanOrEqual(6_000_000);
+    }
+  });
+
   it('ships the splash and the wasm locally', () => {
     for (const theme of ['light', 'dark']) expect(existsSync(join(DIST, `splash-${theme}.lottie`)), theme).toBe(true);
     expect(files.some((f) => f.endsWith('.wasm'))).toBe(true);

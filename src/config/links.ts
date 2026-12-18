@@ -1,3 +1,6 @@
+export const SOURCE = 'https://github.com/mrt3d-sim';
+export const RUN_GUIDE = 'https://github.com/mrt3d-sim/.github/blob/main/profile/README.md#try-it';
+
 export type AppLinks = { dashboard: string; viewer: string; apiDocs: string };
 
 const SPEC = [

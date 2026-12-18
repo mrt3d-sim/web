@@ -52,7 +52,8 @@ test('architecture diagram has 8 nodes, a labelled role and a flow list', async 
   const diagram = page.getByTestId('arch-diagram');
   await expect(diagram).toHaveAttribute('role', 'img');
   await expect(diagram).toHaveAttribute('aria-label', /Diagram arsitektur/);
-  await expect(page.getByTestId('arch-node')).toHaveCount(8);
+  await expect(page.getByTestId('arch-diagram').getByTestId('arch-node')).toHaveCount(8);
+  await expect(page.getByTestId('arch-diagram-tall').getByTestId('arch-node')).toHaveCount(8);
   await expect(page.getByTestId('arch-flow').locator('li')).toHaveCount(12);
 });
 
@@ -85,8 +86,8 @@ test('depths are shown with the finished-floor assumption', async ({ page }) => 
 });
 
 test('in-page links land below the sticky header', async ({ page }) => {
-  for (const id of ['how', 'architecture', 'facts']) {
-    await page.locator(`.jump a[href="#${id}"]`).click();
+  for (const id of ['what', 'how', 'architecture', 'facts', 'links']) {
+    await page.goto(`/#${id}`);
     const gap = await page.evaluate(
       (target) => document.querySelector(`#${target} h2`)!.getBoundingClientRect().top - document.querySelector('header')!.getBoundingClientRect().bottom,
       id,
@@ -95,12 +96,52 @@ test('in-page links land below the sticky header', async ({ page }) => {
   }
 });
 
+test('hero: primary action opens the 3D view, media labelled as simulation', async ({ page }) => {
+  await expect(page.getByTestId('hero-viewer')).toHaveAttribute('href', 'http://localhost:5174');
+  await expect(page.getByTestId('hero-viewer')).toHaveText('Buka tampilan 3D', { useInnerText: true });
+  await expect(page.locator('.hero .sim-chip')).toHaveText('Rekaman simulasi', { useInnerText: true });
+  await expect(page.locator('.hero img')).toHaveAttribute('alt', /^Tampilan 3D/);
+  await pick(page, 'lang', 'English');
+  await expect(page.getByTestId('hero-viewer')).toHaveText('Open the 3D view', { useInnerText: true });
+  await expect(page.locator('.hero img')).toHaveAttribute('alt', /^The 3D view/);
+});
+
+test('story: four chapters, the clock shows WIB time', async ({ page }) => {
+  await expect(page.locator('#what .chapter')).toHaveCount(4);
+  await expect(page.locator('[data-wib-clock] time')).toHaveText(/^\d{2}\.\d{2}\.\d{2}$/);
+  await pick(page, 'lang', 'English');
+  await expect(page.locator('[data-wib-clock] time')).toHaveText(/^\d{2}:\d{2}:\d{2}$/);
+});
+
+test('hero video plays muted and can be paused', async ({ page }) => {
+  const video = page.locator('.media video');
+  await expect(video).toHaveJSProperty('muted', true);
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+  await page.getByRole('button', { name: 'Jeda video' }).click();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  await expect(page.getByRole('button', { name: 'Putar video' })).toBeVisible();
+});
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('shows the still, no autoplay, nothing clipped', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).not.toHaveClass(/motion/);
+    await expect(page.getByRole('button', { name: 'Putar video' })).toBeVisible();
+    expect(await page.locator('.media video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    expect(await page.locator('[data-reveal]').evaluateAll((els) => els.map((el) => getComputedStyle(el).clipPath))).not.toContain(
+      'inset(0px 100% 0px 0px)',
+    );
+  });
+});
+
 test('English changes section titles and facts text', async ({ page }) => {
-  await expect(page.locator('#what h2')).toHaveText('Apa ini', {
+  await expect(page.locator('#what h2')).toHaveText('Apa yang dikerjakan sistem', {
     useInnerText: true,
   });
   await pick(page, 'lang', 'English');
-  await expect(page.locator('#what h2')).toHaveText('What it is', {
+  await expect(page.locator('#what h2')).toHaveText('What the system does', {
     useInnerText: true,
   });
   await expect(page.locator('#architecture h2')).toHaveText('Architecture', {
@@ -132,7 +173,7 @@ for (const lang of ['id', 'en'] as const) {
     for (const width of [599, 600, 604, 605, 639, 640, 900, 916, 917, 959, 960, 1079, 1080, 1199, 1399, 1400]) {
       await page.setViewportSize({ width, height: 800 });
       const problems = await page.evaluate(() => {
-        const boxes = [...document.querySelectorAll('.brand, .station-chip, .header-control')]
+        const boxes = [...document.querySelectorAll('.brand, .header-control')]
           .map((el) => el.getBoundingClientRect())
           .filter((b) => b.width > 0);
         return boxes.filter((b, i) => b.right > document.documentElement.clientWidth || (i > 0 && b.left < boxes[i - 1]!.right)).length;
@@ -146,13 +187,13 @@ test('the row leaves Indonesian labels 25 % to grow at its narrowest', async ({ 
   await page.setViewportSize({ width: 1080, height: 800 });
   const { gap, labels } = await page.evaluate(() => {
     const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
-    const visible = [...document.querySelectorAll('.station-name, .app-nav a > span, .lang-button .current')];
+    const visible = [...document.querySelectorAll('.app-nav a > span, .lang-button .current')];
     return {
-      gap: box('.header-tools-wrap').left - box('.station-chip').right,
+      gap: box('.header-tools-wrap').left - box('.brand').right,
       labels: visible.map((el) => el.getBoundingClientRect().width).filter((w) => w > 1),
     };
   });
-  expect(labels).toHaveLength(5);
+  expect(labels).toHaveLength(4);
   expect(gap).toBeGreaterThanOrEqual(labels.reduce((a, b) => a + b, 0) / 4);
 });
 
@@ -241,16 +282,13 @@ for (const viewport of [
               if (hit(box(a), box(n))) overlaps.push(`${a.textContent} x node`);
             });
             const own = a.closest('.edge');
-            svg.querySelectorAll<SVGLineElement>('.edge .line').forEach((l) => {
+            svg.querySelectorAll<SVGPolylineElement>('.edge .line').forEach((l) => {
               if (l.closest('.edge') === own) return;
               const m = l.getScreenCTM()!;
-              const p = (x: number, y: number) => new DOMPoint(x, y).matrixTransform(m);
-              const p1 = p(l.x1.baseVal.value, l.y1.baseVal.value);
-              const p2 = p(l.x2.baseVal.value, l.y2.baseVal.value);
               const r = box(a);
-              const crosses = Array.from({ length: 41 }, (_, k) => k / 40).some((t) => {
-                const x = p1.x + (p2.x - p1.x) * t;
-                const y = p1.y + (p2.y - p1.y) * t;
+              const length = l.getTotalLength();
+              const crosses = Array.from({ length: 81 }, (_, k) => (k / 80) * length).some((at) => {
+                const { x, y } = l.getPointAtLength(at).matrixTransform(m);
                 return x > r.left && x < r.right && y > r.top && y < r.bottom;
               });
               if (crosses) overlaps.push(`${a.textContent} x line ${l.closest('.edge')!.getAttribute('data-from')}-${l.closest('.edge')!.getAttribute('data-to')}`);
@@ -273,16 +311,17 @@ for (const viewport of [
   test.describe(`architecture diagram ${viewport.width}x${viewport.height}`, () => {
     test.use({ viewport });
 
-    test('scrolls sideways instead of shrinking text below 12 px', async ({ page }) => {
-      const svg = page.getByTestId('arch-diagram');
-      const scale = await svg.evaluate(
-        (el: SVGSVGElement) => el.getBoundingClientRect().width / el.viewBox.baseVal.width,
-      );
+    test('stacks into the tall layout with numbered edges, text 12 px or larger', async ({ page }) => {
+      await expect(page.getByTestId('arch-diagram')).toBeHidden();
+      const svg = page.getByTestId('arch-diagram-tall');
+      await expect(svg).toBeVisible();
+      const { scale, fits } = await svg.evaluate((el: SVGSVGElement) => {
+        const r = el.getBoundingClientRect();
+        return { scale: r.width / el.viewBox.baseVal.width, fits: r.right <= document.documentElement.clientWidth };
+      });
       expect(scale).toBeGreaterThanOrEqual(1);
-      const scroller = page.locator('#architecture div[role=region]');
-      await expect(scroller).toHaveAttribute('tabindex', '0');
-      const canScroll = await scroller.evaluate((el) => el.scrollWidth > el.clientWidth);
-      expect(canScroll).toBe(true);
+      expect(fits).toBe(true);
+      await expect(svg.locator('.badge')).toHaveCount(12);
     });
   });
 }
