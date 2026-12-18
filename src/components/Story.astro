@@ -115,7 +115,7 @@ const daylight = [
               <Picture
                 src={v.src}
                 formats={['avif', 'webp']}
-                widths={[384, 768].filter((w) => w <= v.src.width)}
+                widths={[384, v.src.width]}
                 sizes="calc(100vw - 32px)"
                 alt={t(v.lang, key(c.id, 'altPhone'))}
                 lang={v.lang}
@@ -150,9 +150,6 @@ const daylight = [
                 <T k="story.clock.chip.recording" />
               </li>
             </ul>
-            <p class="back-action">
-              <T k="story.clock.chip.back" />
-            </p>
             <p class="clock-caption daylight-caption">
               <T k="story.clock.daylight" />
             </p>
@@ -324,11 +321,6 @@ const daylight = [
   /* Specimens of the viewer's chips, not controls: information radius, default cursor, the action in plain text. */
   .chip {
     cursor: default;
-  }
-  .back-action {
-    margin: var(--space-2) 0 0;
-    color: var(--text-muted);
-    font-size: var(--text-sm);
   }
   .dot {
     width: 8px;
