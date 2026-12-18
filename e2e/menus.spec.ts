@@ -8,10 +8,13 @@ test.beforeEach(async ({ page }) => {
   await skipSplash(page);
 });
 
-test('language menu: flag and endonym on the trigger and on every item', async ({ page }) => {
+test('language menu: flag only on the trigger, named and tooltipped; flag and endonym on every item', async ({ page }) => {
   await page.goto('/');
   const button = page.getByRole('button', { name: 'Bahasa: Bahasa Indonesia' });
   await expect(button.locator('svg.flag:visible')).toHaveCount(1);
+  await expect(button).toHaveAttribute('title', 'Bahasa: Bahasa Indonesia');
+  // Decision 143: the desktop trigger is the flag alone, no visible text.
+  expect((await button.boundingBox())!.width).toBeLessThanOrEqual(44);
   await button.click();
   const items = page.getByRole('menu', { name: 'Bahasa' }).getByRole('menuitemradio');
   await expect(items).toHaveText(['Bahasa Indonesia', 'English']);
@@ -69,7 +72,9 @@ test('Space opens and selects; Escape closes without a change; Tab and an outsid
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Space');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('button', { name: 'Language: English' })).toBeFocused();
+  const english = page.getByRole('button', { name: 'Language: English' });
+  await expect(english).toBeFocused();
+  await expect(english).toHaveAttribute('title', 'Language: English');
 });
 
 test('theme: light, dark and system apply, persist and follow the OS', async ({ page }) => {

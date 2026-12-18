@@ -31,9 +31,9 @@ const alt = t('id', 'brand.logo.alt');
           data-i18n-id={t('id', 'links.title')}
           data-i18n-en={t('en', 'links.title')}
         >
-          <a class="header-control" href={links.viewer}><T k="links.viewer.name" /></a>
-          <a class="header-control" href={links.dashboard}><T k="links.dashboard.name" /></a>
-          <a class="header-control" href={links.apiDocs}><T k="links.apiDocs.name" /></a>
+          <a class="header-control" href={links.viewer} data-app-link={links.viewer}><T k="links.viewer.name" /></a>
+          <a class="header-control" href={links.dashboard} data-app-link={links.dashboard}><T k="links.dashboard.name" /></a>
+          <a class="header-control" href={links.apiDocs} data-app-link={links.apiDocs}><T k="links.apiDocs.name" /></a>
         </nav>
         <PrefMenu pref="lang" />
         <PrefMenu pref="theme" />
@@ -129,9 +129,6 @@ const alt = t('id', 'brand.logo.alt');
   [aria-expanded='true'] > .icon-open {
     display: none;
   }
-  .lang-button {
-    border-color: var(--border-control);
-  }
   .current {
     display: inline-flex;
     align-items: center;
@@ -216,12 +213,13 @@ const alt = t('id', 'brand.logo.alt');
     line-height: 16px;
   }
 
+  /* Icon-only buttons on the desktop header (decision 143); the phone panel names every tool. */
   @media (width >= 1080px) {
-    .theme-button .menu-chevron {
+    .header-tools .menu-chevron {
       display: none;
     }
     .control-label,
-    .theme-button .tool-label {
+    .tool-label {
       position: absolute;
       width: 1px;
       height: 1px;

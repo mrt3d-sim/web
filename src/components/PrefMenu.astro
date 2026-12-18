@@ -17,15 +17,18 @@ const THEMES = [
   { id: 'system', icon: 'monitor' },
 ] as const;
 const title = { 'data-i18n-id': t('id', label), 'data-i18n-en': t('en', label) };
+// Decision 143: the language button shows the flag only; its tooltip names the language.
+const tip =
+  pref === 'lang' ? { 'data-i18n-id': `${t('id', label)}: ${t('id', 'lang.id')}`, 'data-i18n-en': `${t('en', label)}: ${t('en', 'lang.en')}` } : title;
 ---
 
 <div class="menu-root" data-menu={pref}>
   <button
     type="button"
     class:list={['header-control', `${pref}-button`]}
-    title={t('id', label)}
+    title={tip['data-i18n-id']}
     data-i18n-attr="title"
-    {...title}
+    {...tip}
     aria-haspopup="menu"
     aria-expanded="false"
     aria-controls={`menu-${pref}`}
@@ -35,7 +38,8 @@ const title = { 'data-i18n-id': t('id', label), 'data-i18n-en': t('en', label) }
       pref === 'lang'
         ? LANGS.map((l) => (
             <span class="current" data-lang={l} lang={l}>
-              <Flag lang={l} scope="trigger" /> {t(l, `lang.${l}`)}
+              <Flag lang={l} scope="trigger" />
+              <span class="tool-label">{t(l, `lang.${l}`)}</span>
             </span>
           ))
         : THEMES.map((o) => (
