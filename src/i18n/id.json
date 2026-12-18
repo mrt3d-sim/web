@@ -112,7 +112,7 @@
   "story.view.title": "Tampilan 3D",
   "story.view.body": "Concourse, peron, eskalator, tangga, dan kereta Bundaran HI dalam satu adegan. Klik kereta, peron, atau fasilitas untuk melihat angkanya; peron diberi warna dan kata menurut kepadatannya.",
   "story.view.alt": "Peron di tampilan 3D: kereta berhenti di jalur, eskalator dan tangga turun dari concourse, penumpang di kedua lantai.",
-  "story.clock.title": "Satu jam acuan",
+  "story.clock.title": "Satu waktu acuan",
   "story.clock.body": "Simulasi mengikuti waktu nyata di Jakarta (WIB), apa pun zona waktu perangkatnya, jadi di luar jam operasi stasiunnya tutup. Untuk demo, jam yang sama bisa dipercepat, dijeda, atau diganti rekaman, dan sebuah penanda selalu menyebut modenya.",
   "story.clock.now": "Sekarang di Jakarta, dari jam perangkat ini",
   "story.clock.modes": "Mode demo, masing-masing dengan penandanya, dan aksi untuk kembali",
