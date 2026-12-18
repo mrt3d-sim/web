@@ -33,7 +33,7 @@ describe('dist output (WEB-07, NFR-17)', () => {
   });
 
   it('serves the hero clip locally per theme in two sizes, at most 6 MB each', () => {
-    for (const f of ['hero-light-960.mp4', 'hero-light-640.mp4', 'hero-dark-960.mp4', 'hero-dark-640.mp4']) {
+    for (const f of ['hero-light-960.mp4', 'hero-light-720.mp4', 'hero-dark-960.mp4', 'hero-dark-720.mp4']) {
       const path = join(DIST, 'capture', f);
       expect(existsSync(path), f).toBe(true);
       expect(statSync(path).size, f).toBeLessThanOrEqual(6_000_000);
