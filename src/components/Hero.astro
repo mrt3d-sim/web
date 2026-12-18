@@ -22,6 +22,11 @@ const stills = [
     <h1 id="hero-title" class="title"><T k="hero.title" /></h1>
     <div class="side">
       <p class="lede"><T k="hero.lede" /></p>
+      <p class="local">
+        <T k="hero.local" />{' '}<a href={RUN_GUIDE}><T k="hero.runGuide" /></a>{' '}<T k="hero.and" />{' '}<a href={SOURCE}
+          ><T k="hero.source" /></a
+        >{' '}<T k="hero.onGithub" />
+      </p>
       <div class="actions">
         <a class="button primary" href={links.viewer} data-app-link={links.viewer} data-testid="hero-viewer">
           <T k="hero.primary" />
@@ -29,11 +34,6 @@ const stills = [
         </a>
         <a class="button" href={links.dashboard} data-app-link={links.dashboard}><T k="hero.secondary" /></a>
       </div>
-      <p class="local">
-        <T k="hero.local" />{' '}<a href={RUN_GUIDE}><T k="hero.runGuide" /></a>{' '}<T k="hero.and" />{' '}<a href={SOURCE}
-          ><T k="hero.source" /></a
-        >{' '}<T k="hero.onGithub" />
-      </p>
     </div>
   </div>
 
@@ -57,7 +57,7 @@ const stills = [
           />
         ))
       }
-      <!-- The script picks the clip for the theme and the width (hero-<theme>-1280 / -640). -->
+      <!-- The script picks the clip for the theme and the width (hero-<theme>-960 / -640). -->
       <video class="clip" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-base={`${base}capture/`}></video>
       <span class="sim-chip"><Icon name="info" size={14} /><T k="hero.chip" /></span>
       <button type="button" class="clip-toggle" data-state="paused" hidden>
@@ -131,7 +131,7 @@ const stills = [
   }
   .local {
     max-width: 44ch;
-    margin: var(--space-3) 0 0;
+    margin: var(--space-2) 0 0;
     color: var(--text-muted);
     font-size: var(--text-ui);
     line-height: 20px;
@@ -212,10 +212,8 @@ const stills = [
     .hero {
       grid-template-columns: minmax(0, 4.5fr) minmax(0, 7.5fr);
       gap: var(--space-7);
-      align-content: center;
-      /* Fills the view above the pinned bar, so the next section never starts under it. */
-      min-height: calc(100svh - 104px);
-      padding-block: var(--space-5) var(--space-7);
+      align-content: start;
+      padding-block: var(--space-6) var(--space-7);
     }
     .intro {
       align-self: center;
@@ -245,17 +243,8 @@ const stills = [
     .clip-toggle {
       right: var(--space-2);
       bottom: var(--space-2);
-      justify-content: center;
-      min-width: var(--target-min);
       min-height: var(--target-min);
-      padding: 0;
-    }
-    .toggle-label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+      padding: 0 var(--space-3);
     }
   }
 </style>

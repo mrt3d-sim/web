@@ -41,7 +41,7 @@ if (video && toggle) {
   // The clip of the active theme (decision 140): `data-theme` when chosen, the OS otherwise; a 4:3 crop on phones.
   const clipUrl = () => {
     const theme = html.dataset.theme ?? (dark.matches ? 'dark' : 'light');
-    return `${video.dataset.base}hero-${theme}-${narrow.matches ? 640 : 1280}.mp4`;
+    return `${video.dataset.base}hero-${theme}-${narrow.matches ? 640 : 960}.mp4`;
   };
   const sync = () => (toggle.dataset.state = wanted ? 'playing' : 'paused');
   const play = () => {

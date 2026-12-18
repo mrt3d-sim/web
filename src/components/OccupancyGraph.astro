@@ -287,6 +287,15 @@ const tracks = [1, 2] as const;
     margin: var(--space-3) 0 0;
     color: var(--text-muted);
   }
+  @media (width >= 1080px) {
+    .graph {
+      font-size: var(--text-sm);
+      line-height: 18px;
+    }
+    .row-label {
+      font-size: var(--text-ui);
+    }
+  }
   @media (width < 700px) {
     .graph {
       padding-inline: var(--space-3);
