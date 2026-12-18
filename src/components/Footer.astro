@@ -1,5 +1,6 @@
 ---
 import { readLinks } from '../config/links';
+import { t } from '../i18n/catalog';
 import T from './T.astro';
 
 const REPO = 'https://github.com/mrt3d-sim/web';
@@ -9,6 +10,19 @@ const links = readLinks(import.meta.env, import.meta.env.PROD);
 <footer class="footer">
   <div class="row">
     <p class="note"><T k="footer.note" /></p>
+    <nav
+      aria-label={t('id', 'jump.label')}
+      data-i18n-attr="aria-label"
+      data-i18n-id={t('id', 'jump.label')}
+      data-i18n-en={t('en', 'jump.label')}
+    >
+      <ul class="nav">
+        <li><a href="#why"><T k="jump.about" /></a></li>
+        <li><a href="#architecture"><T k="architecture.title" /></a></li>
+        <li><a href="#facts"><T k="jump.facts" /></a></li>
+        <li><a href="#links"><T k="jump.links" /></a></li>
+      </ul>
+    </nav>
     <ul class="nav">
       <li><a href={links.viewer} data-app-link={links.viewer}><T k="links.viewer.name" /></a></li>
       <li><a href={links.dashboard} data-app-link={links.dashboard}><T k="links.dashboard.name" /></a></li>

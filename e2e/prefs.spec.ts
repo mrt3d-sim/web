@@ -41,7 +41,7 @@ test('unknown values are ignored and still stripped', async ({ page }) => {
 test('links to the other apps carry the current theme and language', async ({ page }) => {
   await page.goto('/');
   const links = page.locator('a[data-app-link]');
-  await expect(links).toHaveCount(11);
+  await expect(links).toHaveCount(14);
   const params = () =>
     links.evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).searchParams.toString()));
   expect(new Set(await params())).toEqual(new Set(['theme=system&lang=id']));

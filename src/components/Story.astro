@@ -9,6 +9,7 @@ import view from '../assets/capture/view.jpg';
 import { t, type MessageKey } from '../i18n/catalog';
 import { LANGS } from '../i18n/lang';
 import Icon from './Icon.astro';
+import { readLinks } from '../config/links';
 import T from './T.astro';
 import TrackLines from './TrackLines.astro';
 
@@ -27,6 +28,7 @@ const chapters: Chapter[] = [
   { id: 'incident', dash: true },
   { id: 'dashboard', dash: true },
 ];
+const links = readLinks(import.meta.env, import.meta.env.PROD);
 const key = (id: string, part: string) => `story.${id}.${part}` as MessageKey;
 const daylight = [
   { id: 'dawn', image: clockDawn },
@@ -65,7 +67,14 @@ const daylight = [
         </div>
         {c.image ? (
           <figure class="shot dim-dark" data-reveal="wipe">
-            <span class="shot-chip"><Icon name="info" size={14} /><T k="story.shot.view" /></span>
+            <span class="shot-chip">
+              <Icon name="info" size={14} />
+              <T k="story.shot.view" />
+              <a class="shot-open" href={links.viewer} data-app-link={links.viewer}>
+                <T k="hero.primary" />
+                <Icon name="arrow" size={14} />
+              </a>
+            </span>
             <Picture
               src={c.image}
               formats={['avif', 'webp']}
@@ -81,7 +90,14 @@ const daylight = [
           </figure>
         ) : c.dash ? (
           <figure class="shot" data-reveal="wipe" data-testid={`shot-${c.id}`}>
-            <span class="shot-chip"><Icon name="info" size={14} /><T k="story.shot.dash" /></span>
+            <span class="shot-chip">
+              <Icon name="info" size={14} />
+              <T k="story.shot.dash" />
+              <a class="shot-open" href={links.dashboard} data-app-link={links.dashboard}>
+                <T k="hero.secondary" />
+                <Icon name="arrow" size={14} />
+              </a>
+            </span>
             {variants(c.id).map((v) => (
               <Picture
                 src={v.src}
@@ -133,10 +149,10 @@ const daylight = [
                 <span class="dot info" />
                 <T k="story.clock.chip.recording" />
               </li>
-              <li class="chip action">
-                <T k="story.clock.chip.back" />
-              </li>
             </ul>
+            <p class="back-action">
+              <span aria-hidden="true">↩</span> <T k="story.clock.chip.back" />
+            </p>
             <p class="clock-caption daylight-caption">
               <T k="story.clock.daylight" />
             </p>
@@ -222,6 +238,19 @@ const daylight = [
     line-height: 18px;
     font-weight: 600;
   }
+  .shot-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+  }
+  @media (pointer: coarse), (width < 600px) {
+    /* 44 px touch target without growing the bar */
+    .shot-open {
+      margin-block: -13px;
+      padding-block: 13px;
+    }
+  }
   .shot :global(img) {
     display: block;
     width: 100%;
@@ -296,10 +325,10 @@ const daylight = [
   .chip {
     cursor: default;
   }
-  .chip.action {
-    padding-inline: var(--space-1);
-    background: none;
+  .back-action {
+    margin: var(--space-2) 0 0;
     color: var(--text-muted);
+    font-size: var(--text-sm);
   }
   .dot {
     width: 8px;
@@ -358,10 +387,6 @@ const daylight = [
     }
   }
   @media (width < 600px) {
-    .chip.action {
-      flex-basis: 100%;
-      padding-inline: 0;
-    }
     .jump {
       display: grid;
       grid-template-columns: repeat(2, max-content);
