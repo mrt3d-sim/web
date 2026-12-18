@@ -20,7 +20,8 @@ test('app links use the local defaults and open in the same tab', async ({ page 
   };
   for (const [testid, href] of Object.entries(expected)) {
     const link = page.getByTestId(testid);
-    await expect(link).toHaveAttribute('href', href);
+    // Decision 144: the link carries the current theme and language.
+    await expect(link).toHaveAttribute('href', `${href}/?theme=system&lang=id`);
     await expect(link).not.toHaveAttribute('target', /.+/);
   }
 });
@@ -35,7 +36,7 @@ test('3D viewer is the first and only primary app link', async ({ page }) => {
 test('footer links the apps, the source repo and the licences', async ({ page }) => {
   const footer = page.locator('footer');
   for (const href of ['http://localhost:5174', 'http://localhost:5173', 'http://localhost:4322']) {
-    await expect(footer.locator(`a[href="${href}"]`)).toHaveCount(1);
+    await expect(footer.locator(`a[href^="${href}/?"]`)).toHaveCount(1);
   }
   await expect(footer.getByRole('link', { name: 'Kode sumber' })).toHaveAttribute('href', 'https://github.com/mrt3d-sim/web');
   await expect(footer.getByRole('link', { name: /Lisensi/ })).toHaveAttribute('href', /\/blob\/main\/README\.md#licence$/);
@@ -97,7 +98,7 @@ test('in-page links land below the sticky header', async ({ page }) => {
 });
 
 test('hero: primary action opens the 3D view, media labelled as simulation', async ({ page }) => {
-  await expect(page.getByTestId('hero-viewer')).toHaveAttribute('href', 'http://localhost:5174');
+  await expect(page.getByTestId('hero-viewer')).toHaveAttribute('href', 'http://localhost:5174/?theme=system&lang=id');
   await expect(page.getByTestId('hero-viewer')).toHaveText('Buka tampilan 3D', { useInnerText: true });
   await expect(page.locator('.hero .sim-chip')).toHaveText('Rekaman simulasi', { useInnerText: true });
   await expect(page.locator('.hero img')).toHaveAttribute('alt', /^Tampilan 3D/);
