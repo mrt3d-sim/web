@@ -121,7 +121,7 @@
   "story.clock.chip.recording": "Recording",
   "story.clock.chip.back": "Return to real time",
   "story.incident.title": "Incidents",
-  "story.incident.body": "Switch a facility off or delay a train from the dashboard. The alert appears in both apps, the 3D view marks the facility, and Show in 3D (Lihat di 3D) flies the camera to it.",
+  "story.incident.body": "Switch a facility off or delay a train from the dashboard. The alert appears in both apps, the 3D view marks the facility, and Show in 3D flies the camera to it.",
   "story.incident.alt": "The dashboard during an incident: 19 of 20 facilities in service, Escalator 2 down since 07:05; the track-occupancy graph marks the incident, and the alerts panel lists \"Escalator 2, platform out of service\" with a Show in 3D button.",
   "story.dashboard.title": "Dashboard",
   "story.dashboard.body": "A 2D operations panel: the track-occupancy graph, platform crowding, facilities, alerts and the simulation controls. The same data as the 3D view, from the same WebSocket stream.",
