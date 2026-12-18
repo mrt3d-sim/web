@@ -75,7 +75,7 @@ const daylight = [
               <Picture
                 src={c.phone}
                 formats={['avif', 'webp']}
-                widths={[384]}
+                widths={[384, 768].filter((w) => w <= (c.phone?.width ?? 0))}
                 sizes="calc(100vw - 32px)"
                 alt={t('id', key(c.id, 'altPhone'))}
                 data-i18n-attr="alt"
