@@ -2,6 +2,7 @@
 import { readLinks, RUN_GUIDE } from '../config/links';
 import Icon from './Icon.astro';
 import T from './T.astro';
+import TrackLines from './TrackLines.astro';
 
 const links = readLinks(import.meta.env, import.meta.env.PROD);
 const cards = [
@@ -12,6 +13,7 @@ const cards = [
 ---
 
 <section id="links" class="section" aria-labelledby="links-title">
+  <TrackLines />
   <h2 id="links-title"><T k="links.title" /></h2>
   <ul class="cards">
     {
@@ -39,6 +41,8 @@ const cards = [
 
 <style>
   #links {
+    position: relative;
+    isolation: isolate;
     padding-block: var(--space-8);
   }
   #links h2 {
@@ -93,13 +97,9 @@ const cards = [
     grid-column: 2;
     justify-self: end;
     color: var(--accent);
-    transition: transform var(--dur-fast) var(--ease-standard);
   }
   .card.primary :global(.go) {
     color: inherit;
-  }
-  .card:hover :global(.go) {
-    transform: translateX(3px);
   }
   .desc {
     grid-column: 1 / -1;
