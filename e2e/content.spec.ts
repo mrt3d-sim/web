@@ -101,10 +101,10 @@ test('hero: primary action opens the 3D view, media labelled as simulation', asy
   await expect(page.getByTestId('hero-viewer')).toHaveAttribute('href', 'http://localhost:5174/?theme=system&lang=id');
   await expect(page.getByTestId('hero-viewer')).toHaveText('Buka tampilan 3D', { useInnerText: true });
   await expect(page.locator('.hero .sim-chip')).toHaveText('Rekaman simulasi', { useInnerText: true });
-  await expect(page.locator('.hero img')).toHaveAttribute('alt', /^Tampilan 3D/);
+  await expect(page.locator('.hero img:visible')).toHaveAttribute('alt', /^Tampilan 3D/);
   await pick(page, 'lang', 'English');
   await expect(page.getByTestId('hero-viewer')).toHaveText('Open the 3D view', { useInnerText: true });
-  await expect(page.locator('.hero img')).toHaveAttribute('alt', /^The 3D view/);
+  await expect(page.locator('.hero img:visible')).toHaveAttribute('alt', /^The 3D view/);
 });
 
 test('story: four chapters, the clock shows WIB time', async ({ page }) => {
@@ -112,6 +112,43 @@ test('story: four chapters, the clock shows WIB time', async ({ page }) => {
   await expect(page.locator('[data-wib-clock] time')).toHaveText(/^\d{2}\.\d{2}\.\d{2}$/);
   await pick(page, 'lang', 'English');
   await expect(page.locator('[data-wib-clock] time')).toHaveText(/^\d{2}:\d{2}:\d{2}$/);
+});
+
+// Decision 140: the hero follows the theme; only the active still and clip are fetched, and a change swaps both.
+for (const [theme, width, clip] of [
+  ['light', 1440, 'hero-light-1280.mp4'],
+  ['dark', 1440, 'hero-dark-1280.mp4'],
+  ['dark', 390, 'hero-dark-640.mp4'],
+] as const) {
+  test(`hero: ${theme} at ${width} px loads only its own still and clip`, async ({ context }) => {
+    const page = await context.newPage();
+    await skipSplash(page);
+    await page.setViewportSize({ width, height: 844 });
+    const fetched: string[] = [];
+    page.on('request', (r) => {
+      const m = /\/(hero-(?:light|dark))[.-]/.exec(r.url());
+      if (m) fetched.push(r.url().includes('.mp4') ? r.url().split('/').pop()! : m[1]!);
+    });
+    await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+    await page.goto('/');
+    const video = page.locator('.media video');
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+    expect(await video.evaluate((v: HTMLVideoElement) => v.src)).toContain(clip);
+    const still = page.locator('.hero img:visible');
+    await expect(still).toHaveCount(1);
+    await expect.poll(() => still.evaluate((i: HTMLImageElement) => i.currentSrc)).toContain(`hero-${theme}`);
+    expect(new Set(fetched.map((f) => f.replace(/-(1280|640)\.mp4$/, '')))).toEqual(new Set([`hero-${theme}`]));
+  });
+}
+
+test('hero: a theme change swaps the clip and keeps it playing', async ({ page }) => {
+  const video = page.locator('.media video');
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+  await pick(page, 'theme', 'Gelap');
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.src)).toContain('hero-dark-');
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+  await expect(page.locator('.hero img:visible')).toHaveCount(1);
+  await expect.poll(() => page.locator('.hero img:visible').evaluate((i: HTMLImageElement) => i.currentSrc)).toContain('hero-dark');
 });
 
 test('hero video plays muted and can be paused', async ({ page }) => {

@@ -95,7 +95,7 @@
   "hero.local": "The apps run on a local machine; start them before you use the buttons above.",
   "hero.chip": "Simulation recording",
   "hero.caption": "Recorded from the 3D view. Trains, passengers and time come from the simulation, not from the real station.",
-  "hero.still.alt": "The 3D view of Bundaran HI station in cutaway: the concourse above, platforms and tracks below, with escalators, stairs and passengers.",
+  "hero.still.alt": "The 3D view of Bundaran HI station in cutaway, under the sky of the simulated time of day: the concourse above, platforms and tracks below, with escalators, stairs, a train and passengers.",
   "hero.pause": "Pause video",
   "hero.play": "Play video",
   "graph.title": "Track occupancy from the same recording, weekday morning",

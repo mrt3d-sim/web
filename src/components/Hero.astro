@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
-import still from '../assets/capture/hero.jpg';
+import stillDark from '../assets/capture/hero-dark.png';
+import stillLight from '../assets/capture/hero-light.png';
 import { readLinks, RUN_GUIDE, SOURCE } from '../config/links';
 import { t } from '../i18n/catalog';
 import Icon from './Icon.astro';
@@ -9,6 +10,11 @@ import T from './T.astro';
 
 const links = readLinks(import.meta.env, import.meta.env.PROD);
 const base = import.meta.env.BASE_URL;
+// One still per theme; the inactive one is display: none and, being lazy, never fetched.
+const stills = [
+  { theme: 'light', src: stillLight },
+  { theme: 'dark', src: stillDark },
+] as const;
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -33,23 +39,26 @@ const base = import.meta.env.BASE_URL;
 
   <div class="stage">
     <figure class="media" aria-labelledby="media-caption">
-      <Picture
-        src={still}
-        formats={['avif', 'webp']}
-        widths={[640, 960, 1280]}
-        sizes="(width >= 1248px) 776px, (width >= 1080px) 64vw, calc(100vw - 32px)"
-        alt={t('id', 'hero.still.alt')}
-        data-i18n-attr="alt"
-        data-i18n-id={t('id', 'hero.still.alt')}
-        data-i18n-en={t('en', 'hero.still.alt')}
-        loading="eager"
-        fetchpriority="high"
-        class="still"
-      />
-      <video class="clip" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-        <source src={`${base}capture/hero-720.mp4`} type="video/mp4" media="(width < 700px)" />
-        <source src={`${base}capture/hero-1280.mp4`} type="video/mp4" />
-      </video>
+      {
+        stills.map((v) => (
+          <Picture
+            src={v.src}
+            formats={['avif', 'webp']}
+            widths={[640, 960, 1280, 1920]}
+            sizes="(width >= 1248px) 776px, (width >= 1080px) 64vw, calc(100vw - 32px)"
+            alt={t('id', 'hero.still.alt')}
+            data-i18n-attr="alt"
+            data-i18n-id={t('id', 'hero.still.alt')}
+            data-i18n-en={t('en', 'hero.still.alt')}
+            loading="lazy"
+            fetchpriority="high"
+            class="still"
+            pictureAttributes={{ class: `when-${v.theme}` }}
+          />
+        ))
+      }
+      <!-- The script picks the clip for the theme and the width (hero-<theme>-1280 / -640). -->
+      <video class="clip" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-base={`${base}capture/`}></video>
       <span class="sim-chip"><Icon name="info" size={14} /><T k="hero.chip" /></span>
       <button type="button" class="clip-toggle" data-state="paused" hidden>
         <Icon name="pause" size={16} class="when-playing" />
@@ -130,7 +139,7 @@ const base = import.meta.env.BASE_URL;
   .media {
     position: relative;
     margin: 0;
-    aspect-ratio: 1280 / 672;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
     background: var(--surface-2);
     border: var(--hairline) solid var(--grid);
