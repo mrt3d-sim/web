@@ -148,7 +148,7 @@ test('English changes section titles and facts text', async ({ page }) => {
   await expect(page.locator('#architecture h2')).toHaveText('Architecture', {
     useInnerText: true,
   });
-  await expect(page.locator('#facts h2')).toHaveText('Bundaran HI Bank Jakarta station facts', { useInnerText: true });
+  await expect(page.locator('#facts h2')).toHaveText('Bundaran HI station facts', { useInnerText: true });
   await expect(page.getByTestId('arch-diagram')).toHaveAttribute('aria-label', /Architecture diagram/);
 });
 

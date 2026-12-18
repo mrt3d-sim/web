@@ -33,7 +33,7 @@ export const FACT_GROUPS: readonly FactGroup[] = [
     id: 'structure',
     titleKey: 'facts.group.structure',
     facts: [
-      { id: 'name', labelKey: 'facts.name', value: 'Bundaran HI Bank Jakarta', source: 'station' },
+      { id: 'name', labelKey: 'facts.name', value: 'Bundaran HI', source: 'station' },
       {
         id: 'dimensions',
         labelKey: 'facts.dimensions',
