@@ -167,6 +167,7 @@ import T from './T.astro';
       player.addEventListener('load', () => {
         ready = true;
         if (reduced) player?.setFrame(REDUCED_MOTION_FRAME);
+        root.dataset.ready = '';
       });
       player.addEventListener('complete', () => {
         if (reduced) return;

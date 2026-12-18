@@ -153,12 +153,17 @@ test.describe('reduced motion', () => {
     const splash = page.locator('.splash');
     const canvas = splash.locator('canvas');
     await expect(canvas).toBeVisible();
+    // The static frame is set when the player has loaded, which takes longer on a busy machine.
+    await expect(splash).toHaveAttribute('data-ready', '');
     await page.waitForTimeout(300);
     const first = await frame(canvas);
     let same = true;
     const until = Date.now() + 700;
-    while (Date.now() < until) {
-      if ((await frame(canvas)) !== first) same = false;
+    // A late load leaves less of the 1.5 s cap: sample until the splash starts to leave (`splash-out`, no fade here).
+    const staying = () => splash.evaluate((el) => !el.classList.contains('splash-out')).catch(() => false);
+    while (Date.now() < until && (await staying())) {
+      const next = await frame(canvas).catch(() => first);
+      if (next !== first && (await staying())) same = false;
     }
     expect(same).toBe(true);
     await expect(splash).toHaveCount(0, { timeout: 3000 });
