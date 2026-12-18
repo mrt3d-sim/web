@@ -6,9 +6,9 @@ html {
   /* 72 characters at most: an Archivo `0` is wider than its average letter */
   --measure: 47ch;
   --gutter: max(var(--space-5), calc((100% - 1200px) / 2 + var(--space-5)));
-  /* sticky 52 px header + air; the disclaimer bar (two lines, four on a phone) is pinned at the bottom */
+  /* sticky 52 px header + air; the 32 px disclaimer bar is pinned at the bottom */
   scroll-padding-top: 68px;
-  scroll-padding-bottom: 64px;
+  scroll-padding-bottom: 48px;
 }
 
 *,
@@ -105,7 +105,6 @@ main:focus {
 @media (width < 600px) {
   html {
     --gutter: var(--space-4);
-    scroll-padding-bottom: 104px;
   }
 
   .section {

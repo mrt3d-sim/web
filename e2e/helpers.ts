@@ -7,6 +7,7 @@ export const VIEWPORTS = [
   { width: 1440, height: 900 },
   { width: 720, height: 800 },
   { width: 390, height: 844 },
+  { width: 360, height: 740 },
 ] as const;
 
 export async function skipSplash(page: Page): Promise<void> {

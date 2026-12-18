@@ -19,17 +19,18 @@ for (const viewport of VIEWPORTS) {
         // Decision 131: at the bottom of the viewport, never between the header and the content.
         const box = (await bar.boundingBox())!;
         expect(Math.abs(box.y + box.height - viewport.height)).toBeLessThanOrEqual(1);
-        await expect(bar.locator('.line-en')).toHaveAttribute('lang', 'en');
-        const en = bar.getByText(DISCLAIMER_EN, { exact: true });
-        await expect(en).toBeInViewport({ ratio: 1 });
-        const id = bar.getByText(DISCLAIMER_ID, { exact: true });
-        if (lang === 'id') {
-          await expect(id).toBeInViewport({ ratio: 1 });
-          const [idBox, enBox] = [await id.boundingBox(), await en.boundingBox()];
-          expect(idBox!.y).toBeLessThan(enBox!.y);
-        } else {
-          await expect(id).toBeHidden();
-        }
+        // Decision 142: one 32 px line in the active language only, never wrapped or cut.
+        expect(box.height).toBe(32);
+        const [shown, other] = lang === 'id' ? [DISCLAIMER_ID, DISCLAIMER_EN] : [DISCLAIMER_EN, DISCLAIMER_ID];
+        const line = bar.getByText(shown, { exact: true });
+        await expect(line).toBeInViewport({ ratio: 1 });
+        await expect(line).toHaveAttribute('lang', lang);
+        await expect(bar.getByText(other, { exact: true })).toBeHidden();
+        const fit = await line.evaluate((el) => ({
+          rects: el.getClientRects().length,
+          clipped: el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > el.parentElement!.getBoundingClientRect().right,
+        }));
+        expect(fit).toEqual({ rects: 1, clipped: false });
         const occluded = await bar.evaluate((node) => {
           const texts = [...node.querySelectorAll<HTMLElement>('[data-lang], [data-i18n-always]')].filter(
             (el) => el.offsetParent !== null,
@@ -48,7 +49,7 @@ for (const viewport of VIEWPORTS) {
 
       test('header and disclaimer stay pinned after scrolling, header does not overflow', async ({ page }) => {
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-        await expect(page.getByTestId('disclaimer').getByText(DISCLAIMER_EN, { exact: true })).toBeInViewport({
+        await expect(page.getByTestId('disclaimer').getByText(lang === 'id' ? DISCLAIMER_ID : DISCLAIMER_EN, { exact: true })).toBeInViewport({
           ratio: 1,
         });
         const overflow = await page.locator('header').evaluate((h) => h.scrollWidth - h.clientWidth);
@@ -71,7 +72,7 @@ for (const viewport of VIEWPORTS) {
       });
 
       test('disclaimer shows once and never covers the footer at the end of the page', async ({ page }) => {
-        await expect(page.getByText(DISCLAIMER_EN, { exact: true }).filter({ visible: true })).toHaveCount(1);
+        await expect(page.getByText(lang === 'id' ? DISCLAIMER_ID : DISCLAIMER_EN, { exact: true }).filter({ visible: true })).toHaveCount(1);
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         const [footer, bar] = await Promise.all([page.locator('footer').boundingBox(), page.getByTestId('disclaimer').boundingBox()]);
         expect(footer!.y + footer!.height).toBeLessThanOrEqual(bar!.y + 1);
@@ -81,13 +82,13 @@ for (const viewport of VIEWPORTS) {
 }
 
 for (const viewport of VIEWPORTS) {
-  test(`splash shows the disclaimer ${viewport.width}x${viewport.height}`, async ({ page }) => {
+  test(`splash shows the ID disclaimer only in ID ${viewport.width}x${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
     const splash = page.locator('.splash');
     await expect(splash).toBeVisible();
-    await expect(splash.getByText(DISCLAIMER_EN, { exact: true })).toBeInViewport({ ratio: 1 });
     await expect(splash.getByText(DISCLAIMER_ID, { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(splash.getByText(DISCLAIMER_EN, { exact: true })).toBeHidden();
   });
 
   test(`splash shows EN disclaimer only in EN ${viewport.width}x${viewport.height}`, async ({ page }) => {

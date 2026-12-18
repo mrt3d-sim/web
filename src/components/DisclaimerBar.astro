@@ -13,28 +13,34 @@ const { testid, pinned = false } = Astro.props;
 
 <div class:list={['disclaimer', { pinned }]} role="note" data-testid={testid}>
   <Icon name="info" class="disclaimer-icon" />
-  <span class="lines">
-    <span data-lang="id" lang="id" class="line-id">{t('id', 'disclaimer.id')}</span>
-    <span data-i18n-always lang="en" class="line-en">{t('en', 'disclaimer.en')}</span>
-  </span>
+  <span data-lang="id" lang="id">{t('id', 'disclaimer.id')}</span><span data-lang="en" lang="en"
+    >{t('en', 'disclaimer.en')}</span
+  >
 </div>
 
 <style>
+  /* Decision 142: one line in the active language, 32 px at every width; never wraps or truncates. */
   .disclaimer {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--space-2);
-    min-height: 32px;
-    padding: 6px var(--gutter);
+    height: 32px;
+    padding: 0 var(--gutter);
     background: var(--disclaimer-bg);
     color: var(--disclaimer-text);
     font-size: var(--text-ui);
     line-height: 20px;
     font-weight: 500;
+    white-space: nowrap;
   }
+  /* Narrow screens take the condensed cut of Archivo instead of wrapping. */
   @media (width < 600px) {
     .disclaimer {
-      padding-block: 4px;
+      gap: var(--space-1);
+      padding-inline: var(--space-3);
+      font-size: var(--text-xs);
+      line-height: 16px;
+      font-stretch: 75%;
     }
   }
   .pinned {
@@ -44,15 +50,5 @@ const { testid, pinned = false } = Astro.props;
   }
   .disclaimer :global(.disclaimer-icon) {
     flex: none;
-    margin-top: 2px;
-  }
-  .lines {
-    display: flex;
-    flex-direction: column;
-    text-wrap: pretty;
-  }
-  :global(html[lang='id']) .line-en {
-    color: var(--disclaimer-muted);
-    font-weight: 400;
   }
 </style>
