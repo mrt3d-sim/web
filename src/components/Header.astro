@@ -1,7 +1,7 @@
 ---
 import logoDark from '../assets/brand/logo-dark.png';
 import logoLight from '../assets/brand/logo-light.png';
-import { readLinks } from '../config/links';
+import { readLinks, RUN_GUIDE } from '../config/links';
 import { t } from '../i18n/catalog';
 import Icon from './Icon.astro';
 import PrefMenu from './PrefMenu.astro';
@@ -41,6 +41,9 @@ const hint = {
           <a class="header-control" href={links.dashboard} data-app-link={links.dashboard} {...hint}><T k="links.dashboard.name" /></a>
           <a class="header-control" href={links.apiDocs} data-app-link={links.apiDocs} {...hint}><T k="links.apiDocs.name" /></a>
         </nav>
+        <p class="panel-hint">
+          <T k="nav.localHint" /><span data-i18n-always>: </span><a href={RUN_GUIDE}><T k="links.howToRun" /></a>
+        </p>
         <PrefMenu pref="lang" />
         <PrefMenu pref="theme" />
       </div>
@@ -219,8 +222,25 @@ const hint = {
     line-height: 16px;
   }
 
+  .panel-hint {
+    margin: 0;
+    padding: var(--space-1) var(--space-3) var(--space-2);
+    border-bottom: var(--hairline) solid var(--grid);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    line-height: 18px;
+  }
+  .panel-hint a {
+    /* 44 px touch target without growing the line */
+    display: inline-block;
+    margin-block: -13px;
+    padding-block: 13px;
+  }
   /* Icon-only buttons on the desktop header (decision 143); the phone panel names every tool. */
   @media (width >= 1080px) {
+    .panel-hint {
+      display: none;
+    }
     .header-tools .menu-chevron {
       display: none;
     }
@@ -279,8 +299,6 @@ const hint = {
       flex-direction: column;
       align-items: stretch;
       gap: 0;
-      padding-bottom: var(--space-2);
-      border-bottom: var(--hairline) solid var(--grid);
     }
     .control-label {
       color: var(--text-muted);
