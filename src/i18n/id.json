@@ -122,7 +122,7 @@
   "story.clock.chip.back": "Kembali ke waktu nyata",
   "story.incident.title": "Insiden",
   "story.incident.body": "Matikan fasilitas atau tunda kereta dari dasbor. Peringatannya muncul di kedua aplikasi, tampilan 3D menandai fasilitas itu, dan Lihat di 3D menerbangkan kamera ke sana.",
-  "story.incident.alt": "Dasbor saat gangguan: Eskalator 2, peron tidak beroperasi, di pusat peringatan dan sebagai notifikasi, dengan tombol Lihat di 3D.",
+  "story.incident.alt": "Dasbor saat gangguan: fasilitas beroperasi 19 dari 20, Eskalator 2 mati sejak 07.05; grafik okupansi jalur menandai insiden itu, dan pusat peringatan memuat \"Eskalator 2, peron tidak beroperasi\" dengan tombol Lihat di 3D.",
   "story.dashboard.title": "Dasbor",
   "story.dashboard.body": "Panel operasi 2D: grafik okupansi jalur, kepadatan peron, fasilitas, peringatan, dan kontrol simulasi. Datanya sama dengan tampilan 3D, dari aliran WebSocket yang sama.",
   "story.dashboard.alt": "Dasbor: tabel peron dengan kepadatan, selang antar keberangkatan kedua jalur, dan panel kontrol simulasi dalam mode rekaman.",
@@ -148,5 +148,5 @@
   "story.dashboard.altPhone": "Kontrol simulasi di dasbor dalam mode rekaman: jeda, kecepatan, lompat ke waktu, jenis hari, dan membuat insiden.",
   "architecture.legendNarrow": "Nomor pada garis merujuk ke daftar alur data.",
   "graph.noteTrains": "Angka pada blok = nomor kereta (TS-12).",
-  "story.incident.altPhone": "Pusat peringatan di dasbor: Eskalator 2, peron tidak beroperasi, dengan tombol Lihat di 3D, dan notifikasinya."
+  "story.incident.altPhone": "Pusat peringatan di dasbor: Eskalator 2, peron tidak beroperasi, dengan tombol Lihat di 3D, dan notifikasinya di bawah."
 }

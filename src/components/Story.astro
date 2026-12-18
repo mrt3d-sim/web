@@ -5,22 +5,26 @@ import clockDawn from '../assets/capture/clock-dawn.jpg';
 import clockDusk from '../assets/capture/clock-dusk.jpg';
 import clockNight from '../assets/capture/clock-night.jpg';
 import clockNoon from '../assets/capture/clock-noon.jpg';
-import dashboardPhone from '../assets/capture/dashboard-phone.png';
-import dashboard from '../assets/capture/dashboard.png';
-import incidentPhone from '../assets/capture/incident-phone.png';
-import incident from '../assets/capture/incident.png';
 import view from '../assets/capture/view.jpg';
 import { t, type MessageKey } from '../i18n/catalog';
+import { LANGS } from '../i18n/lang';
 import T from './T.astro';
 import TrackLines from './TrackLines.astro';
 
+// Dashboard pictures exist per theme and language (decision 140): `<shot>-<theme>-<lang>.png`. CSS shows the active one;
+// the others stay `display: none` and, being lazy, are never fetched.
+const dash = import.meta.glob<{ default: ImageMetadata }>('../assets/capture/dash/*.png', { eager: true });
+const THEMES = ['light', 'dark'] as const;
+const variants = (shot: string) =>
+  THEMES.flatMap((theme) => LANGS.map((lang) => ({ theme, lang, src: dash[`../assets/capture/dash/${shot}-${theme}-${lang}.png`]!.default })));
+
 // phone: a tighter crop that stays readable on a narrow screen.
-type Chapter = { id: string; image?: ImageMetadata; phone?: ImageMetadata };
+type Chapter = { id: string; image?: ImageMetadata; dash?: boolean };
 const chapters: Chapter[] = [
   { id: 'view', image: view },
   { id: 'clock' },
-  { id: 'incident', image: incident, phone: incidentPhone },
-  { id: 'dashboard', image: dashboard, phone: dashboardPhone },
+  { id: 'incident', dash: true },
+  { id: 'dashboard', dash: true },
 ];
 const key = (id: string, part: string) => `story.${id}.${part}` as MessageKey;
 const daylight = [
@@ -63,31 +67,44 @@ const daylight = [
             <Picture
               src={c.image}
               formats={['avif', 'webp']}
-              widths={c.id === 'dashboard' ? [480, 800, 1168] : [480, 800, 1200]}
-              sizes={c.id === 'dashboard' ? '(width >= 1200px) 1168px, calc(100vw - 32px)' : '(width >= 900px) 760px, calc(100vw - 32px)'}
+              widths={[480, 800, 1200]}
+              sizes="(width >= 900px) 760px, calc(100vw - 32px)"
               alt={t('id', key(c.id, 'alt'))}
               data-i18n-attr="alt"
               data-i18n-id={t('id', key(c.id, 'alt'))}
               data-i18n-en={t('en', key(c.id, 'alt'))}
               loading="lazy"
               decoding="async"
-              class:list={{ wide: c.phone }}
             />
-            {c.phone && (
+          </figure>
+        ) : c.dash ? (
+          <figure class="shot" data-reveal="wipe" data-testid={`shot-${c.id}`}>
+            {variants(c.id).map((v) => (
               <Picture
-                src={c.phone}
+                src={v.src}
                 formats={['avif', 'webp']}
-                widths={[384, 768].filter((w) => w <= (c.phone?.width ?? 0))}
-                sizes="calc(100vw - 32px)"
-                alt={t('id', key(c.id, 'altPhone'))}
-                data-i18n-attr="alt"
-                data-i18n-id={t('id', key(c.id, 'altPhone'))}
-                data-i18n-en={t('en', key(c.id, 'altPhone'))}
+                widths={[480, 800, 1168, 2336]}
+                sizes="(width >= 1200px) 1168px, calc(100vw - 32px)"
+                alt={t(v.lang, key(c.id, 'alt'))}
+                lang={v.lang}
                 loading="lazy"
                 decoding="async"
-                class="narrow"
+                pictureAttributes={{ class: `wide when-${v.theme}`, 'data-lang': v.lang }}
               />
-            )}
+            ))}
+            {variants(`${c.id}-phone`).map((v) => (
+              <Picture
+                src={v.src}
+                formats={['avif', 'webp']}
+                widths={[384, 768].filter((w) => w <= v.src.width)}
+                sizes="calc(100vw - 32px)"
+                alt={t(v.lang, key(c.id, 'altPhone'))}
+                lang={v.lang}
+                loading="lazy"
+                decoding="async"
+                pictureAttributes={{ class: `narrow when-${v.theme}`, 'data-lang': v.lang }}
+              />
+            ))}
           </figure>
         ) : (
           <div class="clock-card">
@@ -195,15 +212,14 @@ const daylight = [
     width: 100%;
     height: auto;
   }
-  .shot :global(img.narrow) {
-    display: none;
-  }
-  @media (width < 600px) {
-    .shot :global(img.wide) {
+  @media (width >= 600px) {
+    .shot :global(.narrow) {
       display: none;
     }
-    .shot :global(img.narrow) {
-      display: block;
+  }
+  @media (width < 600px) {
+    .shot :global(.wide) {
+      display: none;
     }
   }
   .clock-card {
@@ -318,11 +334,11 @@ const daylight = [
       top: 92px;
       padding-top: var(--space-1);
     }
-    /* The dashboard capture is dense; at full content width its text stays readable. */
-    .chapter-dashboard {
+    /* The dashboard captures are dense; at full content width their text stays readable. */
+    :is(.chapter-incident, .chapter-dashboard) {
       grid-template-columns: minmax(0, 1fr);
     }
-    .chapter-dashboard .text {
+    :is(.chapter-incident, .chapter-dashboard) .text {
       position: static;
     }
   }

@@ -122,10 +122,10 @@
   "story.clock.chip.back": "Return to real time",
   "story.incident.title": "Incidents",
   "story.incident.body": "Switch a facility off or delay a train from the dashboard. The alert appears in both apps, the 3D view marks the facility, and Show in 3D (Lihat di 3D) flies the camera to it.",
-  "story.incident.alt": "The dashboard, in Indonesian, during an incident: Eskalator 2, peron tidak beroperasi (Escalator 2, platform out of service) in the alerts panel and as a notification, with a Lihat di 3D (Show in 3D) button.",
+  "story.incident.alt": "The dashboard during an incident: 19 of 20 facilities in service, Escalator 2 down since 07:05; the track-occupancy graph marks the incident, and the alerts panel lists \"Escalator 2, platform out of service\" with a Show in 3D button.",
   "story.dashboard.title": "Dashboard",
   "story.dashboard.body": "A 2D operations panel: the track-occupancy graph, platform crowding, facilities, alerts and the simulation controls. The same data as the 3D view, from the same WebSocket stream.",
-  "story.dashboard.alt": "The dashboard, in Indonesian: the platform table with crowding, the headway of both tracks and the simulation controls in recording mode.",
+  "story.dashboard.alt": "The dashboard: the platform table with crowding, the headway of both tracks and the simulation controls in recording mode.",
   "graph.events": "Events",
   "graph.crowdedKey": "Platform crowded",
   "architecture.legend": "Dashed lines: links from the website.",
@@ -145,8 +145,8 @@
   "graph.gapsLabel": "Headway",
   "jump.about": "Why and how",
   "jump.links": "Apps",
-  "story.dashboard.altPhone": "The dashboard's simulation controls, in Indonesian, in recording mode: pause, speed, jump to a time, day type and creating an incident.",
+  "story.dashboard.altPhone": "The dashboard's simulation controls in recording mode: pause, speed, jump to a time, day type and creating an incident.",
   "architecture.legendNarrow": "The numbers on the lines refer to the data flow list.",
   "graph.noteTrains": "Number on a block = train number (TS-12).",
-  "story.incident.altPhone": "The dashboard's alerts panel, in Indonesian: Eskalator 2, peron tidak beroperasi (Escalator 2, platform out of service), with a Lihat di 3D (Show in 3D) button, and its notification."
+  "story.incident.altPhone": "The dashboard's alerts panel: Escalator 2, platform out of service, with a Show in 3D button, and its notification below."
 }

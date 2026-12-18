@@ -391,3 +391,51 @@ test.describe('tall architecture diagram 390x844', () => {
     expect(problems).toEqual([]);
   });
 });
+
+// Decision 140: the dashboard pictures follow the theme and language; only the active variant is fetched.
+for (const viewport of [
+  { width: 1440, height: 900, crop: '' },
+  { width: 390, height: 844, crop: '-phone' },
+]) {
+  for (const [theme, lang] of [
+    ['light', 'id'],
+    ['dark', 'en'],
+  ] as const) {
+    test(`dashboard pictures: ${theme} ${lang} at ${viewport.width} px, one variant loaded`, async ({ context }) => {
+      // A fresh page: the one opened by beforeEach would fetch its own (light, id) pictures.
+      const page = await context.newPage();
+      await skipSplash(page);
+      await page.setViewportSize(viewport);
+      const fetched: string[] = [];
+      page.on('request', (r) => {
+        const m = /\/(incident|dashboard)(-phone)?-(light|dark)-(id|en)\./.exec(r.url());
+        if (m) fetched.push(m.slice(1).join(''));
+      });
+      await page.addInitScript(([t, l]) => {
+        localStorage.setItem('theme', t);
+        localStorage.setItem('lang', l);
+      }, [theme, lang]);
+      await page.goto('/');
+      for (const shot of ['incident', 'dashboard']) {
+        const figure = page.getByTestId(`shot-${shot}`);
+        await figure.scrollIntoViewIfNeeded();
+        const img = figure.locator('img:visible');
+        await expect(img).toHaveCount(1);
+        await expect(img).toHaveAttribute('lang', lang);
+        await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+        expect(await img.evaluate((i: HTMLImageElement) => i.currentSrc)).toContain(`${shot}${viewport.crop}-${theme}-${lang}`);
+      }
+      expect(new Set(fetched)).toEqual(new Set([`incident${viewport.crop}${theme}${lang}`, `dashboard${viewport.crop}${theme}${lang}`]));
+    });
+  }
+}
+
+test('dashboard pictures follow a theme and language change', async ({ page }) => {
+  const img = page.getByTestId('shot-incident').locator('img:visible');
+  await page.getByTestId('shot-incident').scrollIntoViewIfNeeded();
+  await expect(img).toHaveAttribute('lang', 'id');
+  await pick(page, 'theme', 'Gelap');
+  await pick(page, 'lang', 'English');
+  await expect(img).toHaveAttribute('lang', 'en');
+  await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.currentSrc)).toContain('incident-dark-en');
+});

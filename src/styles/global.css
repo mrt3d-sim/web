@@ -88,6 +88,24 @@ html[lang='en'] [data-lang='id'] {
   display: none;
 }
 
+/* Theme variants (as the header logo): `data-theme` when chosen, the OS otherwise. Only ever hides, never sets a display. */
+:root[data-theme='light'] .when-dark,
+:root[data-theme='dark'] .when-light {
+  display: none;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .when-dark {
+    display: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .when-light {
+    display: none;
+  }
+}
+
 main:focus {
   outline: none;
 }
