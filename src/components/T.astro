@@ -1,12 +1,10 @@
 ---
 import { t, type MessageKey } from '../i18n/catalog';
 
-interface Props {
-  k: MessageKey;
-  params?: Record<string, string | number>;
-}
+type Props = { k: MessageKey; params?: Record<string, string | number> } | { text: { id: string; en: string } };
 
-const { k, params } = Astro.props;
+const props = Astro.props;
+const text = 'text' in props ? props.text : { id: t('id', props.k, props.params), en: t('en', props.k, props.params) };
 ---
 
-<span data-lang="id" lang="id">{t('id', k, params)}</span><span data-lang="en" lang="en">{t('en', k, params)}</span>
+<span data-lang="id" lang="id">{text.id}</span><span data-lang="en" lang="en">{text.en}</span>

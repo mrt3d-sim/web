@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { t } from '../src/i18n/catalog';
 import { DISCLAIMER_EN, DISCLAIMER_ID, holdSplash, openTools, pick, setLang, skipSplash, VIEWPORTS } from './helpers';
 
 for (const viewport of VIEWPORTS) {
@@ -158,11 +159,11 @@ test('meta description follows the language menu', async ({ page }) => {
   await skipSplash(page);
   await page.goto('/');
   const meta = page.locator('meta[name=description]');
-  await expect(meta).toHaveAttribute('content', /^Simulasi 3D/);
+  await expect(meta).toHaveAttribute('content', t('id', 'meta.description'));
   await pick(page, 'lang', 'English');
-  await expect(meta).toHaveAttribute('content', /^3D simulation/);
+  await expect(meta).toHaveAttribute('content', t('en', 'meta.description'));
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(meta).toHaveAttribute('content', /^3D simulation/);
+  await expect(meta).toHaveAttribute('content', t('en', 'meta.description'));
 });
 
 test('skip link is the first tab stop and moves focus past the header', async ({ page }) => {

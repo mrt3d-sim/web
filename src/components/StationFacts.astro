@@ -1,9 +1,11 @@
 ---
-import { FACT_GROUPS, formatAccessed, SOURCES } from '../data/station-facts';
+import { formatAccessed, STATION } from '../data/station-facts';
 import { t } from '../i18n/catalog';
 import { LANGS } from '../i18n/lang';
 import T from './T.astro';
 import TrackLines from './TrackLines.astro';
+
+const sources = new Map(STATION.sources.map((s) => [s.key, s]));
 ---
 
 <section id="facts" class="section" aria-labelledby="facts-title">
@@ -11,23 +13,23 @@ import TrackLines from './TrackLines.astro';
   <h2 id="facts-title"><T k="facts.title" /></h2>
   <p class="intro"><T k="facts.intro" /></p>
   {
-    FACT_GROUPS.map((group) => (
+    STATION.groups.map((group) => (
       <div class="group">
-        <h3 id={`facts-${group.id}`}>
-          <T k={group.titleKey} />
+        <h3 id={`facts-${group.key}`}>
+          <T text={group.title} />
         </h3>
-        <dl aria-labelledby={`facts-${group.id}`}>
+        <dl aria-labelledby={`facts-${group.key}`}>
           {group.facts.map((f) => {
             const v = f.value;
-            const source = SOURCES[f.source];
+            const source = sources.get(f.source)!;
             return (
-              <div class="row" data-testid="fact-row" data-fact={f.id}>
+              <div class="row" data-testid="fact-row" data-fact={f.key}>
                 <dt>
-                  <T k={f.labelKey} />
+                  <T text={f.label} />
                 </dt>
                 <dd class="value">
-                  {typeof v === 'string' ? (
-                    <span data-i18n-always>{v}</span>
+                  {v.id === v.en ? (
+                    <span data-i18n-always>{v.id}</span>
                   ) : (
                     LANGS.map((lang) => (
                       <span data-lang={lang} lang={lang}>
@@ -35,15 +37,15 @@ import TrackLines from './TrackLines.astro';
                       </span>
                     ))
                   )}
-                  {f.noteKey && (
+                  {f.note && (
                     <span class="note">
-                      <T k={f.noteKey} />
+                      <T text={f.note} />
                     </span>
                   )}
                 </dd>
                 <dd class="source">
                   <a href={source.url}>
-                    <T k={source.labelKey} />
+                    <T text={source.label} />
                   </a>
                   {LANGS.map((lang) => (
                     <span data-lang={lang} lang={lang}>

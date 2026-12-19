@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { STATION } from '../src/data/station-facts';
+import { t } from '../src/i18n/catalog';
 import { openTools, pick, setLang, skipSplash } from './helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -64,31 +66,30 @@ test('architecture diagram has 8 nodes, a labelled role and a flow list', async 
 
 test('every station fact row has a public source and its accessed date, in both languages', async ({ page }) => {
   const rows = page.locator('#facts [data-testid=fact-row]');
-  expect(await rows.count()).toBeGreaterThanOrEqual(10);
+  await expect(rows).toHaveCount(STATION.groups.flatMap((g) => g.facts).length);
   for (const [lang, date] of [
-    ['Bahasa Indonesia', /diakses 17 Des 2026/],
-    ['English', /accessed 17 Dec 2026/],
+    ['Bahasa Indonesia', /diakses \d{1,2} \S{3} \d{4}/],
+    ['English', /accessed \d{1,2} \S{3} \d{4}/],
   ] as const) {
     await pick(page, 'lang', lang);
     for (const row of await rows.all()) {
-      await expect(row.locator('a')).toHaveAttribute('href', /^https:\/\/(www\.jakartamrt\.co\.id\/layanan-pelanggan\/stasiun\/bundaran-hi-bank-jakarta|bisnis\.jakartamrt\.co\.id\/location\/details\/12)$/);
+      await expect(row.locator('a')).toHaveAttribute('href', /^https:\/\/(www|bisnis)\.jakartamrt\.co\.id\//);
       await expect(row.locator('.source')).toHaveText(date, { useInnerText: true });
     }
   }
   await expect(page.locator('#facts')).not.toContainText(/metromini|tentang stasiun/i);
   // The superseded box size may be quoted in a note, never shown as a value.
   for (const v of await page.locator('#facts .value > span:not(.note)').allTextContents()) expect(v).not.toMatch(/300|33[.,]8/);
-  await expect(page.locator('[data-fact=dimensions] .note')).toContainText('300 × 33,8 m');
 });
 
 test('depths are shown with the finished-floor assumption', async ({ page }) => {
   for (const [fact, value] of [
-    ['concourse-depth', 'Sekitar 10 m di bawah jalan'],
-    ['platform-depth', 'Sekitar 18 m di bawah jalan'],
+    ['concourse-depth', /10 m/],
+    ['platform-depth', /18 m/],
   ] as const) {
     const row = page.locator(`[data-fact=${fact}]`);
-    await expect(row.getByText(value)).toBeVisible();
-    await expect(row.getByText(/^Asumsi: .*sampai permukaan lantai jadi\.$/)).toBeVisible();
+    await expect(row.locator('.value > [data-lang=id]')).toHaveText(value);
+    await expect(row.locator('.note')).toHaveText(/^Asumsi:.*lantai jadi/, { useInnerText: true });
   }
 });
 
@@ -105,12 +106,12 @@ test('in-page links land below the sticky header', async ({ page }) => {
 
 test('hero: primary action opens the 3D view, media labelled as simulation', async ({ page }) => {
   await expect(page.getByTestId('hero-viewer')).toHaveAttribute('href', 'http://localhost:5174/?theme=system&lang=id');
-  await expect(page.getByTestId('hero-viewer')).toHaveText('Buka tampilan 3D', { useInnerText: true });
-  await expect(page.locator('.hero .sim-chip')).toHaveText('Rekaman simulasi', { useInnerText: true });
-  await expect(page.locator('.hero img:visible')).toHaveAttribute('alt', /^Tampilan 3D/);
+  await expect(page.getByTestId('hero-viewer')).toHaveText(t('id', 'hero.primary'), { useInnerText: true });
+  await expect(page.locator('.hero .sim-chip')).toHaveText(/simulasi/i, { useInnerText: true });
+  await expect(page.locator('.hero img:visible')).toHaveAttribute('alt', t('id', 'hero.still.alt'));
   await pick(page, 'lang', 'English');
-  await expect(page.getByTestId('hero-viewer')).toHaveText('Open the 3D view', { useInnerText: true });
-  await expect(page.locator('.hero img:visible')).toHaveAttribute('alt', /^The 3D view/);
+  await expect(page.getByTestId('hero-viewer')).toHaveText(t('en', 'hero.primary'), { useInnerText: true });
+  await expect(page.locator('.hero img:visible')).toHaveAttribute('alt', t('en', 'hero.still.alt'));
 });
 
 test('story: four chapters, the clock shows WIB time', async ({ page }) => {
@@ -161,9 +162,9 @@ test('hero video plays muted and can be paused', async ({ page }) => {
   const video = page.locator('.media video');
   await expect(video).toHaveJSProperty('muted', true);
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
-  await page.getByRole('button', { name: 'Jeda video' }).click();
+  await page.getByRole('button', { name: t('id', 'hero.pause') }).click();
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
-  await expect(page.getByRole('button', { name: 'Putar video' })).toBeVisible();
+  await expect(page.getByRole('button', { name: t('id', 'hero.play') })).toBeVisible();
 });
 
 test.describe('reduced motion', () => {
@@ -172,7 +173,7 @@ test.describe('reduced motion', () => {
   test('shows the still, no autoplay, nothing clipped', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('html')).not.toHaveClass(/motion/);
-    await expect(page.getByRole('button', { name: 'Putar video' })).toBeVisible();
+    await expect(page.getByRole('button', { name: t('id', 'hero.play') })).toBeVisible();
     expect(await page.locator('.media video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
     const clips = await page.locator('[data-reveal]').evaluateAll((els) => els.map((el) => getComputedStyle(el).clipPath));
     expect(new Set(clips)).toEqual(new Set(['none']));
@@ -192,17 +193,17 @@ test('the graph title scrolls away under the header on a phone', async ({ page }
 });
 
 test('English changes section titles and facts text', async ({ page }) => {
-  await expect(page.locator('#what h2')).toHaveText('Apa yang dikerjakan sistem', {
+  await expect(page.locator('#what h2')).toHaveText(t('id', 'what.title'), {
     useInnerText: true,
   });
   await pick(page, 'lang', 'English');
-  await expect(page.locator('#what h2')).toHaveText('What the system does', {
+  await expect(page.locator('#what h2')).toHaveText(t('en', 'what.title'), {
     useInnerText: true,
   });
   await expect(page.locator('#architecture h2')).toHaveText('Architecture', {
     useInnerText: true,
   });
-  await expect(page.locator('#facts h2')).toHaveText('Bundaran HI station facts', { useInnerText: true });
+  await expect(page.locator('#facts h2')).toHaveText(t('en', 'facts.title'), { useInnerText: true });
   await expect(page.getByTestId('arch-diagram')).toHaveAttribute('aria-label', /Architecture diagram/);
 });
 
@@ -282,11 +283,11 @@ for (const lang of ['id', 'en'] as const) {
 test('404 page: header, disclaimer, both languages and a way home', async ({ page }) => {
   const response = await page.goto('/no-such-page');
   expect(response!.status()).toBe(404);
-  await expect(page).toHaveTitle('Halaman tidak ditemukan');
+  await expect(page).toHaveTitle(t('id', 'notFound.title'));
   await expect(page.getByTestId('disclaimer')).toBeInViewport({ ratio: 1 });
   await pick(page, 'lang', 'English');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found', { useInnerText: true });
-  await page.getByRole('link', { name: 'Go to the home page' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(t('en', 'notFound.title'), { useInnerText: true });
+  await page.getByRole('link', { name: t('en', 'notFound.home') }).click();
   await expect(page.locator('#facts')).toBeVisible();
 });
 

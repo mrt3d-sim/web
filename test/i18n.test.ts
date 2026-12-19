@@ -1,44 +1,71 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import bundle from '../src/content/bundle.json';
 import en from '../src/i18n/en.json';
 import id from '../src/i18n/id.json';
-import { t, type MessageKey } from '../src/i18n/catalog';
+import { messages, t, type MessageKey } from '../src/i18n/catalog';
+import { LANGS } from '../src/i18n/lang';
 
 const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
-const keys = Object.keys(id);
 
-describe('catalogs', () => {
-  it('have identical key sets', () => {
-    expect(Object.keys(en).sort()).toEqual([...keys].sort());
+// The facts of the bundle follow the same rules as its texts: every { id, en } in them, by its path.
+type Pair = { id: string; en: string };
+const pairs = (value: unknown, path: string): [string, Pair][] => {
+  if (typeof value !== 'object' || value === null) return [];
+  if ('id' in value && 'en' in value) return [[path, value as Pair]];
+  return Object.entries(value).flatMap(([k, v]) => pairs(v, `${path}.${k}`));
+};
+const ALL: [string, Pair][] = [
+  ...Object.keys(messages.id).map((k): [string, Pair] => [k, { id: messages.id[k]!, en: messages.en[k]! }]),
+  ...pairs(bundle.facts, 'facts'),
+];
+const each = (rule: (text: string, key: string) => void) => {
+  for (const [key, pair] of ALL) for (const lang of LANGS) rule(pair[lang], `${key} ${lang}`);
+};
+
+describe('keys of the catalogs and the bundle', () => {
+  it('are the same in both catalogs', () => {
+    expect(Object.keys(en).sort()).toEqual(Object.keys(id).sort());
   });
 
+  it('are never in both the bundle and the catalogs', () => {
+    expect(Object.keys(bundle.texts).filter((k) => Object.hasOwn(id, k))).toEqual([]);
+  });
+
+  it('of the bundle are exactly those of the contract type', () => {
+    const type = /^ {8}SiteTexts: \{\n([\s\S]*?)\n {8}\};/m.exec(readFileSync('src/content/schema.d.ts', 'utf8'))![1]!;
+    const contract = [...type.matchAll(/^ {12}"?([\w.]+)"?:/gm)].map((m) => m[1]!);
+    expect(contract.length).toBeGreaterThan(0);
+    expect(Object.keys(bundle.texts).sort()).toEqual(contract.sort());
+  });
+
+  it('used in the code all exist', () => {
+    const used = readdirSync('src', { recursive: true, encoding: 'utf8' })
+      .filter((f) => /\.(astro|ts)$/.test(f))
+      .flatMap((f) => [...readFileSync(`src/${f}`, 'utf8').matchAll(/(?:\bk=|\bt\([^,()]+, |Key(?:: | = |=))["']([\w.]+)["']/g)])
+      .map((m) => m[1]!);
+    expect(used.length).toBeGreaterThan(50);
+    expect(used.filter((k) => !Object.hasOwn(messages.id, k))).toEqual([]);
+  });
+});
+
+describe('texts of the catalogs and the bundle', () => {
   it('have no empty values', () => {
-    for (const cat of [id, en]) {
-      for (const [k, v] of Object.entries(cat)) expect(v.trim(), k).not.toBe('');
-    }
+    each((text, key) => expect(text.trim(), key).not.toBe(''));
   });
 
   it('keep placeholders equal per key', () => {
-    const enMap = en as Record<string, string>;
-    for (const k of keys) {
-      expect(placeholders(enMap[k]!), k).toEqual(placeholders((id as Record<string, string>)[k]!));
-    }
+    for (const [key, pair] of ALL) expect(placeholders(pair.en), key).toEqual(placeholders(pair.id));
   });
 
   it('use official wording only in disclaimer keys', () => {
-    for (const cat of [id, en] as Record<string, string>[]) {
-      for (const [k, v] of Object.entries(cat)) {
-        if (k === 'disclaimer.id' || k === 'disclaimer.en') continue;
-        expect(v, k).not.toMatch(/resmi|official/i);
-      }
-    }
+    each((text, key) => {
+      if (!/^disclaimer\.(id|en) /.test(key)) expect(text, key).not.toMatch(/resmi|official/i);
+    });
   });
 
   it('make no live-data claims', () => {
-    for (const cat of [id, en] as Record<string, string>[]) {
-      for (const [k, v] of Object.entries(cat)) {
-        expect(v, k).not.toMatch(/real-?time|data nyata|live data|data asli|operasional/i);
-      }
-    }
+    each((text, key) => expect(text, key).not.toMatch(/real-?time|data nyata|live data|data asli|operasional/i));
   });
 
   it('carry the verbatim disclaimers in both catalogs', () => {
@@ -51,13 +78,11 @@ describe('catalogs', () => {
 
 describe('typography and glossary (DESIGN "Typography", "Copy")', () => {
   it('never puts a space before punctuation', () => {
-    for (const cat of [id, en] as Record<string, string>[]) {
-      for (const [k, v] of Object.entries(cat)) expect(v, k).not.toMatch(/\s[.,:;!?)…]/);
-    }
+    each((text, key) => expect(text, key).not.toMatch(/\s[.,:;!?)…]/));
   });
 
   it('says "selang antar keberangkatan" for headway in Indonesian', () => {
-    for (const [k, v] of Object.entries(id)) expect(v, k).not.toMatch(/headway/i);
+    for (const [key, pair] of ALL) expect(pair.id, key).not.toMatch(/headway/i);
   });
 });
 
@@ -65,6 +90,10 @@ describe('t', () => {
   it('returns the title per language', () => {
     expect(t('id', 'app.title')).toBe('Simulasi Stasiun 3D');
     expect(t('en', 'app.title')).toBe('3D Station Simulation');
+  });
+
+  it('reads content keys from the bundle', () => {
+    for (const lang of LANGS) expect(t(lang, 'hero.title')).toBe(bundle.texts['hero.title'][lang]);
   });
 
   it('throws on unknown key', () => {
@@ -76,6 +105,6 @@ describe('t', () => {
   });
 
   it('substitutes params', () => {
-    expect(t('id', 'app.title', { x: 1 })).toBe('Simulasi Stasiun 3D');
+    expect(t('id', 'facts.accessed', { date: '1 Jan 2026' })).toBe('diakses 1 Jan 2026');
   });
 });

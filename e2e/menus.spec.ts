@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { t } from '../src/i18n/catalog';
 import { openTools, pick, skipSplash } from './helpers';
 
 const LIGHT = 'rgb(242, 244, 243)';
@@ -191,7 +192,7 @@ for (const width of [390, 1079]) test.describe(`menu button at ${width} px`, () 
     await page.goto('/');
     await pick(page, 'lang', 'English');
     await pick(page, 'theme', 'Dark');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bundaran HI station, simulated in 3D', { useInnerText: true });
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(t('en', 'hero.title'), { useInnerText: true });
     await expect(page.locator('body')).toHaveCSS('background-color', DARK);
   });
 });
