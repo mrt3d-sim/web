@@ -39,7 +39,7 @@ const WIDE: Layout = {
     'api-docs': { x: 982, y: 330 },
     auth: { x: 236, y: 330 },
   },
-  // The three sign-in lines end in one shared rail under the bottom row, with one label.
+  // The three lines to auth end in one shared rail under the bottom row, with one label.
   routes: {
     'api>postgresql': { label: [602, 277] },
     'web>dashboard': { points: [[1050, 155], [1050, 24], [921, 24]] },
@@ -73,6 +73,7 @@ const TALL: Layout = {
   },
   routes: {
     'web>viewer': { badge: [112, 505] },
+    'web>cms': { badge: [150, 574] },
     'dashboard>auth': { points: [[104, 451], [104, 476], [312, 476], [312, 100], [236, 100], [236, 125]], badge: [128, 476] },
     'viewer>auth': { points: [[250, 451], [250, 476], [312, 476], [312, 100], [236, 100], [236, 125]], badge: [250, 464] },
     'cms>auth': { points: [[305, 548], [312, 548], [312, 100], [236, 100], [236, 125]], badge: [312, 510] },

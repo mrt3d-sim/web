@@ -67,7 +67,7 @@ test('architecture diagram has 10 nodes, a labelled role and a flow list', async
   await expect(diagram).toHaveAttribute('aria-label', /Diagram arsitektur/);
   await expect(page.getByTestId('arch-diagram').getByTestId('arch-node')).toHaveCount(10);
   await expect(page.getByTestId('arch-diagram-tall').getByTestId('arch-node')).toHaveCount(10);
-  await expect(page.getByTestId('arch-flow').locator('li')).toHaveCount(20);
+  await expect(page.getByTestId('arch-flow').locator('li')).toHaveCount(21);
 });
 
 test('every station fact row has a public source and its accessed date, in both languages', async ({ page }) => {
@@ -390,7 +390,7 @@ for (const viewport of [
       });
       expect(scale).toBeGreaterThanOrEqual(1);
       expect(fits).toBe(true);
-      await expect(svg.locator('.badge')).toHaveCount(20);
+      await expect(svg.locator('.badge')).toHaveCount(21);
     });
   });
 }
