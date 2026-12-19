@@ -16,7 +16,7 @@ Disclaimer on every page, without scrolling: "Concept/demo — not an official M
 - Font: Archivo, self-hosted (`@fontsource-variable/archivo`). Tokens: verbatim copy of `../platform/design/tokens.css`.
 - Splash: the project mark as inline SVG with a CSS animation, at most 1.2 s (decision 168; DESIGN.md "Splash").
 - Package manager: pnpm. Node 24 or newer; `.nvmrc` pins 26. Dev port 4321.
-- No Go, no second framework, no UI framework islands unless the owner decides otherwise.
+- Go in `simulator` and `api`; Rust in `cms` and `auth`; neither in this repo. No second framework, no UI framework islands unless the owner decides otherwise.
 
 ## Commands
 
@@ -50,7 +50,7 @@ bash ../platform/scripts/check-secrets.sh .   # secrets scan
   and https://bisnis.jakartamrt.co.id (decision 127).
 - Never use the Bundaran HI "Tentang Stasiun" description or its Metromini integration (Lebak Bulus content entered by mistake).
 - Disclaimer visible without scrolling at 1280x800, 1440x900 and 390x844 (NFR-10); UI copy ID first, EN equal.
-- Go never in this repo; one main framework (Astro).
+- Go and Rust never in this repo; one main framework (Astro).
 - Tokens, header, menus, disclaimer bar and splash follow [DESIGN](../platform/docs/DESIGN.md).
 - Public repo; no deploy, no hosting.
 - Conventional Commits, one logical change per commit, no co-author lines.
