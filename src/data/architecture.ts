@@ -9,6 +9,7 @@ export type ArchNodeId =
   | 'viewer'
   | 'web'
   | 'cms'
+  | 'auth'
   | 'api-docs';
 
 export type ArchNode = { id: ArchNodeId; labelKey: MessageKey; techKey: MessageKey };
@@ -23,6 +24,7 @@ export const ARCH_NODES: readonly ArchNode[] = [
   { id: 'viewer', labelKey: 'arch.node.viewer', techKey: 'arch.tech.viewer' },
   { id: 'web', labelKey: 'arch.node.web', techKey: 'arch.tech.web' },
   { id: 'cms', labelKey: 'arch.node.cms', techKey: 'arch.tech.cms' },
+  { id: 'auth', labelKey: 'arch.node.auth', techKey: 'arch.tech.auth' },
   { id: 'api-docs', labelKey: 'arch.node.apiDocs', techKey: 'arch.tech.apiDocs' },
 ];
 
@@ -41,4 +43,10 @@ export const ARCH_EDGES: readonly ArchEdge[] = [
   { from: 'web', to: 'api-docs', labelKey: 'arch.edge.links' },
   { from: 'cms', to: 'postgresql', labelKey: 'arch.edge.content', undirected: true },
   { from: 'cms', to: 'web', labelKey: 'arch.edge.publish' },
+  { from: 'dashboard', to: 'auth', labelKey: 'arch.edge.signIn' },
+  { from: 'viewer', to: 'auth', labelKey: 'arch.edge.signIn' },
+  { from: 'cms', to: 'auth', labelKey: 'arch.edge.signInAccounts' },
+  { from: 'auth', to: 'api', labelKey: 'arch.edge.publicKeys' },
+  { from: 'auth', to: 'postgresql', labelKey: 'arch.edge.accounts', undirected: true },
+  { from: 'auth', to: 'rabbitmq', labelKey: 'arch.edge.accountEvents' },
 ];

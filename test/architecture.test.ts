@@ -34,7 +34,7 @@ describe('architecture data', () => {
 
   it('has unique nodes', () => {
     expect(new Set(nodeIds).size).toBe(nodeIds.length);
-    expect(nodeIds).toHaveLength(9);
+    expect(nodeIds).toHaveLength(10);
   });
 
   it('has edges between known nodes', () => {

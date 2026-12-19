@@ -4,6 +4,9 @@ import { t } from '../i18n/catalog';
 import type { Lang } from '../i18n/lang';
 import T from './T.astro';
 
+type Point = readonly [number, number];
+/** A hand-drawn line and the places of its label and badge; what is left out keeps its computed place. */
+type Route = { points?: readonly Point[]; label?: Point | false; badge?: Point };
 type Layout = {
   w: number;
   h: number;
@@ -15,12 +18,13 @@ type Layout = {
   elbow?: readonly [ArchNodeId, ArchNodeId];
   /** A line moved aside by `off` to clear the box between its nodes; its badge sits at `badgeY`. */
   bypass?: { from: ArchNodeId; to: ArchNodeId; off: number; badgeY: number };
+  routes?: Partial<Record<`${ArchNodeId}>${ArchNodeId}`, Route>>;
 };
 const WIDE: Layout = {
   w: 136,
   h: 64,
-  width: 1100,
-  height: 400,
+  width: 1118,
+  height: 440,
   pair: 12,
   elbow: ['api', 'dashboard'],
   pos: {
@@ -31,18 +35,30 @@ const WIDE: Layout = {
     dashboard: { x: 780, y: 8 },
     viewer: { x: 780, y: 160 },
     cms: { x: 780, y: 330 },
-    web: { x: 964, y: 160 },
-    'api-docs': { x: 964, y: 330 },
+    web: { x: 982, y: 160 },
+    'api-docs': { x: 982, y: 330 },
+    auth: { x: 236, y: 330 },
+  },
+  // The three sign-in lines end in one shared rail under the bottom row, with one label.
+  routes: {
+    'api>postgresql': { label: [602, 277] },
+    'web>dashboard': { points: [[1050, 155], [1050, 24], [921, 24]] },
+    'cms>web': { label: [996, 304] },
+    'dashboard>auth': { points: [[921, 56], [942, 56], [942, 430], [304, 430], [304, 399]], label: [422, 414] },
+    'viewer>auth': { points: [[921, 208], [942, 208], [942, 430], [304, 430], [304, 399]], label: false },
+    'cms>auth': { points: [[848, 399], [848, 430], [304, 430], [304, 399]], label: [784, 414] },
+    'auth>api': { label: [380, 262] },
+    'auth>rabbitmq': { label: [250, 277] },
   },
 };
 // Phones: one column for the pipeline, numbered edges that match the flow list below.
 const TALL: Layout = {
   w: 128,
   h: 56,
-  width: 300,
+  width: 320,
   height: 706,
   pair: 12,
-  bypass: { from: 'cms', to: 'postgresql', off: 54, badgeY: 483 },
+  bypass: { from: 'cms', to: 'postgresql', off: 54, badgeY: 353 },
   pos: {
     simulator: { x: 0, y: 0 },
     rabbitmq: { x: 0, y: 130 },
@@ -53,6 +69,13 @@ const TALL: Layout = {
     web: { x: 0, y: 520 },
     cms: { x: 172, y: 520 },
     'api-docs': { x: 0, y: 650 },
+    auth: { x: 172, y: 130 },
+  },
+  routes: {
+    'web>viewer': { badge: [112, 505] },
+    'dashboard>auth': { points: [[104, 451], [104, 476], [312, 476], [312, 100], [236, 100], [236, 125]], badge: [128, 476] },
+    'viewer>auth': { points: [[250, 451], [250, 476], [312, 476], [312, 100], [236, 100], [236, 125]], badge: [250, 464] },
+    'cms>auth': { points: [[305, 548], [312, 548], [312, 100], [236, 100], [236, 125]], badge: [312, 510] },
   },
 };
 const LANGS: readonly Lang[] = ['id', 'en'];
@@ -114,7 +137,7 @@ function layoutEdges(L: Layout) {
     const shift = diagonal ? 0.2 * len * (e.from === 'api' ? 1 : e.to === 'api' ? -1 : 0) : 0;
     let lx = mx + nx * d + ux * shift;
     let ly = my + ny * d + uy * shift;
-    let points: [number, number][] = [
+    let points: readonly Point[] = [
       [x1, y1],
       [x2, y2],
     ];
@@ -127,7 +150,7 @@ function layoutEdges(L: Layout) {
       const s = forward ? -1 : 1;
       const vx = low.x + L.w / 2 + s * L.pair;
       const hy = side.y + L.h / 2 + s * L.pair;
-      const path: [number, number][] = [
+      const path: Point[] = [
         [vx, low.y - gap],
         [vx, hy],
         [side.x - gap, hy],
@@ -137,6 +160,10 @@ function layoutEdges(L: Layout) {
       lx = badge.x;
       ly = hy + s * (halfH + 6);
     }
+    const route = L.routes?.[`${e.from}>${e.to}`];
+    points = route?.points ?? points;
+    if (route?.badge) badge = { x: route.badge[0], y: route.badge[1] };
+    if (route?.label) [lx, ly] = route.label;
     return {
       ...e,
       n: index + 1,
@@ -146,6 +173,7 @@ function layoutEdges(L: Layout) {
       ly,
       lines,
       dashed: e.labelKey === 'arch.edge.links',
+      labelled: e.labelKey !== 'arch.edge.links' && route?.label !== false,
     };
   });
 }
@@ -195,7 +223,7 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
                 </text>
               </g>
             ) : (
-              !e.dashed &&
+              e.labelled &&
               LANGS.map((lang) => (
                 <text class="edge-label" data-lang={lang} lang={lang} x={e.lx} y={e.ly} text-anchor="middle" dominant-baseline="middle">
                   {e.lines(lang).map((line, i, lines) => (
