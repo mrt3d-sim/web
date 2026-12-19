@@ -82,6 +82,18 @@ for (const viewport of VIEWPORTS) {
   }
 }
 
+for (const viewport of [...VIEWPORTS, { width: 1680, height: 1050 }]) {
+  test(`404 page: the disclaimer bar sits at the bottom, below the footer ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/no-such-page');
+    const bar = (await page.getByTestId('disclaimer').boundingBox())!;
+    expect(Math.abs(bar.y + bar.height - viewport.height)).toBeLessThanOrEqual(1);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const footer = (await page.locator('footer').boundingBox())!;
+    expect(Math.abs(footer.y + footer.height - (await page.getByTestId('disclaimer').boundingBox())!.y)).toBeLessThanOrEqual(1);
+  });
+}
+
 // Decision 151: below 360 px the line may wrap (two lines at most) in the normal condensed cut; never cut, never overflowing.
 for (const lang of ['id', 'en'] as const) {
   test(`disclaimer at 320 px may wrap but stays whole, ${lang}`, async ({ page }) => {

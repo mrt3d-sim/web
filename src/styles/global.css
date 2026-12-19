@@ -19,6 +19,9 @@ html {
 
 /* Depth: soft light pools from the accent and the two series hues, painted once with the page (no fixed layer). */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
   margin: 0;
   background-color: var(--bg);
   background-image:
@@ -112,6 +115,12 @@ html[lang='en'] [data-lang='id'] {
   :root:not([data-theme]) .dim-dark img {
     filter: brightness(0.7);
   }
+}
+
+/* On a short page `main` takes the free height, so the disclaimer bar ends at the bottom of the viewport (NFR-10). */
+main {
+  flex: 1;
+  width: 100%;
 }
 
 main:focus {
