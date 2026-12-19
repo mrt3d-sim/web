@@ -7,7 +7,7 @@ The landing page of MRT3D Sim: a static site that explains the simulated Bundara
 
 ![MRT3D Sim — simulated Bundaran HI station, 3D view](https://raw.githubusercontent.com/mrt3d-sim/viewer/main/docs/media/demo-light.gif)
 
-Simulation recording
+*Simulation recording: a train arrives, an escalator goes out of service, and the dashboard alert leads to it in 3D.*
 
 ## What it is
 
@@ -25,13 +25,13 @@ repos: [github.com/mrt3d-sim](https://github.com/mrt3d-sim).
 
 ## Run it
 
-Standalone, from a fresh clone (Node LTS and pnpm; no backend needed):
+Standalone, from a fresh clone (pnpm, Node 24 or newer; `.nvmrc` pins 26; no backend needed):
 
 ```bash
 pnpm install
 cp .env.example .env     # link targets for the apps; the defaults are the local ports
 pnpm build
-pnpm preview             # http://localhost:4321
+pnpm preview             # http://localhost:4321; if it runs in the background, stop it with: pnpm exec astro preview stop
 ```
 
 Full stack (simulator, API, viewer, dashboard, API docs and this page): `make up` in the private companion repo
