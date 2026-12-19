@@ -171,9 +171,10 @@ main:focus {
   clip-path: inset(-120px 0 -120px 0);
 }
 
-/* Not 100%: the observer never reports a box of zero width whose top is above the window. */
+/* Not 100%: the observer never reports a box of zero width whose top is above the window. Opacity hides the sliver left. */
 .motion [data-reveal='wipe']:not(.in) {
   clip-path: inset(-120px 99.9% -120px 0);
+  opacity: 0;
 }
 
 /* The graph fades in item by item in time order (--at, 0–100 % along the axis): no label or block is ever cut. */
