@@ -1,33 +1,31 @@
-// The weekday-morning recording the 3D view and the dashboard replay (platform fixture PLAT-06,
-// `contracts/fixtures/bhi-weekday-am-peak.ndjson`, simulator c5a92ac): 06.55.00–07.50.00 simulated time.
+// The weekday-afternoon recording behind the hero clip (decision 159): viewer fixture `bhi-weekday-pm-1630.ndjson`
+// (sha256 2ad12f17…), 16.28.00–17.08.00 simulated time. The clip plays its first seconds, before the outage.
 
 export type Track = 1 | 2;
 export type Departure = { train: string; track: Track; departs: string };
-export type Marker = { at: string; kind: 'incident' | 'crowded'; track?: Track };
+export type Incident = { from: string; to: string };
 
-export const RECORDING = { from: '06:55:00', to: '07:50:00' } as const;
+export const RECORDING = { from: '16:28:00', to: '17:08:00' } as const;
 
-/** Arrival is assumed to be departure minus 7 min, as in the dashboard graph (`assumption`). */
+/** Arrival is assumed to be departure minus 7 min, as in the dashboard graph (`assumption`); the recording's doors-open times agree. */
 export const DWELL_S = 7 * 60;
 
 export const DEPARTURES: readonly Departure[] = [
-  { train: 'TS-11', track: 2, departs: '07:01:10' },
-  { train: 'TS-12', track: 1, departs: '07:08:10' },
-  { train: 'TS-13', track: 2, departs: '07:14:10' },
-  { train: 'TS-14', track: 1, departs: '07:19:10' },
-  { train: 'TS-15', track: 2, departs: '07:24:10' },
-  { train: 'TS-16', track: 1, departs: '07:29:10' },
-  { train: 'TS-01', track: 2, departs: '07:34:10' },
-  { train: 'TS-02', track: 1, departs: '07:39:10' },
-  { train: 'TS-03', track: 2, departs: '07:44:10' },
-  { train: 'TS-04', track: 1, departs: '07:49:10' },
+  { train: 'TS-05', track: 2, departs: '16:29:30' },
+  { train: 'TS-06', track: 1, departs: '16:35:30' },
+  { train: 'TS-07', track: 2, departs: '16:41:00' },
+  { train: 'TS-08', track: 1, departs: '16:46:10' },
+  { train: 'TS-09', track: 2, departs: '16:51:10' },
+  { train: 'TS-10', track: 1, departs: '16:56:10' },
+  { train: 'TS-11', track: 2, departs: '17:01:10' },
+  { train: 'TS-12', track: 1, departs: '17:06:10' },
 ];
 
-/** ESC-P2 out of service 07.05–07.12; platform track 2 crowded at 07.38.07. */
-export const MARKERS: readonly Marker[] = [
-  { at: '07:05:00', kind: 'incident' },
-  { at: '07:38:07', kind: 'crowded', track: 2 },
-];
+/** Still at the platform when the recording ends, so it has no departure. */
+export const LAST_ARRIVAL = { train: 'TS-13', track: 2, arrives: '17:04:10' } as const;
+
+/** ESC-P2 (Escalator 2, platform) out of service. */
+export const INCIDENT: Incident = { from: '16:30:00', to: '16:40:00' };
 
 export const seconds = (hms: string): number => {
   const [h, m, s] = hms.split(':').map(Number) as [number, number, number];
