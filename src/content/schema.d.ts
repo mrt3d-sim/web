@@ -132,11 +132,11 @@ export interface components {
             /** @enum {integer} */
             schema_version: 2;
             texts: components["schemas"]["SiteTexts"];
-            /** @description Links in the header, in this order. At least one is visible. */
+            /** @description Links in the header, in this order. At least one is visible; the visible labels together have at most 60 characters per language, so that they fit. */
             navbar: components["schemas"]["NavLink"][];
             /** @description The chapters of the story, each once, in this order. */
             story_order: ("view" | "clock" | "incident" | "dashboard")[];
-            /** @description The cards of the section "Open the apps", in this order; the first visible one stands out. */
+            /** @description The cards of the section "Open the apps", in this order; the first visible one stands out. At least one is visible. */
             app_links: components["schemas"]["AppLink"][];
             footer: components["schemas"]["Footer"];
             /** @description One entry per station. Today only `BHI`. */
