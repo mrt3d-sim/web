@@ -44,7 +44,7 @@
   "arch.edge.data": "Data referensi, riwayat peringatan",
   "arch.edge.websocket": "WebSocket",
   "arch.edge.restControls": "REST: data referensi, kontrol",
-  "arch.edge.rest": "REST: data referensi, kembali ke waktu nyata",
+  "arch.edge.rest": "REST: kembali ke waktu nyata",
   "arch.edge.links": "Tautan",
   "facts.title": "Fakta stasiun Bundaran HI",
   "facts.intro": "Dari situs publik MRT Jakarta; tiap baris menautkan sumbernya dan tanggal aksesnya.",

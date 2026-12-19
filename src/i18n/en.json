@@ -44,7 +44,7 @@
   "arch.edge.data": "Reference data, alert history",
   "arch.edge.websocket": "WebSocket",
   "arch.edge.restControls": "REST: reference data, controls",
-  "arch.edge.rest": "REST: reference data, return to real time",
+  "arch.edge.rest": "REST: return to real time",
   "arch.edge.links": "Links",
   "facts.title": "Bundaran HI station facts",
   "facts.intro": "From public MRT Jakarta sites; each row links its source and the date it was accessed.",
