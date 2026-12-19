@@ -19,7 +19,8 @@
     "test:dist": "pnpm build && vitest run --config vitest.dist.config.ts",
     "sync:upstream": "node scripts/sync-upstream.ts",
     "sync:upstream:check": "node scripts/sync-upstream.ts --check",
-    "gen:types": "openapi-typescript ../platform/contracts/cms/openapi.yaml -o src/content/schema.d.ts"
+    "gen:types": "openapi-typescript ../platform/contracts/cms/openapi.yaml -o src/content/schema.d.ts",
+    "content:pull": "node --env-file-if-exists=.env scripts/content-pull.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.1",
