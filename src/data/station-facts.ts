@@ -3,7 +3,7 @@ import type { Lang } from '../i18n/lang';
 
 export type FactSource = { labelKey: MessageKey; url: string; accessed: string };
 
-/** Public sources recorded in platform/docs/research/bundaran-hi.md (Facts; Layout v2). The business page does not show its values as text: they are in the station record behind it. */
+/** Public sources recorded in platform/docs/research/bundaran-hi.md (Facts; Layout v2). The business page loads its values with the station record but shows none of them, not even under "Lihat Detail" (checked 2026-12-19), so their notes say assumption. */
 export const SOURCES = {
   station: {
     labelKey: 'facts.source.station',

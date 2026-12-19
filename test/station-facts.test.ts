@@ -39,7 +39,7 @@ describe('station facts', () => {
     }
   });
 
-  it('links only public pages and says what the business page does not show and where the station page differs', () => {
+  it('links only public pages and labels the figures the business page does not show, and says where the station page differs', () => {
     expect(SOURCES.business.url).toBe('https://bisnis.jakartamrt.co.id/location/details/12');
     expect(SOURCES.station.url).toBe('https://www.jakartamrt.co.id/layanan-pelanggan/stasiun/bundaran-hi-bank-jakarta');
     expect(byId('dimensions').noteKey).toBe('facts.note.size');
@@ -50,15 +50,15 @@ describe('station facts', () => {
     expect(id['facts.note.escalators']).toContain('Halaman stasiun menulis 8 eskalator');
     expect(en['facts.note.escalators']).toContain('The station page says 8 escalators');
     for (const k of ['facts.note.size', 'facts.note.escalators', 'facts.note.record', 'facts.note.floor'] as const) {
-      expect(id[k]).toContain('data stasiun di situs bisnis (tidak tertulis di halamannya)');
-      expect(en[k]).toContain('business site’s station data (not in the page text)');
+      expect(id[k]).toMatch(/^Asumsi: dari data stasiun yang dimuat halaman situs bisnis, tidak tampil di halamannya/);
+      expect(en[k]).toMatch(/^Assumption: from the station data the business page loads, not shown on the page/);
     }
   });
 
   it('labels the finished-floor reading of the depths as an assumption', () => {
     for (const factId of ['concourse-depth', 'platform-depth']) expect(byId(factId).noteKey).toBe('facts.note.floor');
-    expect(id['facts.note.floor']).toMatch(/^Asumsi:/);
-    expect(en['facts.note.floor']).toMatch(/^Assumption:/);
+    expect(id['facts.note.floor']).toMatch(/^Asumsi:.*dibaca sebagai ukuran sampai permukaan lantai jadi\.$/);
+    expect(en['facts.note.floor']).toMatch(/^Assumption:.*read as measured to the finished floor\.$/);
   });
 
   it('carries the stair, escalator and lift counts of decision 87', () => {

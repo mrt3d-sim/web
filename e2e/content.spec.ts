@@ -88,7 +88,7 @@ test('depths are shown with the finished-floor assumption', async ({ page }) => 
   ] as const) {
     const row = page.locator(`[data-fact=${fact}]`);
     await expect(row.getByText(value)).toBeVisible();
-    await expect(row.getByText('Asumsi: diukur sampai permukaan lantai jadi.')).toBeVisible();
+    await expect(row.getByText(/^Asumsi: .*sampai permukaan lantai jadi\.$/)).toBeVisible();
   }
 });
 
