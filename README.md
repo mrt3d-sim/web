@@ -52,7 +52,7 @@ pnpm lint && pnpm check && pnpm test
 pnpm build               # static output in dist/
 pnpm test:dist           # guard the build: no fetch/WebSocket/backend, assets served locally
 pnpm e2e                 # Playwright; previews dist/ on :4331 (PW_MOCK_PORT=<port> to change it)
-pnpm sync:upstream       # copy design tokens, logos and splash from the sibling repos
+pnpm sync:upstream       # copy design tokens and logos from the sibling repos
 pnpm sync:upstream:check # fail when a copy differs from its source (runs in CI)
 ```
 

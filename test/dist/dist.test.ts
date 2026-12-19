@@ -40,9 +40,9 @@ describe('dist output (WEB-07, NFR-17)', () => {
     }
   });
 
-  it('has the splash inline: no player, no wasm, no reference to the lottie files (decision 168)', () => {
+  it('has the splash inline: no player, no wasm, no lottie file or reference (decisions 168, 189)', () => {
     expect(index).toMatch(/class="splash"[\s\S]*<svg class="mark"/);
-    expect(files.filter((f) => f.endsWith('.wasm'))).toEqual([]);
+    expect(files.filter((f) => /\.(wasm|lottie)$/.test(f))).toEqual([]);
     for (const f of own) expect(read(f), f).not.toMatch(/lottie/i);
   });
 
