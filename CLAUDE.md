@@ -3,7 +3,7 @@
 ## Purpose
 
 Landing page for the MRT Jakarta 3D station simulation: what, why, how; architecture overview;
-Bundaran HI station facts with public sources; links to dashboard, viewer and API docs. Static
+Bundaran HI station facts with public sources; links to dashboard, viewer, API docs and CMS. Static
 build, no server runtime, no runtime REST call (facts baked in at build time).
 
 Disclaimer on every page, without scrolling: "Concept/demo — not an official MRT Jakarta product; data simulated."
@@ -12,7 +12,7 @@ Disclaimer on every page, without scrolling: "Concept/demo — not an official M
 ## Stack
 
 - **Astro** (static output) — the one main framework. TypeScript strict. Named exports.
-- i18n: Bahasa Indonesia default, language menu, message catalogs (ADR 0009). Theme menu: light / dark / system.
+- i18n: Bahasa Indonesia default, language menu; content from the cms bundle, interface texts from message catalogs (ADR 0009). Theme menu: light / dark / system.
 - Font: Archivo, self-hosted (`@fontsource-variable/archivo`). Tokens: verbatim copy of `../platform/design/tokens.css`.
 - Splash: the project mark as inline SVG with a CSS animation, at most 1.2 s (decision 168; DESIGN.md "Splash").
 - Package manager: pnpm. Node 24 or newer; `.nvmrc` pins 26. Dev port 4321.
@@ -37,9 +37,10 @@ bash ../platform/scripts/check-secrets.sh .   # secrets scan
 
 ## Contracts
 
-- Consumes no API contract; makes no runtime REST or WebSocket call (WEB-07).
-- Link targets (dashboard, viewer, API docs) come from build-time env names in `.env.example`.
-- Station facts: build-time data file, every fact with a public source URL (WEB-06).
+- `../platform/contracts/cms/openapi.yaml` is used for types only (`src/content/schema.d.ts`, `pnpm gen:types`); no runtime REST or WebSocket call (WEB-07).
+- Texts, station facts, navigation, footer, app cards and story order come from `src/content/bundle.json` (WEB-10), which `cms` commits on publish; never edit it by hand.
+- Link targets (dashboard, viewer, API docs, CMS) come from build-time env names in `.env.example`.
+- Station facts: every fact with a public source URL (WEB-06).
 - Architecture section must match [ARCHITECTURE](../platform/docs/ARCHITECTURE.md) (WEB-04).
 - Message keys/catalogs follow [ADR 0009](../platform/docs/decisions/0009-i18n-id-first.md).
 
@@ -70,13 +71,15 @@ Standalone mode (NFR-17): static build needs no backend; `pnpm preview` or any s
 |---|---|
 | WEB-01 | Landing explains what/why/how, Bahasa Indonesia with English toggle |
 | WEB-02 | Disclaimer visible without scrolling |
-| WEB-03 | Links to dashboard, 3D viewer, API docs (configurable local URLs) |
+| WEB-03 | Links to dashboard, 3D viewer, API docs and CMS (configurable URLs); no sign-in on the page (decision 251) |
 | WEB-04 | Architecture overview section matching ARCHITECTURE.md |
 | WEB-05 | Splash on first load: SVG / CSS, at most 1.2 s, skipped under reduced motion (NFR-11, decision 168) |
 | WEB-06 | Bundaran HI station facts, each with public source link |
 | WEB-07 | Static build, no server runtime |
 | WEB-08 | Phase 2: covers Dukuh Atas (interchange), links to station switcher |
 | WEB-09 | Phase 3: covers line overview, links to it |
+| WEB-10 | Navigation, footer, app cards and story order come from the bundle; hidden entries are not rendered |
+| WEB-11 | Texts about a local computer only in local mode: an app address unset or on localhost (decision 256) |
 
 Applicable NFRs: NFR-09 (i18n ID/EN), NFR-10 (disclaimer), NFR-11 (splash), NFR-12 (data
 provenance), NFR-13 (no credentials), NFR-14 (public, no hosting), NFR-16 (one framework), NFR-17
