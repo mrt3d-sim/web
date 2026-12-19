@@ -16,7 +16,7 @@ Full MacBook bootstrap (Homebrew, Node, pnpm, gh, folder layout): see
    git config user.name "Your Name" && git config user.email you@example.com
    ```
 2. Tools: Node 24 or newer; `.nvmrc` pins 26 (`nvm use`, or `brew install node`). pnpm via Homebrew (`brew install pnpm`): Node 26 ships no corepack; the repo pins `pnpm@11.9.0` in `package.json`. No global npm installs.
-3. Env: `cp .env.example .env` and adjust link targets if needed (defaults are the local ports). `pnpm build` fails without them. The `CMS_*` names may stay empty.
+3. Env: `cp .env.example .env` and adjust link targets if needed (defaults are the local ports). `pnpm build` fails when one of the four `PUBLIC_*` names is missing; an older `.env` needs `PUBLIC_CMS_URL` added. The `CMS_*` names may stay empty.
 4. Install: `pnpm install`.
 5. Upstream copies (only when they change): `pnpm sync:upstream` copies `tokens.css` from `../platform` and the light and dark logo from `../assets`; run `git lfs pull` there first. `pnpm sync:upstream:check` verifies them.
    `pnpm gen:types` regenerates `src/content/schema.d.ts` after a change of `../platform/contracts/cms/openapi.yaml`.

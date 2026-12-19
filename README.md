@@ -14,7 +14,7 @@ MRT3D Sim simulates one underground MRT station, Bundaran HI in Jakarta: trains,
 such as an escalator out of service. A server runs the simulation; a 3D viewer and an operations dashboard show
 the same state live. This repo is the front door: a single page, in Bahasa Indonesia with an English toggle,
 that says what the project is, how the parts fit together and where the station facts come from, and links to
-the viewer, the dashboard and the API docs. It is a static build with no server and no runtime API call. All
+the viewer, the dashboard, the API docs and the content admin. It is a static build with no server and no runtime API call. All
 repos: [github.com/mrt3d-sim](https://github.com/mrt3d-sim).
 
 | Light | Dark |
@@ -39,12 +39,14 @@ Full stack (simulator, API, viewer, dashboard, API docs and this page): `make up
 ## How it fits
 
 The page makes no REST or WebSocket call, neither at build time nor at runtime: texts, station facts and link targets
-are baked in. The texts and facts come from `src/content/bundle.json`, which the content service
-[`cms`](https://github.com/mrt3d-sim/cms) commits here on every publish; do not edit it by hand, the next publish
-replaces it. Interface and architecture texts stay in `src/i18n/`. `src/content/schema.d.ts` is the type of the bundle,
-generated from the contract in `platform`. Link targets come from `PUBLIC_DASHBOARD_URL`, `PUBLIC_VIEWER_URL` and `PUBLIC_API_DOCS_URL`
-(see `.env.example`); `pnpm dev` falls back to the local ports, `pnpm build` fails unless all three are set. Every
-station fact carries a public source link.
+are baked in. The texts, facts, navigation, app cards, footer and story order come from `src/content/bundle.json`,
+which the content service [`cms`](https://github.com/mrt3d-sim/cms) commits here on every publish; do not edit it by
+hand, the next publish replaces it. Interface texts, the disclaimer, the architecture diagram and the recording graph
+stay in `src/i18n/`. `src/content/schema.d.ts` is the type of the bundle, generated from the contract in `platform`.
+Link targets come from `PUBLIC_DASHBOARD_URL`, `PUBLIC_VIEWER_URL`, `PUBLIC_API_DOCS_URL` and `PUBLIC_CMS_URL` (see
+`.env.example`); `pnpm dev` falls back to the local ports, `pnpm build` fails unless all four are set. While one of
+them is on this machine (`localhost`, `127.0.0.1`, `[::1]`), the page also says that the apps must be started first;
+with hosted addresses those texts are not in the page. Every station fact carries a public source link.
 
 ## Commands
 
@@ -52,7 +54,7 @@ station fact carries a public source link.
 pnpm dev                 # http://localhost:4321
 pnpm lint && pnpm check && pnpm test
 pnpm build               # static output in dist/
-pnpm test:dist           # guard the build: no fetch/WebSocket/backend, assets served locally
+pnpm test:dist           # guard the build: no fetch/WebSocket/backend, assets served locally; local and hosted mode
 pnpm e2e                 # Playwright; previews dist/ on :4331 (PW_MOCK_PORT=<port> to change it)
 pnpm sync:upstream       # copy design tokens and logos from the sibling repos
 pnpm sync:upstream:check # fail when a copy differs from its source (runs in CI)
