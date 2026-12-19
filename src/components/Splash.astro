@@ -14,9 +14,20 @@ import T from './T.astro';
   aria-busy="true"
 >
   <div class="stage">
-    <div class="player" aria-hidden="true">
-      <canvas width="480" height="480"></canvas>
-    </div>
+    <!-- The project mark: the outlines of src/assets/brand/logo-*.png (generated in assets), rounded to 0.1. -->
+    <svg class="mark" viewBox="0 0 683 122" aria-hidden="true">
+      <path
+        class="train"
+        fill-rule="evenodd"
+        d="M30 0H90c16.6 0 30 13.4 30 30V116c0 3.3-2.7 6-6 6H6c-3.3 0-6-2.7-6-6V30c0-16.6 13.4-30 30-30zM33 10H87c1.7 0 3 1.3 3 3V17c0 1.7-1.3 3-3 3H33c-1.7 0-3-1.3-3-3V13c0-1.7 1.3-3 3-3zM24 26H96c6.6 0 12 5.4 12 12V66c0 3.3-2.7 6-6 6H18c-3.3 0-6-2.7-6-6V38c0-6.6 5.4-12 12-12zM17 92H31c1.7 0 3 1.3 3 3V98c0 1.7-1.3 3-3 3H17c-1.7 0-3-1.3-3-3V95c0-1.7 1.3-3 3-3zM89 92H103c1.7 0 3 1.3 3 3V98c0 1.7-1.3 3-3 3H89c-1.7 0-3-1.3-3-3V95c0-1.7 1.3-3 3-3z"
+      ></path>
+      <path
+        class="word"
+        fill-rule="evenodd"
+        d="M164.1 92H151.6V23.4H172.1l10.8 38.2c.6 2.1 1.2 4.4 1.8 6.9c.6 2.6 1.1 4.7 1.4 6.4H186.9c.2-1.5 .5-3.4 1-5.9c.5-2.5 1.1-5 1.8-7.5l10.8-38.1H220.8V92H207.8V57.3c0-3.1 0-6.1 .1-9.2c.1-3.1 .2-5.7 .3-7.9c0-2.2 .1-3.5 .1-3.9H207.5c-.1 .6-.5 1.9-1 3.9c-.5 2-1.1 4.2-1.7 6.5c-.6 2.3-1.1 4.3-1.6 6l-11.3 39.3H179.9l-11.3-39.2c-.4-1.4-.8-3.1-1.4-5c-.4-2-1-4-1.4-6.1c-.6-2.1-1-3.9-1.4-5.4H163.6c.1 1.8 .1 3.9 .2 6.5c.1 2.4 .1 5 .2 7.6c.1 2.5 .1 4.8 .1 6.9zM249 92H236V23.4H272.1c7.6 0 13.3 1.9 17 5.7c3.7 3.9 5.6 9.1 5.6 15.6c0 4.5-1 8.4-3 11.8c-2 3.5-4.9 6.1-8.8 7.8l14.2 27.7H282.9l-12.6-25.5H249zM249 34.5V55.6H271.1c3.3 0 5.9-1 7.7-2.9c1.8-1.9 2.7-4.6 2.7-8c0-3.3-.9-5.8-2.6-7.6c-1.8-1.7-4.4-2.6-7.8-2.6zM335.5 92H322.5V34.6H300.6V23.4H357.5V34.6H335.5zM389 93.2c-7.9 0-14-1.9-18.2-5.6c-4.3-3.7-6.4-8.7-6.4-15V71.1H376.8V72.9c0 3.3 1 5.9 3.1 7.6c2.1 1.8 5 2.7 8.7 2.7c3.5 0 6.4-.8 8.5-2.5c2.1-1.7 3.2-4.3 3.2-8c0-2.9-.6-5-1.7-6.5c-1.2-1.5-2.7-2.6-4.7-3.2c-1.8-.6-3.9-.9-6.1-.9H382.1V52.1H388.1c2.9 0 5.5-.9 7.6-2.6c2.1-1.6 3.2-4.2 3.2-7.7c0-3.4-1-5.8-2.8-7.3c-2-1.5-4.4-2.3-7.3-2.3c-3.1 0-5.7 .8-7.6 2.4c-1.9 1.6-2.9 4-2.9 7.3V43.5H365.9V41c0-3.8 1-7.1 2.9-9.9c1.9-2.9 4.6-5.1 8.1-6.6c3.4-1.5 7.3-2.3 11.7-2.3c6.8 0 12.3 1.6 16.5 4.8c4.3 3.2 6.4 7.9 6.4 14c0 4.1-1.1 7.3-3.1 9.6c-2.2 2.4-4.8 4.3-7.9 5.8V56.8c3.5 1.1 6.5 3 8.9 5.8c2.3 2.8 3.5 6.5 3.5 11c0 4.1-1 7.6-3 10.5c-2.1 2.9-4.9 5.2-8.5 6.7c-3.6 1.6-7.7 2.4-12.4 2.4zM452.7 92H425.2V23.4H452.7c10.3 0 18.4 2.8 24.4 8.4c5.8 5.5 8.8 14.2 8.8 25.9c0 11.7-3 20.4-8.8 26c-6 5.5-14.1 8.3-24.4 8.3zM438.2 34.5V80.9H452.7c6.4 0 11.3-1.9 14.7-5.6c3.4-3.6 5.1-9.2 5.1-16.5V56.7c0-7.4-1.7-12.9-5.1-16.7c-3.4-3.6-8.3-5.5-14.7-5.5zM543.6 93.2c-5.1 0-9.8-.8-14.1-2.3c-4.4-1.5-7.9-3.9-10.6-6.9c-2.7-3.2-4-7.1-4-11.9c0-.4 0-.8 .1-1.2c0-.4 0-.7 0-.9H528.1c0 .1 0 .4-.1 .8c0 .3 0 .6 0 .9c0 3.3 1.4 5.8 4.2 7.7c2.9 1.9 6.8 2.8 11.7 2.8c5.5 0 9.5-.8 12-2.4c2.4-1.5 3.6-3.6 3.6-6.1c0-2.2-.8-4-2.3-5.4c-1.5-1.3-3.6-2.5-6.2-3.3c-2.5-1-5.3-1.8-8.4-2.6c-3-.8-6-1.7-9.1-2.6c-3.1-1-5.9-2.3-8.5-3.8c-2.5-1.5-4.6-3.4-6.1-5.8c-1.5-2.4-2.3-5.4-2.3-9c0-4.3 1.2-7.9 3.6-10.7c2.4-2.8 5.7-4.9 9.8-6.3c4.2-1.3 8.9-2 14.1-2c4.9 0 9.4 .7 13.4 2.1c4.1 1.4 7.3 3.6 9.7 6.5c2.5 2.8 3.7 6.6 3.7 11.3V43.3H558V42.3c0-2.9-1.3-5.1-3.9-6.7c-2.5-1.6-5.9-2.4-10.1-2.4c-4.5 0-8 .6-10.5 1.9c-2.5 1.3-3.8 3.1-3.8 5.5c0 1.9 .8 3.5 2.3 4.7c1.5 1.2 3.6 2.2 6.1 3.1c2.6 .9 5.4 1.7 8.5 2.5c3.1 .7 6.1 1.6 9.2 2.6c3 .9 5.8 2.2 8.3 3.7c2.6 1.5 4.7 3.5 6.2 5.8c1.5 2.4 2.3 5.4 2.3 8.9c0 5.1-1.2 9.3-3.7 12.4c-2.5 3.1-6 5.4-10.4 6.8c-4.3 1.4-9.3 2.1-14.9 2.1zM595.8 31.3H583.6V19.7H595.8zM595.8 92H583.6V39.4H595.8zM621 92H608.8V39.4H619l1 7H620.7c1.7-2.4 3.8-4.4 6.3-5.9c2.5-1.5 5.4-2.3 8.9-2.3c3.1 0 5.8 .6 8.2 1.9c2.4 1.3 4.3 3.4 5.6 6.3H650.4c1.7-2.3 3.8-4.3 6.5-5.9c2.7-1.5 5.8-2.3 9.3-2.3c3.1 0 5.9 .6 8.3 1.7c2.4 1.1 4.3 3 5.7 5.6c1.4 2.6 2.1 6.1 2.1 10.4V92H670.1V58.4c0-3.6-.7-6.1-2.2-7.4c-1.5-1.4-3.5-2.1-6-2.1c-2.9 0-5.3 1.2-7.3 3.5c-1.9 2.3-2.9 5.3-2.9 9V92H639.5V58.4c0-3.6-.7-6.1-2.3-7.4c-1.4-1.4-3.4-2.1-5.9-2.1c-2.9 0-5.3 1.2-7.3 3.5c-2 2.3-3 5.3-3 9z"
+      ></path>
+      <path class="line" d="M155.6 106H678.3c2.2 0 4 1.8 4 4c0 2.2-1.8 4-4 4H155.6c-2.2 0-4-1.8-4-4c0-2.2 1.8-4 4-4z"></path>
+    </svg>
     <button type="button" class="skip"><T k="splash.skip" /></button>
   </div>
   <div class="bar">
@@ -25,9 +36,7 @@ import T from './T.astro';
 </div>
 
 <style is:global>
-  html.splash-seen .splash {
-    display: none;
-  }
+  /* Decision 168: 1.2 s in all (1 s + the fade), in CSS alone, so it also ends when the script never runs. */
   .splash {
     position: fixed;
     inset: 0;
@@ -36,18 +45,21 @@ import T from './T.astro';
     flex-direction: column;
     background: var(--bg);
     color: var(--text);
-    opacity: 1;
-    transition: opacity var(--dur-base) var(--ease-exit);
-    animation: splash-fallback 0s linear 3.2s forwards;
+    animation: splash-out var(--dur-base) var(--ease-exit) 1s forwards;
   }
-  @keyframes splash-fallback {
-    to {
-      visibility: hidden;
-      pointer-events: none;
+  html.splash-seen .splash {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .splash {
+      display: none;
     }
   }
-  .splash.splash-out {
-    opacity: 0;
+  @keyframes splash-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
   }
   .splash .stage {
     position: relative;
@@ -56,11 +68,41 @@ import T from './T.astro';
     align-items: center;
     justify-content: center;
   }
-  .splash .player,
-  .splash canvas {
-    width: 240px;
-    height: 240px;
-    display: block;
+  .splash .mark {
+    width: min(320px, 72vw);
+    overflow: visible;
+    fill: currentColor;
+  }
+  .splash .train {
+    animation: splash-train 400ms var(--ease-enter) backwards;
+  }
+  .splash .word {
+    animation: splash-word 480ms var(--ease-standard) 160ms backwards;
+  }
+  .splash .line {
+    fill: var(--accent);
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: splash-line 480ms var(--ease-standard) 320ms backwards;
+  }
+  @keyframes splash-train {
+    from {
+      opacity: 0;
+      transform: translateX(-120px);
+    }
+  }
+  @keyframes splash-word {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes splash-line {
+    from {
+      transform: scaleX(0);
+    }
   }
   .splash .skip {
     position: absolute;
@@ -81,35 +123,27 @@ import T from './T.astro';
 </style>
 
 <script>
-  import { DotLottie } from '@lottiefiles/dotlottie-web';
-  import wasmUrl from '@lottiefiles/dotlottie-web/dotlottie-player.wasm?url';
   import { markSplashSeen } from '../splash/gate';
-  import {
-    INTRO,
-    OUTRO,
-    REDUCED_MOTION_FRAME,
-    SPLASH_HARD_CAP_MS,
-    SPLASH_REDUCED_MS,
-  } from '../splash/markers';
 
   const SKIP_KEYS = new Set(['Escape', 'Enter', ' ']);
 
   function run(root: HTMLElement): void {
-    const canvas = root.querySelector('canvas');
-    const theme = document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let player: DotLottie | null = null;
-    let ready = false;
-    let phase: 'intro' | 'outro' = 'intro';
-    let done = false;
-    let cap = 0;
+    // The fade-out; none when the splash is not shown (seen this session, or reduced motion).
+    const [exit] = root.getAnimations();
+    if (!exit) return;
     const behind = [...document.body.children].filter((el): el is HTMLElement => el !== root && el instanceof HTMLElement);
     for (const el of behind) el.inert = true;
 
-    function finish(instant = false): void {
-      if (done) return;
-      done = true;
-      clearTimeout(cap);
+    const skip = () => {
+      const fadeAt = exit.effect!.getTiming().delay!;
+      if (Number(exit.currentTime) < fadeAt) exit.currentTime = fadeAt;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (!SKIP_KEYS.has(e.key)) return;
+      e.preventDefault();
+      skip();
+    };
+    const end = () => {
       removeEventListener('keydown', onKey);
       let storage: Storage | null = null;
       try {
@@ -119,67 +153,14 @@ import T from './T.astro';
       }
       markSplashSeen(storage);
       for (const el of behind) el.inert = false;
-      root.removeAttribute('aria-busy');
-      const active = document.activeElement;
-      if (active instanceof HTMLElement && root.contains(active)) active.blur();
-      root.classList.add('splash-out');
-      // A computed transition-duration is always in seconds; the raw custom property keeps whatever unit the minifier wrote.
-      const ms = parseFloat(getComputedStyle(root).transitionDuration) * 1000;
-      setTimeout(() => {
-        root.remove();
-        player?.destroy();
-        player = null;
-      }, instant ? 0 : ms);
-    }
-
-    function playOutro(): void {
-      if (!player) return;
-      phase = 'outro';
-      player.setSegment(OUTRO[0], OUTRO[1]);
-      player.play();
-    }
-
-    function skip(): void {
-      if (reduced || !player || !ready) return finish();
-      if (phase === 'intro') playOutro();
-    }
-
-    function onKey(e: KeyboardEvent): void {
-      if (SKIP_KEYS.has(e.key)) {
-        e.preventDefault();
-        skip();
-      }
-    }
-
-    cap = window.setTimeout(() => finish(true), reduced ? SPLASH_REDUCED_MS : SPLASH_HARD_CAP_MS);
+      root.remove();
+    };
     addEventListener('keydown', onKey);
     root.addEventListener('click', skip);
-
-    try {
-      DotLottie.setWasmUrl(wasmUrl);
-      player = new DotLottie({
-        canvas: canvas!,
-        src: `${import.meta.env.BASE_URL}splash-${theme}.lottie`,
-        autoplay: !reduced,
-        loop: false,
-        ...(reduced ? {} : { segment: [INTRO[0], INTRO[1]] as [number, number] }),
-      });
-      player.addEventListener('load', () => {
-        ready = true;
-        if (reduced) player?.setFrame(REDUCED_MOTION_FRAME);
-        root.dataset.ready = '';
-      });
-      player.addEventListener('complete', () => {
-        if (reduced) return;
-        if (phase === 'intro') playOutro();
-        else finish();
-      });
-      player.addEventListener('loadError', () => finish(true));
-    } catch {
-      finish();
-    }
+    // Rejects when the animation is cancelled (reduced motion switched on meanwhile): end as well.
+    exit.finished.then(end, end);
   }
 
   const splash = document.querySelector<HTMLElement>('.splash');
-  if (splash && !document.documentElement.classList.contains('splash-seen')) run(splash);
+  if (splash) run(splash);
 </script>

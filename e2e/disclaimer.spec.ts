@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { DISCLAIMER_EN, DISCLAIMER_ID, openTools, pick, setLang, skipSplash, VIEWPORTS } from './helpers';
+import { DISCLAIMER_EN, DISCLAIMER_ID, holdSplash, openTools, pick, setLang, skipSplash, VIEWPORTS } from './helpers';
 
 for (const viewport of VIEWPORTS) {
   for (const lang of ['id', 'en'] as const) {
@@ -107,6 +107,7 @@ for (const lang of ['id', 'en'] as const) {
 
 for (const viewport of VIEWPORTS) {
   test(`splash shows the ID disclaimer only in ID ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await holdSplash(page);
     await page.setViewportSize(viewport);
     await page.goto('/');
     const splash = page.locator('.splash');
@@ -116,6 +117,7 @@ for (const viewport of VIEWPORTS) {
   });
 
   test(`splash shows EN disclaimer only in EN ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await holdSplash(page);
     await page.setViewportSize(viewport);
     await setLang(page, 'en');
     await page.goto('/');

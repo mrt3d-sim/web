@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { markSplashSeen, splashSeen } from '../src/splash/gate';
-import {
-  INTRO,
-  OUTRO,
-  REDUCED_MOTION_FRAME,
-  SPLASH_HARD_CAP_MS,
-  SPLASH_REDUCED_MS,
-} from '../src/splash/markers';
 
 const throwing = {
   getItem: () => {
@@ -35,15 +28,5 @@ describe('splash gate', () => {
     expect(calls).toEqual([['splashSeen', '1']]);
     expect(() => markSplashSeen(throwing)).not.toThrow();
     expect(() => markSplashSeen(null)).not.toThrow();
-  });
-});
-
-describe('splash markers', () => {
-  it('match the upstream manifest values', () => {
-    expect(INTRO).toEqual([0, 72]);
-    expect(OUTRO).toEqual([120, 135]);
-    expect(REDUCED_MOTION_FRAME).toBe(72);
-    expect(SPLASH_HARD_CAP_MS).toBe(3000);
-    expect(SPLASH_REDUCED_MS).toBe(1500);
   });
 });

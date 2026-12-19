@@ -1,88 +1,86 @@
-import type { Locator } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-
-const frame = (canvas: Locator) => canvas.screenshot().then((b) => b.toString('base64'));
+import { holdSplash } from './helpers';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-test('plays via local wasm, animates, ends within 3.5 s of navigation', async ({ page, baseURL }) => {
-  const wasm: number[] = [];
-  page.on('response', (r) => {
-    const u = new URL(r.url());
-    if (u.origin === baseURL && u.pathname.endsWith('.wasm')) wasm.push(r.status());
+test('ends 1.2 s after it starts, fetches nothing and shifts nothing', async ({ page }) => {
+  const fetched: string[] = [];
+  page.on('request', (r) => {
+    if (/lottie|\.wasm/.test(r.url())) fetched.push(r.url());
   });
   await page.addInitScript(() => {
-    let present = false;
-    const seen = () => {
-      if (document.querySelector('.splash')) {
-        present = true;
-        return;
-      }
-      if (!present) return;
-      (window as unknown as { __gone?: number }).__gone ??= performance.now();
-    };
-    new MutationObserver(seen).observe(document, { childList: true, subtree: true });
+    const w = window as unknown as { __splash: { ends: number[]; shift: number } };
+    w.__splash = { ends: [], shift: 0 };
+    document.addEventListener('animationstart', (e) => {
+      if (e.animationName !== 'splash-train') return;
+      w.__splash.ends = document.querySelector('.splash')!.getAnimations({ subtree: true }).map((a) => Number(a.effect!.getComputedTiming().endTime));
+    });
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) w.__splash.shift += (e as unknown as { value: number }).value;
+    }).observe({ type: 'layout-shift', buffered: true });
   });
   await page.goto('/');
-  const splash = page.locator('.splash');
-  await expect(splash).toBeVisible();
-  await expect(splash).toHaveAttribute('role', 'region');
-  await expect(splash).toHaveAttribute('aria-label', 'Memuat');
-  const canvas = splash.locator('canvas');
-  await expect(canvas).toBeVisible();
-  const box = await canvas.boundingBox();
-  expect(box!.width).toBeGreaterThan(0);
-  const first = await frame(canvas);
-  await expect.poll(() => frame(canvas), { timeout: 2000, intervals: [100] }).not.toBe(first);
-  await expect(splash).toHaveCount(0, { timeout: 3500 });
-  const gone = await page.evaluate(() => (window as unknown as { __gone?: number }).__gone);
-  expect(gone).toBeGreaterThan(0);
-  expect(gone).toBeLessThanOrEqual(3500);
+  await expect(page.locator('.splash')).toHaveCount(0, { timeout: 3500 });
+  // The timeline on the animations' own clock, so a busy machine cannot change the result.
+  const { ends, shift } = await page.evaluate(() => (window as unknown as { __splash: { ends: number[]; shift: number } }).__splash);
+  expect(ends).toHaveLength(4);
+  expect(Math.max(...ends)).toBe(1200);
+  expect(shift).toBeLessThan(0.01);
   await expect(page.locator('header')).toBeVisible();
-  expect(wasm.length).toBeGreaterThan(0);
-  expect(wasm.every((s) => s === 200)).toBe(true);
+  expect(fetched).toEqual([]);
 });
 
-for (const [theme, stored, os, ground] of [
-  ['light', 'light', 'dark', 'rgb(242, 244, 243)'],
-  ['dark', 'dark', 'light', 'rgb(16, 21, 20)'],
-  ['dark', 'system', 'dark', 'rgb(16, 21, 20)'],
+test('the mark sits in a labelled region', async ({ page }) => {
+  await holdSplash(page);
+  await page.goto('/');
+  const splash = page.locator('.splash');
+  await expect(splash).toHaveAttribute('role', 'region');
+  await expect(splash).toHaveAttribute('aria-label', 'Memuat');
+  await expect(splash.locator('.mark')).toBeVisible();
+  await expect(splash.locator('.mark path')).toHaveCount(3);
+});
+
+for (const [theme, stored, os, ground, ink, accent] of [
+  ['light', 'light', 'dark', 'rgb(242, 244, 243)', 'rgb(22, 28, 27)', 'rgb(8, 106, 113)'],
+  ['dark', 'dark', 'light', 'rgb(16, 21, 20)', 'rgb(229, 236, 233)', 'rgb(91, 196, 201)'],
+  ['dark', 'system', 'dark', 'rgb(16, 21, 20)', 'rgb(229, 236, 233)', 'rgb(91, 196, 201)'],
 ] as const) {
-  test(`splash uses the ${theme} variant and ground for ${stored} on a ${os} OS`, async ({ page }) => {
+  test(`splash uses the ${theme} ground and mark colours for ${stored} on a ${os} OS`, async ({ page }) => {
+    await holdSplash(page);
     await page.emulateMedia({ colorScheme: os });
     await page.addInitScript((t) => localStorage.setItem('theme', t), stored);
-    const lottie = page.waitForRequest(/splash-\w+\.lottie$/);
     await page.goto('/');
-    await expect(page.locator('.splash')).toHaveCSS('background-color', ground);
-    expect((await lottie).url()).toMatch(new RegExp(`splash-${theme}\\.lottie$`));
+    const colours = await page.evaluate(() =>
+      [['.splash', 'backgroundColor'], ['.splash .train', 'fill'], ['.splash .word', 'fill'], ['.splash .line', 'fill']].map(
+        ([sel, prop]) => getComputedStyle(document.querySelector(sel!)!)[prop as 'fill'],
+      ),
+    );
+    expect(colours).toEqual([ground, ink, ink, accent]);
   });
 }
 
 test('Escape skips the splash', async ({ page }) => {
+  await holdSplash(page);
   await page.goto('/');
   await expect(page.locator('.splash')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('.splash')).toHaveCount(0, { timeout: 2500 });
 });
 
-test('fades out over its transition time before it is removed', async ({ page }) => {
-  await page.addInitScript(() => {
-    const w = window as unknown as { __fade: { from?: number; to?: number } };
-    w.__fade = {};
-    new MutationObserver(() => {
-      if (document.querySelector('.splash-out')) w.__fade.from ??= performance.now();
-      else if (w.__fade.from) w.__fade.to ??= performance.now();
-    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
-  });
+test('a skip goes straight to the fade', async ({ page }) => {
+  await holdSplash(page);
   await page.goto('/');
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.splash')).toHaveCount(0, { timeout: 2500 });
-  const { from, to } = await page.evaluate(() => (window as unknown as { __fade: { from: number; to: number } }).__fade);
-  expect(to - from).toBeGreaterThanOrEqual(190);
+  const at = await page.evaluate(() => {
+    const [exit] = document.querySelector('.splash')!.getAnimations();
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    return exit!.currentTime as number;
+  });
+  expect(at).toBe(60_000);
 });
 
 for (const width of [390, 320, 1280]) {
   test(`skip button stays above the disclaimer at ${width} px`, async ({ page }) => {
+    await holdSplash(page);
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
     const gap = await page.evaluate(
@@ -93,6 +91,7 @@ for (const width of [390, 320, 1280]) {
 }
 
 test('page behind the splash is inert until it ends', async ({ page }) => {
+  await holdSplash(page);
   await page.goto('/');
   await expect(page.locator('.splash')).toBeVisible();
   for (const sel of ['main', 'header', 'footer']) await expect(page.locator(sel)).toHaveAttribute('inert', '');
@@ -102,12 +101,14 @@ test('page behind the splash is inert until it ends', async ({ page }) => {
 });
 
 test('Lewati button skips the splash', async ({ page }) => {
+  await holdSplash(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Lewati' }).click();
   await expect(page.locator('.splash')).toHaveCount(0, { timeout: 2500 });
 });
 
 test('Skip button is English in EN mode', async ({ page }) => {
+  await holdSplash(page);
   await page.addInitScript(() => localStorage.setItem('lang', 'en'));
   await page.goto('/');
   await expect(page.locator('.splash')).toHaveAttribute('aria-label', 'Loading');
@@ -116,6 +117,7 @@ test('Skip button is English in EN mode', async ({ page }) => {
 });
 
 test('not shown again in the same session', async ({ page }) => {
+  await holdSplash(page);
   await page.goto('/');
   await page.keyboard.press('Escape');
   await expect(page.locator('.splash')).toHaveCount(0, { timeout: 2500 });
@@ -124,14 +126,9 @@ test('not shown again in the same session', async ({ page }) => {
   await expect(page.locator('.splash')).toBeHidden();
 });
 
-test('missing lottie file still dismisses within 3.5 s', async ({ page }) => {
-  await page.route('**/splash-*.lottie', (r) => r.fulfill({ status: 404 }));
-  await page.goto('/');
-  await expect(page.locator('.splash')).toHaveCount(0, { timeout: 3500 });
-});
-
-test('splash script failing to load still dismisses within 3.5 s', async ({ page }) => {
-  await page.route('**/_astro/*.js', (r) => r.abort());
+test('ends in CSS alone when the script cannot drive it', async ({ page }) => {
+  // The page script is inline, so it cannot fail to load; without animations to read it leaves the splash alone.
+  await page.addInitScript(() => (Element.prototype.getAnimations = () => []));
   await page.goto('/');
   await expect(page.locator('.splash')).toBeHidden({ timeout: 3500 });
   await expect(page.locator('header')).toBeVisible();
@@ -139,34 +136,14 @@ test('splash script failing to load still dismisses within 3.5 s', async ({ page
   await expect(page.getByRole('button', { name: 'Bahasa: Bahasa Indonesia' })).toBeVisible();
 });
 
-test('stalled lottie request still dismisses within 3.5 s', async ({ page }) => {
-  await page.route('**/splash-*.lottie', () => new Promise(() => {}));
-  await page.goto('/');
-  await expect(page.locator('.splash')).toBeHidden({ timeout: 3500 });
-});
-
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('static frame, then dismisses', async ({ page }) => {
+  test('no splash at all: the page is there at once', async ({ page }) => {
     await page.goto('/');
-    const splash = page.locator('.splash');
-    const canvas = splash.locator('canvas');
-    await expect(canvas).toBeVisible();
-    // The static frame is set when the player has loaded, which takes longer on a busy machine.
-    await expect(splash).toHaveAttribute('data-ready', '');
-    await page.waitForTimeout(300);
-    const first = await frame(canvas);
-    let same = true;
-    const until = Date.now() + 700;
-    // A late load leaves less of the 1.5 s cap: sample until the splash starts to leave (`splash-out`, no fade here).
-    const staying = () => splash.evaluate((el) => !el.classList.contains('splash-out')).catch(() => false);
-    while (Date.now() < until && (await staying())) {
-      const next = await frame(canvas).catch(() => first);
-      if (next !== first && (await staying())) same = false;
-    }
-    expect(same).toBe(true);
-    await expect(splash).toHaveCount(0, { timeout: 3000 });
+    await expect(page.locator('.splash')).toBeHidden();
+    await expect(page.locator('main')).not.toHaveAttribute('inert');
+    await expect(page.getByTestId('disclaimer')).toBeInViewport({ ratio: 1 });
   });
 });
 

@@ -40,9 +40,10 @@ describe('dist output (WEB-07, NFR-17)', () => {
     }
   });
 
-  it('ships the splash and the wasm locally', () => {
-    for (const theme of ['light', 'dark']) expect(existsSync(join(DIST, `splash-${theme}.lottie`)), theme).toBe(true);
-    expect(files.some((f) => f.endsWith('.wasm'))).toBe(true);
+  it('has the splash inline: no player, no wasm, no reference to the lottie files (decision 168)', () => {
+    expect(index).toMatch(/class="splash"[\s\S]*<svg class="mark"/);
+    expect(files.filter((f) => f.endsWith('.wasm'))).toEqual([]);
+    for (const f of own) expect(read(f), f).not.toMatch(/lottie/i);
   });
 
   it('has a 404 page with the disclaimers and a way home, served by httpd', () => {
