@@ -18,9 +18,12 @@ const link = (key: string, target: object, visible = true) => ({ key, label: { i
 const card = (...args: Parameters<typeof link>) => ({ ...link(...args), description: { id: 'Keterangan', en: 'Description' } });
 const group = (key: string, links: object[], visible = true) => ({ key, title: { id: `${key} id`, en: `${key} en` }, links, visible });
 
+const LOCAL_ONLY = ['hero.local', 'links.note', 'links.howToRun', 'links.localHint'] as const;
+
 /** The released texts and facts with lists of our own, so a publish cannot change what is tested. */
 const edited = {
   ...bundle,
+  texts: { ...bundle.texts, ...Object.fromEntries(LOCAL_ONLY.map((key) => [key, { id: `local-only ${key} id`, en: `local-only ${key} en` }])) },
   navbar: [link('a', { app: 'cms' }), link('hidden-nav', { app: 'viewer' }, false), link('b', { href: '/#facts' }), link('c', { app: 'dashboard' })],
   story_order: ['dashboard', 'clock', 'view', 'incident'],
   app_links: [card('hidden-card', { app: 'viewer' }, false), card('d', { app: 'api-docs' }), card('e', { href: 'https://example.test/x' }), card('f', { app: 'viewer' })],
@@ -62,22 +65,22 @@ beforeAll(() => {
 afterAll(() => rmSync(dir, { recursive: true }));
 
 const between = (page: string, start: string, end: string) => page.slice(page.indexOf(start), page.indexOf(end, page.indexOf(start)));
-const hrefs = (html: string) => [...html.matchAll(/<a [^>]*?href="([^"]*)"/g)].map((m) => m[1]!);
+/** Texts as a visitor reads them: Astro escapes `&`, quotes and `<`. */
+const decode = (html: string) =>
+  html.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code))).replace(/&(quot|lt|gt|amp);/g, (_, name: string) => ({ quot: '"', lt: '<', gt: '>', amp: '&' })[name]!);
+const hrefs = (html: string) => [...html.matchAll(/<a [^>]*?href="([^"]*)"/g)].map((m) => decode(m[1]!));
 const nav = (page: string) => between(page, '<nav class="app-nav"', '</nav>');
 const cards = (page: string) => between(page, '<ul class="cards"', '</ul>');
 const footer = (page: string) => between(page, '<footer', '</footer>');
 
 describe('texts about a local computer (WEB-11, decision 256)', () => {
-  const keys = ['hero.local', 'links.note', 'links.localHint'] as const;
-
   it('are in the page in local mode', () => {
-    for (const key of keys) for (const lang of ['id', 'en'] as const) expect(local[0], key).toContain(bundle.texts[key][lang]);
+    for (const key of LOCAL_ONLY) for (const lang of ['id', 'en'] as const) expect(decode(local[0]!), key).toContain(bundle.texts[key][lang]);
   });
 
   it('are not in any page in hosted mode, nor is their link', () => {
     for (const page of hosted) {
-      for (const key of [...keys, 'links.howToRun'] as const) for (const lang of ['id', 'en'] as const) expect(page, key).not.toContain(bundle.texts[key][lang]);
-      expect(page).not.toMatch(/lokal|\blocal (?:machine|app)|panel-hint"/i);
+      expect(page).not.toMatch(/local-only|panel-hint"/);
       expect(hrefs(page).filter((h) => /localhost|127\.0\.0\.1|\[::1\]/.test(h))).toEqual([]);
     }
   });

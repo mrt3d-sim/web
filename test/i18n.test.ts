@@ -87,9 +87,9 @@ describe('typography and glossary (DESIGN "Typography", "Copy")', () => {
 });
 
 describe('t', () => {
-  it('returns the title per language', () => {
-    expect(t('id', 'meta.title')).toBe('Simulasi Stasiun 3D');
-    expect(t('en', 'meta.title')).toBe('3D Station Simulation');
+  it('returns the text per language', () => {
+    expect(t('id', 'theme.dark')).toBe('Gelap');
+    expect(t('en', 'theme.dark')).toBe('Dark');
   });
 
   it('reads content keys from the bundle', () => {

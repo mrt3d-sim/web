@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { navbar } from '../src/content/content';
+import { carryPrefs, linkAttrs, readLinks } from '../src/config/links';
+import { app_links, footer, type LinkTarget, navbar, story_order } from '../src/content/content';
 import { STATION } from '../src/data/station-facts';
 import { t } from '../src/i18n/catalog';
+import type { Lang } from '../src/i18n/lang';
 import { openTools, pick, setLang, skipSplash } from './helpers';
 
 test.beforeEach(async ({ page }) => {
@@ -15,18 +17,21 @@ test('all landing sections are present', async ({ page }) => {
   }
 });
 
-test('app links use the local defaults and open in the same tab', async ({ page }) => {
-  const expected = {
-    'link-dashboard': 'http://localhost:5173',
-    'link-viewer': 'http://localhost:5174',
-    'link-api-docs': 'http://localhost:4322',
-    'link-cms': 'http://localhost:8082',
-  };
-  for (const [testid, href] of Object.entries(expected)) {
-    const link = page.getByTestId(testid);
-    // Decision 144: the link carries the current theme and language.
-    await expect(link).toHaveAttribute('href', `${href}/?theme=system&lang=id`);
-    await expect(link).not.toHaveAttribute('target', /.+/);
+// What is listed, its order and its words are content; a publish changes them without a change here.
+const apps = readLinks({});
+const shown = <T extends { visible: boolean }>(list: readonly T[]) => list.filter((l) => l.visible);
+/** Decision 144: an app link carries the current theme and language. */
+const expectedHref = (target: LinkTarget, lang: Lang) =>
+  'app' in target ? carryPrefs(apps[target.app], 'system', lang) : linkAttrs(target, apps, '/').href;
+
+test('app cards are the visible ones of the bundle, in its order, and open in the same tab', async ({ page }) => {
+  const cards = page.locator('#links .card');
+  await expect(cards).toHaveCount(shown(app_links).length);
+  for (const [i, card] of shown(app_links).entries()) {
+    await expect(cards.nth(i)).toHaveAttribute('href', expectedHref(card.target, 'id'));
+    await expect(cards.nth(i)).not.toHaveAttribute('target', /.+/);
+    await expect(cards.nth(i).locator('.name')).toHaveText(card.label.id, { useInnerText: true });
+    await expect(cards.nth(i).locator('.desc')).toHaveText(card.description.id, { useInnerText: true });
   }
 });
 
@@ -35,16 +40,17 @@ test('the first app card is the only prominent one', async ({ page }) => {
   await expect(page.locator('#links .card').first()).toHaveCSS('background-color', 'rgb(8, 106, 113)');
 });
 
-test('footer links the apps, the source repo and the licences', async ({ page }) => {
-  const footer = page.locator('footer');
-  for (const href of ['http://localhost:5174', 'http://localhost:5173', 'http://localhost:4322', 'http://localhost:8082']) {
-    await expect(footer.locator(`a[href^="${href}/?"]`)).toHaveCount(1);
-  }
-  await expect(footer.getByRole('link', { name: 'Kode sumber' })).toHaveAttribute('href', 'https://github.com/mrt3d-sim/web');
-  await expect(footer.getByRole('link', { name: /Lisensi/ })).toHaveAttribute('href', /\/blob\/main\/README\.md#licence$/);
-  for (const [lang, credit] of [['Bahasa Indonesia', 'Dibuat oleh'], ['English', 'Built by']] as const) {
-    await pick(page, 'lang', lang);
-    await expect(footer.getByRole('link', { name: `${credit} Dida Patria · github.com/didapatria` })).toHaveAttribute('href', 'https://github.com/didapatria');
+test('footer shows the visible groups and links of the bundle, in both languages', async ({ page }) => {
+  const groups = shown(footer.groups)
+    .map((g) => ({ ...g, links: shown(g.links) }))
+    .filter((g) => g.links.length > 0);
+  const links = groups.flatMap((g) => g.links);
+  for (const [lang, name] of [['id', 'Bahasa Indonesia'], ['en', 'English']] as const) {
+    await pick(page, 'lang', name);
+    await expect(page.locator('footer .note')).toHaveText(footer.note[lang], { useInnerText: true });
+    expect(await page.locator('footer nav').evaluateAll((navs) => navs.map((n) => n.ariaLabel))).toEqual(groups.map((g) => g.title[lang]));
+    await expect(page.locator('footer a')).toHaveText(links.map((l) => l.label[lang]), { useInnerText: true });
+    expect(await page.locator('footer a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(links.map((l) => expectedHref(l.target, lang)));
   }
 });
 
@@ -107,15 +113,15 @@ test('in-page links land below the sticky header', async ({ page }) => {
 test('hero: primary action opens the 3D view, media labelled as simulation', async ({ page }) => {
   await expect(page.getByTestId('hero-viewer')).toHaveAttribute('href', 'http://localhost:5174/?theme=system&lang=id');
   await expect(page.getByTestId('hero-viewer')).toHaveText(t('id', 'hero.primary'), { useInnerText: true });
-  await expect(page.locator('.hero .sim-chip')).toHaveText(/simulasi/i, { useInnerText: true });
+  await expect(page.locator('.hero .sim-chip')).toHaveText(t('id', 'hero.chip'), { useInnerText: true });
   await expect(page.locator('.hero img:visible')).toHaveAttribute('alt', t('id', 'hero.still.alt'));
   await pick(page, 'lang', 'English');
   await expect(page.getByTestId('hero-viewer')).toHaveText(t('en', 'hero.primary'), { useInnerText: true });
   await expect(page.locator('.hero img:visible')).toHaveAttribute('alt', t('en', 'hero.still.alt'));
 });
 
-test('story: four chapters, the clock shows WIB time', async ({ page }) => {
-  await expect(page.locator('#what .chapter')).toHaveCount(4);
+test('story: the chapters in the order of the bundle, the clock shows WIB time', async ({ page }) => {
+  expect(await page.locator('#what .chapter').evaluateAll((all) => all.map((c) => c.getAttribute('aria-labelledby')))).toEqual(story_order.map((id) => `story-${id}`));
   await expect(page.locator('[data-wib-clock] time')).toHaveText(/^\d{2}\.\d{2}\.\d{2}$/);
   await pick(page, 'lang', 'English');
   await expect(page.locator('[data-wib-clock] time')).toHaveText(/^\d{2}:\d{2}:\d{2}$/);
@@ -200,7 +206,7 @@ test('English changes section titles and facts text', async ({ page }) => {
   await expect(page.locator('#what h2')).toHaveText(t('en', 'what.title'), {
     useInnerText: true,
   });
-  await expect(page.locator('#architecture h2')).toHaveText('Architecture', {
+  await expect(page.locator('#architecture h2')).toHaveText(t('en', 'architecture.title'), {
     useInnerText: true,
   });
   await expect(page.locator('#facts h2')).toHaveText(t('en', 'facts.title'), { useInnerText: true });
@@ -249,7 +255,7 @@ test('the row leaves Indonesian labels 25 % to grow at its narrowest', async ({ 
       labels: visible.map((el) => el.getBoundingClientRect().width).filter((w) => w > 1),
     };
   });
-  expect(labels).toHaveLength(navbar.filter((l) => l.visible).length + 1);
+  expect(labels).toHaveLength(shown(navbar).length + 1);
   expect(gap).toBeGreaterThanOrEqual(labels.reduce((a, b) => a + b, 0) / 4);
 });
 
@@ -287,7 +293,7 @@ test('404 page: header, disclaimer, both languages and a way home', async ({ pag
   await expect(page.getByTestId('disclaimer')).toBeInViewport({ ratio: 1 });
   await pick(page, 'lang', 'English');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(t('en', 'notFound.title'), { useInnerText: true });
-  await page.getByRole('link', { name: t('en', 'notFound.home') }).click();
+  await page.locator('main').getByRole('link', { name: t('en', 'notFound.home') }).click();
   await expect(page.locator('#facts')).toBeVisible();
 });
 

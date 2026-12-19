@@ -17,7 +17,7 @@ test('switches to English and persists across reload', async ({ page }) => {
   await pick(page, 'lang', 'English');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(t('en', 'hero.title'), { useInnerText: true });
-  await expect(page).toHaveTitle('3D Station Simulation');
+  await expect(page).toHaveTitle(t('en', 'meta.title'));
   await expect(page.locator('[data-lang=id]:visible')).toHaveCount(0);
 
   await page.reload({ waitUntil: 'domcontentloaded' });

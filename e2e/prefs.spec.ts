@@ -51,7 +51,7 @@ test('links to the other apps carry the current theme and language', async ({ pa
   await pick(page, 'theme', 'Gelap');
   await pick(page, 'lang', 'English');
   expect(new Set(await params())).toEqual(new Set(['theme=dark&lang=en']));
-  await expect(page.getByTestId('link-viewer')).toHaveAttribute('href', /^http:\/\/localhost:5174\/\?theme=dark&lang=en$/);
+  await expect(page.getByTestId('hero-viewer')).toHaveAttribute('href', /^http:\/\/localhost:5174\/\?theme=dark&lang=en$/);
 });
 
 for (const motion of ['no-preference', 'reduce'] as const) {
