@@ -40,6 +40,8 @@ jobs:
           cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm sync:upstream:check
+      - name: Generated types are up to date
+        run: pnpm gen:types && git diff --exit-code
       - run: pnpm check
       - run: pnpm lint
       - run: pnpm test
