@@ -1,0 +1,124 @@
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { linkAttrs, readLinks } from '../../src/config/links';
+import bundle from '../../src/content/bundle.json';
+import type { LinkTarget } from '../../src/content/content';
+
+const ROOT = resolve(import.meta.dirname, '../..');
+const APPS = {
+  viewer: 'https://viewer.example.test',
+  dashboard: 'https://dashboard.example.test',
+  'api-docs': 'https://docs.example.test',
+  cms: 'https://cms.example.test',
+};
+const link = (key: string, target: object, visible = true) => ({ key, label: { id: `${key} id`, en: `${key} en` }, target, visible });
+const card = (...args: Parameters<typeof link>) => ({ ...link(...args), description: { id: 'Keterangan', en: 'Description' } });
+const group = (key: string, links: object[], visible = true) => ({ key, title: { id: `${key} id`, en: `${key} en` }, links, visible });
+
+/** The released texts and facts with lists of our own, so a publish cannot change what is tested. */
+const edited = {
+  ...bundle,
+  navbar: [link('a', { app: 'cms' }), link('hidden-nav', { app: 'viewer' }, false), link('b', { href: '/#facts' }), link('c', { app: 'dashboard' })],
+  story_order: ['dashboard', 'clock', 'view', 'incident'],
+  app_links: [card('hidden-card', { app: 'viewer' }, false), card('d', { app: 'api-docs' }), card('e', { href: 'https://example.test/x' }), card('f', { app: 'viewer' })],
+  footer: {
+    ...bundle.footer,
+    groups: [
+      group('hidden-group', [link('g', { app: 'viewer' })], false),
+      group('second', [link('hidden-link', { app: 'viewer' }, false), link('h', { app: 'cms' }), link('i', { href: '/#why' })]),
+      group('empty', [link('hidden-only', { app: 'viewer' }, false)]),
+    ],
+  },
+};
+
+let dir: string;
+let local: string[];
+let hosted: string[];
+
+beforeAll(() => {
+  // A copy, so neither the bundle of the repo nor a local .env takes part.
+  dir = mkdtempSync(join(tmpdir(), 'web-hosted-'));
+  for (const name of ['src', 'public', 'astro.config.mjs', 'package.json', 'tsconfig.json']) cpSync(join(ROOT, name), join(dir, name), { recursive: true });
+  symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'));
+  writeFileSync(join(dir, 'src/content/bundle.json'), JSON.stringify(edited));
+  execFileSync(join(ROOT, 'node_modules/.bin/astro'), ['build'], {
+    cwd: dir,
+    env: {
+      ...process.env,
+      PUBLIC_VIEWER_URL: APPS.viewer,
+      PUBLIC_DASHBOARD_URL: APPS.dashboard,
+      PUBLIC_API_DOCS_URL: APPS['api-docs'],
+      PUBLIC_CMS_URL: APPS.cms,
+    },
+  });
+  const pages = (dist: string) => ['index.html', '404.html'].map((f) => readFileSync(join(dist, f), 'utf8'));
+  local = pages(join(ROOT, 'dist'));
+  hosted = pages(join(dir, 'dist'));
+}, 120_000);
+
+afterAll(() => rmSync(dir, { recursive: true }));
+
+const between = (page: string, start: string, end: string) => page.slice(page.indexOf(start), page.indexOf(end, page.indexOf(start)));
+const hrefs = (html: string) => [...html.matchAll(/<a [^>]*?href="([^"]*)"/g)].map((m) => m[1]!);
+const nav = (page: string) => between(page, '<nav class="app-nav"', '</nav>');
+const cards = (page: string) => between(page, '<ul class="cards"', '</ul>');
+const footer = (page: string) => between(page, '<footer', '</footer>');
+
+describe('texts about a local computer (WEB-11, decision 256)', () => {
+  const keys = ['hero.local', 'links.note', 'links.localHint'] as const;
+
+  it('are in the page in local mode', () => {
+    for (const key of keys) for (const lang of ['id', 'en'] as const) expect(local[0], key).toContain(bundle.texts[key][lang]);
+  });
+
+  it('are not in any page in hosted mode, nor is their link', () => {
+    for (const page of hosted) {
+      for (const key of [...keys, 'links.howToRun'] as const) for (const lang of ['id', 'en'] as const) expect(page, key).not.toContain(bundle.texts[key][lang]);
+      expect(page).not.toMatch(/lokal|\blocal (?:machine|app)|panel-hint"/i);
+      expect(hrefs(page).filter((h) => /localhost|127\.0\.0\.1|\[::1\]/.test(h))).toEqual([]);
+    }
+  });
+});
+
+describe('navigation, cards, footer and story follow the bundle (WEB-10)', () => {
+  const chapters = (page: string) => [...page.matchAll(/class="chapter chapter-(\w+)"/g)].map((m) => m[1]);
+
+  it('as released', () => {
+    const links = readLinks({});
+    const expected = (list: { target: object; visible: boolean }[]) => list.filter((l) => l.visible).map((l) => linkAttrs(l.target as LinkTarget, links, '/').href);
+    const page = local[0]!;
+    expect(hrefs(nav(page))).toEqual(expected(bundle.navbar));
+    expect(hrefs(cards(page))).toEqual(expected(bundle.app_links));
+    expect(hrefs(footer(page))).toEqual(bundle.footer.groups.filter((g) => g.visible).flatMap((g) => expected(g.links)));
+    expect(chapters(page)).toEqual(bundle.story_order);
+  });
+
+  it('in another order, without the hidden entries', () => {
+    const page = hosted[0]!;
+    expect(hrefs(nav(page))).toEqual([APPS.cms, '/#facts', APPS.dashboard]);
+    expect(hrefs(cards(page))).toEqual([APPS['api-docs'], 'https://example.test/x', APPS.viewer]);
+    expect(hrefs(footer(page))).toEqual([APPS.cms, '/#why']);
+    expect(footer(page).match(/<nav /g)).toHaveLength(1);
+    expect(chapters(page)).toEqual(edited.story_order);
+    expect(page).not.toContain('hidden-');
+  });
+
+  it('with the first visible card as the only prominent one', () => {
+    for (const page of [local[0]!, hosted[0]!]) {
+      const classes = [...cards(page).matchAll(/<a class="(card[^"]*)"/g)].map((m) => m[1]!.includes('primary'));
+      expect(classes.indexOf(true)).toBe(0);
+      expect(classes.filter(Boolean)).toHaveLength(1);
+    }
+  });
+});
+
+it('has no sign-in control on any page (decision 251)', () => {
+  for (const page of [...local, ...hosted]) {
+    for (const [, text] of page.matchAll(/<(?:a|button)\b[^>]*>([\s\S]*?)<\/(?:a|button)>/g)) {
+      expect(text!.replace(/<[^>]+>/g, ' ').trim()).not.toMatch(/^(masuk|sign in)\b/i);
+    }
+  }
+});

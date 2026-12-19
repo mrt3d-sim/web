@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { carryPrefs, linkAttrs, readLinks } from '../src/config/links';
+import { carryPrefs, isLocal, linkAttrs, readLinks } from '../src/config/links';
 
 const defaults = {
   dashboard: 'http://localhost:5173',
@@ -47,6 +47,25 @@ describe('readLinks', () => {
     it('accepts explicitly set URLs, local ones included', () => {
       expect(readLinks(explicit, true)).toEqual(defaults);
     });
+  });
+});
+
+describe('isLocal (decision 256)', () => {
+  const hosted = {
+    PUBLIC_DASHBOARD_URL: 'https://dashboard.example.test',
+    PUBLIC_VIEWER_URL: 'https://viewer.example.test',
+    PUBLIC_API_DOCS_URL: 'https://docs.example.test',
+    PUBLIC_CMS_URL: 'https://cms.example.test/localhost',
+  };
+
+  it('is false only when every app has an address elsewhere', () => {
+    expect(isLocal(readLinks(hosted))).toBe(false);
+  });
+
+  it.each(Object.keys(hosted))('is true when %s is unset or on this machine', (name) => {
+    for (const value of [undefined, ' ', 'http://localhost:1', 'http://LOCALHOST', 'http://127.0.0.1:1', 'http://[::1]:1']) {
+      expect(isLocal(readLinks({ ...hosted, [name]: value })), String(value)).toBe(true);
+    }
   });
 });
 

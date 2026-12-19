@@ -36,6 +36,13 @@ export function readLinks(env: Record<string, string | undefined>, production = 
   return out;
 }
 
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+
+/** Decision 256: texts about a local computer are in the page only when an app runs there; an unset address is the local default. */
+export function isLocal(links: AppLinks): boolean {
+  return Object.values(links).some((url) => LOCAL_HOSTS.includes(new URL(url).hostname));
+}
+
 /** Where a link of the bundle goes; `base` is the site's base path. */
 export function linkAttrs(target: LinkTarget, links: AppLinks, base: string): { href: string; 'data-app-link'?: string } {
   if ('app' in target) return { href: links[target.app], 'data-app-link': links[target.app] };

@@ -1,7 +1,7 @@
 ---
 import logoDark from '../assets/brand/logo-dark.png';
 import logoLight from '../assets/brand/logo-light.png';
-import { linkAttrs, readLinks, RUN_GUIDE } from '../config/links';
+import { isLocal, linkAttrs, readLinks, RUN_GUIDE } from '../config/links';
 import { navbar } from '../content/content';
 import { t } from '../i18n/catalog';
 import Icon from './Icon.astro';
@@ -9,6 +9,7 @@ import PrefMenu from './PrefMenu.astro';
 import T from './T.astro';
 
 const links = readLinks(import.meta.env, import.meta.env.PROD);
+const local = isLocal(links);
 const alt = t('id', 'brand.logo.alt');
 const hint = {
   title: t('id', 'links.localHint'),
@@ -42,15 +43,19 @@ const hint = {
             navbar
               .filter((l) => l.visible)
               .map((l) => (
-                <a class="header-control" {...linkAttrs(l.target, links, import.meta.env.BASE_URL)} {...('app' in l.target && hint)}>
+                <a class="header-control" {...linkAttrs(l.target, links, import.meta.env.BASE_URL)} {...(local && 'app' in l.target && hint)}>
                   <T text={l.label} />
                 </a>
               ))
           }
         </nav>
-        <p class="panel-hint">
-          <T k="links.localHint" /><span data-i18n-always>: </span><a href={RUN_GUIDE}><T k="links.howToRun" /></a>
-        </p>
+        {
+          local && (
+            <p class="panel-hint">
+              <T k="links.localHint" /><span data-i18n-always>: </span><a href={RUN_GUIDE}><T k="links.howToRun" /></a>
+            </p>
+          )
+        }
         <PrefMenu pref="lang" />
         <PrefMenu pref="theme" />
       </div>
@@ -352,6 +357,11 @@ const hint = {
       flex-direction: column;
       align-items: stretch;
       gap: 0;
+    }
+    /* Hosted, the hint and its line are not there (decision 256). */
+    .app-nav + .menu-root {
+      padding-top: var(--space-2);
+      border-top: var(--hairline) solid var(--grid);
     }
     .control-label {
       color: var(--text-muted);

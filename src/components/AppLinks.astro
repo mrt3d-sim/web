@@ -1,5 +1,5 @@
 ---
-import { linkAttrs, readLinks, RUN_GUIDE } from '../config/links';
+import { isLocal, linkAttrs, readLinks, RUN_GUIDE } from '../config/links';
 import { app_links } from '../content/content';
 import Icon from './Icon.astro';
 import T from './T.astro';
@@ -29,7 +29,13 @@ const cards = app_links.filter((c) => c.visible);
       ))
     }
   </ul>
-  <p class="note"><T k="links.note" /> <a href={RUN_GUIDE}><T k="links.howToRun" /></a></p>
+  {
+    isLocal(links) && (
+      <p class="note">
+        <T k="links.note" /> <a href={RUN_GUIDE}><T k="links.howToRun" /></a>
+      </p>
+    )
+  }
 </section>
 
 <style>

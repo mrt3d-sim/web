@@ -2,7 +2,7 @@
 import { Picture } from 'astro:assets';
 import stillDark from '../assets/capture/hero-dark.png';
 import stillLight from '../assets/capture/hero-light.png';
-import { readLinks, RUN_GUIDE, SOURCE } from '../config/links';
+import { isLocal, readLinks, RUN_GUIDE, SOURCE } from '../config/links';
 import { t } from '../i18n/catalog';
 import Icon from './Icon.astro';
 import OccupancyGraph from './OccupancyGraph.astro';
@@ -23,7 +23,7 @@ const stills = [
     <div class="side">
       <p class="lede"><T k="hero.lede" /></p>
       <p class="local">
-        <T k="hero.local" />{' '}<a href={RUN_GUIDE}><T k="hero.runGuide" /></a>{' '}<T k="hero.and" />{' '}<a href={SOURCE}
+        {isLocal(links) && <><T k="hero.local" />{' '}</>}<a href={RUN_GUIDE}><T k="hero.runGuide" /></a>{' '}<T k="hero.and" />{' '}<a href={SOURCE}
           ><T k="hero.source" /></a
         >{' '}<T k="hero.onGithub" />
       </p>
