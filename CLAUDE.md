@@ -15,7 +15,7 @@ Disclaimer on every page, without scrolling: "Concept/demo — not an official M
 - i18n: Bahasa Indonesia default, language menu, message catalogs (ADR 0009). Theme menu: light / dark / system.
 - Font: Archivo, self-hosted (`@fontsource-variable/archivo`). Tokens: verbatim copy of `../platform/design/tokens.css`.
 - Splash: the project mark as inline SVG with a CSS animation, at most 1.2 s (decision 168; DESIGN.md "Splash").
-- Package manager: pnpm. Node LTS. Dev port 4321.
+- Package manager: pnpm. Node 24 or newer; `.nvmrc` pins 26. Dev port 4321.
 - No Go, no second framework, no UI framework islands unless the owner decides otherwise.
 
 ## Commands
