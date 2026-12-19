@@ -13,6 +13,8 @@ type Layout = {
   pos: Record<ArchNodeId, { x: number; y: number }>;
   /** Routed up from the first node, then across into the second one's side. */
   elbow?: readonly [ArchNodeId, ArchNodeId];
+  /** A line moved aside by `off` to clear the box between its nodes; its badge sits at `badgeY`. */
+  bypass?: { from: ArchNodeId; to: ArchNodeId; off: number; badgeY: number };
 };
 const WIDE: Layout = {
   w: 136,
@@ -28,8 +30,9 @@ const WIDE: Layout = {
     postgresql: { x: 472, y: 330 },
     dashboard: { x: 780, y: 8 },
     viewer: { x: 780, y: 160 },
-    'api-docs': { x: 780, y: 330 },
+    cms: { x: 780, y: 330 },
     web: { x: 964, y: 160 },
+    'api-docs': { x: 964, y: 330 },
   },
 };
 // Phones: one column for the pipeline, numbered edges that match the flow list below.
@@ -37,17 +40,19 @@ const TALL: Layout = {
   w: 128,
   h: 56,
   width: 300,
-  height: 576,
+  height: 706,
   pair: 12,
+  bypass: { from: 'cms', to: 'postgresql', off: 54, badgeY: 483 },
   pos: {
     simulator: { x: 0, y: 0 },
     rabbitmq: { x: 0, y: 130 },
     api: { x: 0, y: 260 },
     postgresql: { x: 172, y: 260 },
     dashboard: { x: 0, y: 390 },
-    viewer: { x: 172, y: 390 },
+    viewer: { x: 146, y: 390 },
     web: { x: 0, y: 520 },
-    'api-docs': { x: 172, y: 520 },
+    cms: { x: 172, y: 520 },
+    'api-docs': { x: 0, y: 650 },
   },
 };
 const LANGS: readonly Lang[] = ['id', 'en'];
@@ -85,7 +90,8 @@ function layoutEdges(L: Layout) {
     const nx = -uy;
     const ny = ux;
     const paired = !e.undirected && ARCH_EDGES.some((o) => o.from === e.to && o.to === e.from);
-    const off = paired ? L.pair : 0;
+    const bypass = L.bypass?.from === e.from && L.bypass.to === e.to ? L.bypass : undefined;
+    const off = bypass?.off ?? (paired ? L.pair : 0);
     const gap = 5;
     // A paired line runs off-centre, so it meets the box edge at its own distance.
     const ta = exitDistance(nx * off, ny * off, ux, uy);
@@ -113,7 +119,7 @@ function layoutEdges(L: Layout) {
       [x2, y2],
     ];
     // On a short horizontal run the badge sits above the line, so the whole line (and its dashes) shows.
-    let badge = { x: mx, y: Math.abs(uy) < 0.1 && Math.abs(x2 - x1) < 60 ? my - 14 : my };
+    let badge = { x: mx, y: Math.abs(uy) < 0.1 && Math.abs(x2 - x1) < 60 ? my - 14 : (bypass?.badgeY ?? my) };
     const elbow = L.elbow;
     if (elbow && paired && [e.from, e.to].every((id) => elbow.includes(id))) {
       const [low, side] = elbow.map((id) => L.pos[id]) as [Layout['pos'][ArchNodeId], Layout['pos'][ArchNodeId]];

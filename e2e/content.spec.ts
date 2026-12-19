@@ -55,13 +55,13 @@ test('no raw URL is printed on the page', async ({ page }) => {
   }
 });
 
-test('architecture diagram has 8 nodes, a labelled role and a flow list', async ({ page }) => {
+test('architecture diagram has 9 nodes, a labelled role and a flow list', async ({ page }) => {
   const diagram = page.getByTestId('arch-diagram');
   await expect(diagram).toHaveAttribute('role', 'img');
   await expect(diagram).toHaveAttribute('aria-label', /Diagram arsitektur/);
-  await expect(page.getByTestId('arch-diagram').getByTestId('arch-node')).toHaveCount(8);
-  await expect(page.getByTestId('arch-diagram-tall').getByTestId('arch-node')).toHaveCount(8);
-  await expect(page.getByTestId('arch-flow').locator('li')).toHaveCount(12);
+  await expect(page.getByTestId('arch-diagram').getByTestId('arch-node')).toHaveCount(9);
+  await expect(page.getByTestId('arch-diagram-tall').getByTestId('arch-node')).toHaveCount(9);
+  await expect(page.getByTestId('arch-flow').locator('li')).toHaveCount(14);
 });
 
 test('every station fact row has a public source and its accessed date, in both languages', async ({ page }) => {
@@ -350,6 +350,13 @@ for (const viewport of [
               if (crosses) overlaps.push(`${a.textContent} x line ${l.closest('.edge')!.getAttribute('data-from')}-${l.closest('.edge')!.getAttribute('data-to')}`);
             });
           });
+          const boxes = [...svg.querySelectorAll<SVGRectElement>('.box')].map((b) => b.getBBox());
+          svg.querySelectorAll<SVGPolylineElement>('.edge .line').forEach((l) => {
+            const points = Array.from({ length: 81 }, (_, k) => l.getPointAtLength((k / 80) * l.getTotalLength()));
+            if (points.some((p) => boxes.some((b) => p.x > b.x && p.x < b.x + b.width && p.y > b.y && p.y < b.y + b.height))) {
+              overlaps.push(`line ${l.closest('.edge')!.getAttribute('data-from')}-${l.closest('.edge')!.getAttribute('data-to')} x node`);
+            }
+          });
           return { count: visible.length, min: Math.min(...sizes), overlaps };
         });
         expect(result.count).toBeGreaterThan(20);
@@ -377,7 +384,7 @@ for (const viewport of [
       });
       expect(scale).toBeGreaterThanOrEqual(1);
       expect(fits).toBe(true);
-      await expect(svg.locator('.badge')).toHaveCount(12);
+      await expect(svg.locator('.badge')).toHaveCount(14);
     });
   });
 }
@@ -425,21 +432,18 @@ for (const viewport of [
 test.describe('tall architecture diagram 390x844', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('arrowheads clear the boxes and no badge hides most of its line', async ({ page }) => {
+  test('lines and arrowheads clear the boxes and no badge hides most of its line', async ({ page }) => {
     const problems = await page.getByTestId('arch-diagram-tall').evaluate((svg: SVGSVGElement) => {
       const boxes = [...svg.querySelectorAll<SVGRectElement>('.box')].map((b) => b.getBBox());
       return [...svg.querySelectorAll<SVGGElement>('.edge')].flatMap((edge, i) => {
         const line = edge.querySelector<SVGPolylineElement>('.line')!;
         const c = edge.querySelector<SVGCircleElement>('.badge circle')!;
         const [cx, cy, r] = [c.cx, c.cy, c.r].map((a) => a.baseVal.value) as [number, number, number];
-        const points = [...line.points];
-        const ends = [points[0]!, points.at(-1)!];
-        // The arrowhead tip reaches ~1.2 px past the line end; keep at least 2 px of air beyond that.
-        const inside = ends.some((p) => boxes.some((b) => p.x > b.x - 3 && p.x < b.x + b.width + 3 && p.y > b.y - 3 && p.y < b.y + b.height + 3));
         const length = line.getTotalLength();
-        const hidden = Array.from({ length: 41 }, (_, k) => line.getPointAtLength((k / 40) * length)).filter(
-          (p) => Math.hypot(p.x - cx, p.y - cy) < r + 1,
-        ).length;
+        const points = Array.from({ length: 41 }, (_, k) => line.getPointAtLength((k / 40) * length));
+        // The arrowhead tip reaches ~1.2 px past the line end; keep at least 2 px of air beyond that.
+        const inside = points.some((p) => boxes.some((b) => p.x > b.x - 3 && p.x < b.x + b.width + 3 && p.y > b.y - 3 && p.y < b.y + b.height + 3));
+        const hidden = points.filter((p) => Math.hypot(p.x - cx, p.y - cy) < r + 1).length;
         return [...(inside ? [`edge ${i + 1} touches a box`] : []), ...(hidden > 20 ? [`edge ${i + 1} hidden by its badge`] : [])];
       });
     });

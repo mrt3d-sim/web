@@ -8,6 +8,7 @@ export type ArchNodeId =
   | 'dashboard'
   | 'viewer'
   | 'web'
+  | 'cms'
   | 'api-docs';
 
 export type ArchNode = { id: ArchNodeId; labelKey: MessageKey; techKey: MessageKey };
@@ -21,6 +22,7 @@ export const ARCH_NODES: readonly ArchNode[] = [
   { id: 'dashboard', labelKey: 'arch.node.dashboard', techKey: 'arch.tech.dashboard' },
   { id: 'viewer', labelKey: 'arch.node.viewer', techKey: 'arch.tech.viewer' },
   { id: 'web', labelKey: 'arch.node.web', techKey: 'arch.tech.web' },
+  { id: 'cms', labelKey: 'arch.node.cms', techKey: 'arch.tech.cms' },
   { id: 'api-docs', labelKey: 'arch.node.apiDocs', techKey: 'arch.tech.apiDocs' },
 ];
 
@@ -37,4 +39,6 @@ export const ARCH_EDGES: readonly ArchEdge[] = [
   { from: 'web', to: 'dashboard', labelKey: 'arch.edge.links' },
   { from: 'web', to: 'viewer', labelKey: 'arch.edge.links' },
   { from: 'web', to: 'api-docs', labelKey: 'arch.edge.links' },
+  { from: 'cms', to: 'postgresql', labelKey: 'arch.edge.content', undirected: true },
+  { from: 'cms', to: 'web', labelKey: 'arch.edge.publish' },
 ];
