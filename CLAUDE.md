@@ -14,7 +14,7 @@ Disclaimer on every page, without scrolling: "Concept/demo — not an official M
 - **Astro** (static output) — the one main framework. TypeScript strict. Named exports.
 - i18n: Bahasa Indonesia default, language menu, message catalogs (ADR 0009). Theme menu: light / dark / system.
 - Font: Archivo, self-hosted (`@fontsource-variable/archivo`). Tokens: verbatim copy of `../platform/design/tokens.css`.
-- Splash: `@lottiefiles/dotlottie-web` (spec in DESIGN.md "Splash").
+- Splash: the project mark as inline SVG with a CSS animation, at most 1.2 s (decision 168; DESIGN.md "Splash").
 - Package manager: pnpm. Node LTS. Dev port 4321.
 - No Go, no second framework, no UI framework islands unless the owner decides otherwise.
 
@@ -72,13 +72,13 @@ Standalone mode (NFR-17): static build needs no backend; `pnpm preview` or any s
 | WEB-02 | Disclaimer visible without scrolling |
 | WEB-03 | Links to dashboard, 3D viewer, API docs (configurable local URLs) |
 | WEB-04 | Architecture overview section matching ARCHITECTURE.md |
-| WEB-05 | Lottie splash on first load (NFR-11) |
+| WEB-05 | Splash on first load: SVG / CSS, at most 1.2 s, skipped under reduced motion (NFR-11, decision 168) |
 | WEB-06 | Bundaran HI station facts, each with public source link |
 | WEB-07 | Static build, no server runtime |
-| WEB-08 | Phase 2: covers Dukuh Atas BNI, links to station switcher |
+| WEB-08 | Phase 2: covers Dukuh Atas (interchange), links to station switcher |
 | WEB-09 | Phase 3: covers line overview, links to it |
 
-Applicable NFRs: NFR-09 (i18n ID/EN), NFR-10 (disclaimer), NFR-11 (Lottie splash), NFR-12 (data
+Applicable NFRs: NFR-09 (i18n ID/EN), NFR-10 (disclaimer), NFR-11 (splash), NFR-12 (data
 provenance), NFR-13 (no credentials), NFR-14 (public, no hosting), NFR-16 (one framework), NFR-17
 (standalone), NFR-18 (CI quality gates), NFR-20 (desktop Chrome macOS, >= 1280x800), NFR-23 (no
 official-product impression).
