@@ -40,6 +40,10 @@ test('footer links the apps, the source repo and the licences', async ({ page })
   }
   await expect(footer.getByRole('link', { name: 'Kode sumber' })).toHaveAttribute('href', 'https://github.com/mrt3d-sim/web');
   await expect(footer.getByRole('link', { name: /Lisensi/ })).toHaveAttribute('href', /\/blob\/main\/README\.md#licence$/);
+  for (const [lang, credit] of [['Bahasa Indonesia', 'Dibuat oleh'], ['English', 'Built by']] as const) {
+    await pick(page, 'lang', lang);
+    await expect(footer.getByRole('link', { name: `${credit} Dida Patria · github.com/didapatria` })).toHaveAttribute('href', 'https://github.com/didapatria');
+  }
 });
 
 test('no raw URL is printed on the page', async ({ page }) => {

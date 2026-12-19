@@ -4,6 +4,7 @@ import { t } from '../i18n/catalog';
 import T from './T.astro';
 
 const REPO = 'https://github.com/mrt3d-sim/web';
+const AUTHOR = 'https://github.com/didapatria';
 const links = readLinks(import.meta.env, import.meta.env.PROD);
 ---
 
@@ -30,6 +31,7 @@ const links = readLinks(import.meta.env, import.meta.env.PROD);
       <li><a href={REPO}><T k="footer.source" /></a></li>
       <li><a href={`${REPO}/blob/main/README.md#licence`}><T k="footer.licence" /></a></li>
     </ul>
+    <p class="nav"><a href={AUTHOR}><T k="footer.credit" /></a></p>
   </div>
 </footer>
 
