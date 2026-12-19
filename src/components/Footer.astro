@@ -1,37 +1,33 @@
 ---
-import { readLinks } from '../config/links';
-import { t } from '../i18n/catalog';
+import { linkAttrs, readLinks } from '../config/links';
+import { footer } from '../content/content';
 import T from './T.astro';
 
-const REPO = 'https://github.com/mrt3d-sim/web';
-const AUTHOR = 'https://github.com/didapatria';
 const links = readLinks(import.meta.env, import.meta.env.PROD);
+const groups = footer.groups
+  .filter((g) => g.visible)
+  .map((g) => ({ ...g, links: g.links.filter((l) => l.visible) }))
+  .filter((g) => g.links.length > 0);
 ---
 
 <footer class="footer">
   <div class="row">
-    <p class="note"><T k="footer.note" /></p>
-    <nav
-      aria-label={t('id', 'jump.label')}
-      data-i18n-attr="aria-label"
-      data-i18n-id={t('id', 'jump.label')}
-      data-i18n-en={t('en', 'jump.label')}
-    >
-      <ul class="nav">
-        <li><a href="#why"><T k="jump.about" /></a></li>
-        <li><a href="#architecture"><T k="architecture.title" /></a></li>
-        <li><a href="#facts"><T k="jump.facts" /></a></li>
-        <li><a href="#links"><T k="jump.links" /></a></li>
-      </ul>
-    </nav>
-    <ul class="nav">
-      <li><a href={links.viewer} data-app-link={links.viewer}><T k="links.viewer.name" /></a></li>
-      <li><a href={links.dashboard} data-app-link={links.dashboard}><T k="links.dashboard.name" /></a></li>
-      <li><a href={links.apiDocs} data-app-link={links.apiDocs}><T k="links.apiDocs.name" /></a></li>
-      <li><a href={REPO}><T k="footer.source" /></a></li>
-      <li><a href={`${REPO}/blob/main/README.md#licence`}><T k="footer.licence" /></a></li>
-    </ul>
-    <p class="nav"><a href={AUTHOR}><T k="footer.credit" /></a></p>
+    <p class="note"><T text={footer.note} /></p>
+    {
+      groups.map((g) => (
+        <nav aria-label={g.title.id} data-i18n-attr="aria-label" data-i18n-id={g.title.id} data-i18n-en={g.title.en}>
+          <ul class="nav">
+            {g.links.map((l) => (
+              <li>
+                <a {...linkAttrs(l.target, links, import.meta.env.BASE_URL)}>
+                  <T text={l.label} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
   </div>
 </footer>
 

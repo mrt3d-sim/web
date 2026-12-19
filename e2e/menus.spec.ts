@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { navbar } from '../src/content/content';
 import { t } from '../src/i18n/catalog';
 import { openTools, pick, skipSplash } from './helpers';
 
@@ -178,7 +179,7 @@ for (const width of [390, 1079]) test.describe(`menu button at ${width} px`, () 
     await expect(page.locator('.theme-button')).toHaveText('Tema: Ikuti sistem', { useInnerText: true });
     await expect(page.locator('.theme-button .control-label')).toHaveCSS('clip-path', 'none');
     await expect(page.locator('.lang-button')).toHaveText('Bahasa: Bahasa Indonesia', { useInnerText: true });
-    await expect(tools.getByRole('navigation').getByRole('link')).toHaveCount(3);
+    await expect(tools.getByRole('navigation').getByRole('link')).toHaveCount(navbar.filter((l) => l.visible).length);
     await page.locator('.theme-button').click();
     await page.keyboard.press('Escape');
     await expect(page.locator('.theme-button')).toHaveAttribute('aria-expanded', 'false');

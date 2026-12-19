@@ -1,12 +1,16 @@
+import type { LinkTarget } from '../content/content';
+
 export const SOURCE = 'https://github.com/mrt3d-sim';
 export const RUN_GUIDE = 'https://github.com/mrt3d-sim/.github/blob/main/profile/README.md#try-it';
 
-export type AppLinks = { dashboard: string; viewer: string; apiDocs: string };
+type AppId = Extract<LinkTarget, { app: unknown }>['app'];
+export type AppLinks = Record<AppId, string>;
 
 const SPEC = [
   ['dashboard', 'PUBLIC_DASHBOARD_URL', 'http://localhost:5173'],
   ['viewer', 'PUBLIC_VIEWER_URL', 'http://localhost:5174'],
-  ['apiDocs', 'PUBLIC_API_DOCS_URL', 'http://localhost:4322'],
+  ['api-docs', 'PUBLIC_API_DOCS_URL', 'http://localhost:4322'],
+  ['cms', 'PUBLIC_CMS_URL', 'http://localhost:8082'],
 ] as const;
 
 function parse(name: string, raw: string | undefined, fallback: string, production: boolean): string {
@@ -30,6 +34,12 @@ export function readLinks(env: Record<string, string | undefined>, production = 
   const out = {} as AppLinks;
   for (const [key, name, fallback] of SPEC) out[key] = parse(name, env[name], fallback, production);
   return out;
+}
+
+/** Where a link of the bundle goes; `base` is the site's base path. */
+export function linkAttrs(target: LinkTarget, links: AppLinks, base: string): { href: string; 'data-app-link'?: string } {
+  if ('app' in target) return { href: links[target.app], 'data-app-link': links[target.app] };
+  return { href: target.href.startsWith('/') ? base.replace(/\/$/, '') + target.href : target.href };
 }
 
 /** Decision 144: a link to another app carries the current theme and language, which that app stores and strips. */

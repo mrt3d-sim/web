@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 const SCRIPT = resolve('scripts/content-pull.ts');
 const KEY = 'example-preview-key';
 // Odd spacing and no final newline, so a rewritten file would differ from the response.
-const BUNDLE = '{"schema_version":1,  "texts":{"hero.title":{"id":"Stasiun ×","en":"Station ×"}}}';
+const BUNDLE = '{"schema_version":2,  "texts":{"hero.title":{"id":"Stasiun ×","en":"Station ×"}}}';
 const etag = (body: string) => `"${createHash('sha256').update(body).digest('hex')}"`;
 
 type Answer = { status?: number; headers?: Record<string, string>; body?: string };
@@ -73,7 +73,7 @@ describe('content:pull', () => {
     ['no ETag', { headers: {} }, /sha256/],
     ['another status', { status: 404, body: '{"reason":"no_release"}' }, /answered 404/],
     ['a redirect', { status: 302, headers: { Location: '/healthz' } }, /answered 302/],
-    ['another schema version', { body: '{"schema_version":2}', headers: { ETag: etag('{"schema_version":2}') } }, /schema_version/],
+    ['an earlier schema version', { body: '{"schema_version":1}', headers: { ETag: etag('{"schema_version":1}') } }, /schema_version/],
     ['no JSON', { body: '<html>', headers: { ETag: etag('<html>') } }, /JSON/],
   ])('writes nothing for %s', async (_, wrong, message) => {
     answer = wrong;

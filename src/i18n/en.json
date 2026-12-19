@@ -1,15 +1,9 @@
 {
-  "app.title": "3D Station Simulation",
   "disclaimer.id": "Konsep/demo — bukan produk resmi MRT Jakarta; data disimulasikan.",
   "disclaimer.en": "Concept/demo — not an official MRT Jakarta product; data simulated.",
   "lang.id": "Bahasa Indonesia",
   "lang.en": "English",
   "brand.logo.alt": "MRT3D Sim",
-  "footer.source": "Source code",
-  "footer.credit": "Built by Dida Patria · github.com/didapatria",
-  "footer.licence": "Licence: MIT (code), CC BY 4.0 (docs)",
-  "architecture.title": "Architecture",
-  "architecture.intro": "The simulator publishes events to a broker, the API relays them to clients over WebSocket, and commands flow back to the simulator. Separately, a content service publishes the texts and station facts of this page as a commit. One sign-in service tells every app who may control the simulation or edit content.",
   "architecture.diagram.label": "Architecture diagram: simulator, RabbitMQ, API, PostgreSQL, dashboard, 3D view, website, content service, sign-in service and API docs. The flow is described in the list below it.",
   "architecture.flow.title": "Data flow",
   "arch.flow.item": "{from} → {to}: {label}",
@@ -73,12 +67,7 @@
   "graph.events": "Events",
   "architecture.legend": "Dashed lines: links from the website.",
   "graph.noteGaps": "Headway = time between departures, both tracks; 5′30″ = 5 min 30 s.",
-  "jump.label": "On this page",
-  "jump.facts": "Station facts",
   "graph.gapsLabel": "Headway",
-  "jump.about": "Why and how",
-  "jump.links": "Apps",
   "architecture.legendNarrow": "The numbers on the lines refer to the data flow list.",
-  "graph.noteTrains": "Number on a block = train number (TS-12).",
-  "nav.localHint": "Local app; start it first"
+  "graph.noteTrains": "Number on a block = train number (TS-12)."
 }

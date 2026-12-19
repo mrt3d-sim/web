@@ -45,7 +45,7 @@ function schemaVersion(bytes: Uint8Array): unknown {
 const { status, etag, bytes } = await pull().catch((error: unknown) => fail(`no answer from CMS_URL (${reason(error)})`));
 
 if (status !== 200) fail(`${path} answered ${status}, not 200`);
-if (schemaVersion(bytes) !== 1) fail('schema_version is not 1');
+if (schemaVersion(bytes) !== 2) fail('schema_version is not 2');
 if (!preview && etag !== `"${createHash('sha256').update(bytes).digest('hex')}"`) fail('the sha256 of the release is not its ETag');
 
 writeFileSync(FILE, bytes);

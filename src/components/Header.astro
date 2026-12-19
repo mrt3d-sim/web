@@ -1,7 +1,8 @@
 ---
 import logoDark from '../assets/brand/logo-dark.png';
 import logoLight from '../assets/brand/logo-light.png';
-import { readLinks, RUN_GUIDE } from '../config/links';
+import { linkAttrs, readLinks, RUN_GUIDE } from '../config/links';
+import { navbar } from '../content/content';
 import { t } from '../i18n/catalog';
 import Icon from './Icon.astro';
 import PrefMenu from './PrefMenu.astro';
@@ -10,10 +11,10 @@ import T from './T.astro';
 const links = readLinks(import.meta.env, import.meta.env.PROD);
 const alt = t('id', 'brand.logo.alt');
 const hint = {
-  title: t('id', 'nav.localHint'),
+  title: t('id', 'links.localHint'),
   'data-i18n-attr': 'title',
-  'data-i18n-id': t('id', 'nav.localHint'),
-  'data-i18n-en': t('en', 'nav.localHint'),
+  'data-i18n-id': t('id', 'links.localHint'),
+  'data-i18n-en': t('en', 'links.localHint'),
 };
 ---
 
@@ -37,12 +38,18 @@ const hint = {
           data-i18n-id={t('id', 'links.title')}
           data-i18n-en={t('en', 'links.title')}
         >
-          <a class="header-control" href={links.viewer} data-app-link={links.viewer} {...hint}><T k="links.viewer.name" /></a>
-          <a class="header-control" href={links.dashboard} data-app-link={links.dashboard} {...hint}><T k="links.dashboard.name" /></a>
-          <a class="header-control" href={links.apiDocs} data-app-link={links.apiDocs} {...hint}><T k="links.apiDocs.name" /></a>
+          {
+            navbar
+              .filter((l) => l.visible)
+              .map((l) => (
+                <a class="header-control" {...linkAttrs(l.target, links, import.meta.env.BASE_URL)} {...('app' in l.target && hint)}>
+                  <T text={l.label} />
+                </a>
+              ))
+          }
         </nav>
         <p class="panel-hint">
-          <T k="nav.localHint" /><span data-i18n-always>: </span><a href={RUN_GUIDE}><T k="links.howToRun" /></a>
+          <T k="links.localHint" /><span data-i18n-always>: </span><a href={RUN_GUIDE}><T k="links.howToRun" /></a>
         </p>
         <PrefMenu pref="lang" />
         <PrefMenu pref="theme" />

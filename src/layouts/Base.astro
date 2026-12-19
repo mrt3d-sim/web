@@ -12,7 +12,7 @@ interface Props {
   splash?: boolean;
 }
 
-const { titleKey = 'app.title', splash = true } = Astro.props;
+const { titleKey = 'meta.title', splash = true } = Astro.props;
 const titleId = t('id', titleKey);
 const titleEn = t('en', titleKey);
 const base = import.meta.env.BASE_URL;

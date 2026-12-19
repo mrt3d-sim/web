@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { carryPrefs, readLinks } from '../src/config/links';
+import { carryPrefs, linkAttrs, readLinks } from '../src/config/links';
 
 const defaults = {
   dashboard: 'http://localhost:5173',
   viewer: 'http://localhost:5174',
-  apiDocs: 'http://localhost:4322',
+  'api-docs': 'http://localhost:4322',
+  cms: 'http://localhost:8082',
 };
 const explicit = {
   PUBLIC_DASHBOARD_URL: 'http://localhost:5173',
   PUBLIC_VIEWER_URL: 'http://localhost:5174',
   PUBLIC_API_DOCS_URL: 'http://localhost:4322',
+  PUBLIC_CMS_URL: 'http://localhost:8082',
 };
 
 describe('readLinks', () => {
@@ -39,11 +41,27 @@ describe('readLinks', () => {
       expect(() => readLinks({}, true)).toThrow(/PUBLIC_DASHBOARD_URL/);
       expect(() => readLinks({ ...explicit, PUBLIC_VIEWER_URL: ' ' }, true)).toThrow(/PUBLIC_VIEWER_URL/);
       expect(() => readLinks({ ...explicit, PUBLIC_API_DOCS_URL: undefined }, true)).toThrow(/PUBLIC_API_DOCS_URL/);
+      expect(() => readLinks({ ...explicit, PUBLIC_CMS_URL: undefined }, true)).toThrow(/PUBLIC_CMS_URL/);
     });
 
     it('accepts explicitly set URLs, local ones included', () => {
       expect(readLinks(explicit, true)).toEqual(defaults);
     });
+  });
+});
+
+describe('linkAttrs', () => {
+  it('takes the address of an app from the build and marks it to carry theme and language', () => {
+    expect(linkAttrs({ app: 'cms' }, defaults, '/')).toEqual({ href: 'http://localhost:8082', 'data-app-link': 'http://localhost:8082' });
+  });
+
+  it('puts a path under the base of the site, with or without its final slash', () => {
+    expect(linkAttrs({ href: '/#why' }, defaults, '/')).toEqual({ href: '/#why' });
+    for (const base of ['/sim', '/sim/']) expect(linkAttrs({ href: '/#why' }, defaults, base)).toEqual({ href: '/sim/#why' });
+  });
+
+  it('keeps an https address', () => {
+    expect(linkAttrs({ href: 'https://example.test/a' }, defaults, '/sim')).toEqual({ href: 'https://example.test/a' });
   });
 });
 

@@ -6,6 +6,7 @@ import clockDusk from '../assets/capture/clock-dusk.jpg';
 import clockNight from '../assets/capture/clock-night.jpg';
 import clockNoon from '../assets/capture/clock-noon.jpg';
 import view from '../assets/capture/view.jpg';
+import { story_order } from '../content/content';
 import { t, type MessageKey } from '../i18n/catalog';
 import { LANGS } from '../i18n/lang';
 import Icon from './Icon.astro';
@@ -21,13 +22,13 @@ const variants = (shot: string) =>
   THEMES.flatMap((theme) => LANGS.map((lang) => ({ theme, lang, src: dash[`../assets/capture/dash/${shot}-${theme}-${lang}.png`]!.default })));
 
 // phone: a phone-size screen of the live dashboard (decision 151).
-type Chapter = { id: string; image?: ImageMetadata; dash?: boolean };
-const chapters: Chapter[] = [
-  { id: 'view', image: view },
-  { id: 'clock' },
-  { id: 'incident', dash: true },
-  { id: 'dashboard', dash: true },
-];
+const MEDIA: Record<(typeof story_order)[number], { image?: ImageMetadata; dash?: boolean }> = {
+  view: { image: view },
+  clock: {},
+  incident: { dash: true },
+  dashboard: { dash: true },
+};
+const chapters = story_order.map((id) => ({ id, ...MEDIA[id] }));
 const links = readLinks(import.meta.env, import.meta.env.PROD);
 const key = (id: string, part: string) => `story.${id}.${part}` as MessageKey;
 const daylight = [

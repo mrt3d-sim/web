@@ -1,15 +1,9 @@
 {
-  "app.title": "Simulasi Stasiun 3D",
   "disclaimer.id": "Konsep/demo — bukan produk resmi MRT Jakarta; data disimulasikan.",
   "disclaimer.en": "Concept/demo — not an official MRT Jakarta product; data simulated.",
   "lang.id": "Bahasa Indonesia",
   "lang.en": "English",
   "brand.logo.alt": "MRT3D Sim",
-  "footer.source": "Kode sumber",
-  "footer.credit": "Dibuat oleh Dida Patria · github.com/didapatria",
-  "footer.licence": "Lisensi: MIT (kode), CC BY 4.0 (dokumen)",
-  "architecture.title": "Arsitektur",
-  "architecture.intro": "Simulator menerbitkan kejadian ke broker, API meneruskannya ke klien lewat WebSocket, dan perintah mengalir kembali ke simulator. Terpisah dari itu, layanan konten menerbitkan teks dan fakta stasiun di halaman ini sebagai komit. Satu layanan masuk memberi tahu setiap aplikasi siapa yang boleh mengendalikan simulasi atau mengubah konten.",
   "architecture.diagram.label": "Diagram arsitektur: simulator, RabbitMQ, API, PostgreSQL, dasbor, tampilan 3D, situs web, layanan konten, layanan masuk, dan dokumentasi API. Rincian alur ada di daftar di bawahnya.",
   "architecture.flow.title": "Alur data",
   "arch.flow.item": "{from} → {to}: {label}",
@@ -73,12 +67,7 @@
   "graph.events": "Peristiwa",
   "architecture.legend": "Garis putus-putus: tautan dari situs web.",
   "graph.noteGaps": "Selang = jarak antar keberangkatan, kedua jalur; 5′30″ = 5 mnt 30 dtk.",
-  "jump.label": "Di halaman ini",
-  "jump.facts": "Fakta stasiun",
   "graph.gapsLabel": "Selang",
-  "jump.about": "Mengapa dan cara kerja",
-  "jump.links": "Aplikasi",
   "architecture.legendNarrow": "Nomor pada garis merujuk ke daftar alur data.",
-  "graph.noteTrains": "Angka pada blok = nomor kereta (TS-12).",
-  "nav.localHint": "Aplikasi lokal; jalankan dulu"
+  "graph.noteTrains": "Angka pada blok = nomor kereta (TS-12)."
 }

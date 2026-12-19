@@ -8,7 +8,7 @@ import { LANGS } from '../src/i18n/lang';
 
 const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
 
-// The facts of the bundle follow the same rules as its texts: every { id, en } in them, by its path.
+// The rest of the bundle follows the same rules as its texts: every { id, en } in it, by its path.
 type Pair = { id: string; en: string };
 const pairs = (value: unknown, path: string): [string, Pair][] => {
   if (typeof value !== 'object' || value === null) return [];
@@ -17,7 +17,7 @@ const pairs = (value: unknown, path: string): [string, Pair][] => {
 };
 const ALL: [string, Pair][] = [
   ...Object.keys(messages.id).map((k): [string, Pair] => [k, { id: messages.id[k]!, en: messages.en[k]! }]),
-  ...pairs(bundle.facts, 'facts'),
+  ...pairs({ ...bundle, texts: {} }, 'bundle'),
 ];
 const each = (rule: (text: string, key: string) => void) => {
   for (const [key, pair] of ALL) for (const lang of LANGS) rule(pair[lang], `${key} ${lang}`);
@@ -88,8 +88,8 @@ describe('typography and glossary (DESIGN "Typography", "Copy")', () => {
 
 describe('t', () => {
   it('returns the title per language', () => {
-    expect(t('id', 'app.title')).toBe('Simulasi Stasiun 3D');
-    expect(t('en', 'app.title')).toBe('3D Station Simulation');
+    expect(t('id', 'meta.title')).toBe('Simulasi Stasiun 3D');
+    expect(t('en', 'meta.title')).toBe('3D Station Simulation');
   });
 
   it('reads content keys from the bundle', () => {

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { navbar } from '../src/content/content';
 import { STATION } from '../src/data/station-facts';
 import { t } from '../src/i18n/catalog';
 import { openTools, pick, setLang, skipSplash } from './helpers';
@@ -19,6 +20,7 @@ test('app links use the local defaults and open in the same tab', async ({ page 
     'link-dashboard': 'http://localhost:5173',
     'link-viewer': 'http://localhost:5174',
     'link-api-docs': 'http://localhost:4322',
+    'link-cms': 'http://localhost:8082',
   };
   for (const [testid, href] of Object.entries(expected)) {
     const link = page.getByTestId(testid);
@@ -28,16 +30,14 @@ test('app links use the local defaults and open in the same tab', async ({ page 
   }
 });
 
-test('3D viewer is the first and only primary app link', async ({ page }) => {
-  const cards = page.locator('#links .card');
-  await expect(cards.first()).toHaveAttribute('data-testid', 'link-viewer');
+test('the first app card is the only prominent one', async ({ page }) => {
   await expect(page.locator('#links .card.primary')).toHaveCount(1);
-  await expect(page.getByTestId('link-viewer')).toHaveCSS('background-color', 'rgb(8, 106, 113)');
+  await expect(page.locator('#links .card').first()).toHaveCSS('background-color', 'rgb(8, 106, 113)');
 });
 
 test('footer links the apps, the source repo and the licences', async ({ page }) => {
   const footer = page.locator('footer');
-  for (const href of ['http://localhost:5174', 'http://localhost:5173', 'http://localhost:4322']) {
+  for (const href of ['http://localhost:5174', 'http://localhost:5173', 'http://localhost:4322', 'http://localhost:8082']) {
     await expect(footer.locator(`a[href^="${href}/?"]`)).toHaveCount(1);
   }
   await expect(footer.getByRole('link', { name: 'Kode sumber' })).toHaveAttribute('href', 'https://github.com/mrt3d-sim/web');
@@ -249,7 +249,7 @@ test('the row leaves Indonesian labels 25 % to grow at its narrowest', async ({ 
       labels: visible.map((el) => el.getBoundingClientRect().width).filter((w) => w > 1),
     };
   });
-  expect(labels).toHaveLength(4);
+  expect(labels).toHaveLength(navbar.filter((l) => l.visible).length + 1);
   expect(gap).toBeGreaterThanOrEqual(labels.reduce((a, b) => a + b, 0) / 4);
 });
 

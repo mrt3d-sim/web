@@ -1,15 +1,12 @@
 ---
-import { readLinks, RUN_GUIDE } from '../config/links';
+import { linkAttrs, readLinks, RUN_GUIDE } from '../config/links';
+import { app_links } from '../content/content';
 import Icon from './Icon.astro';
 import T from './T.astro';
 import TrackLines from './TrackLines.astro';
 
 const links = readLinks(import.meta.env, import.meta.env.PROD);
-const cards = [
-  { id: 'viewer', href: links.viewer },
-  { id: 'dashboard', href: links.dashboard },
-  { id: 'api-docs', href: links.apiDocs },
-] as const;
+const cards = app_links.filter((c) => c.visible);
 ---
 
 <section id="links" class="section" aria-labelledby="links-title">
@@ -17,18 +14,14 @@ const cards = [
   <h2 id="links-title"><T k="links.title" /></h2>
   <ul class="cards">
     {
-      cards.map((c) => (
+      cards.map((c, i) => (
         <li>
-          <a class:list={['card', { primary: c.id === 'viewer' }]} href={c.href} data-app-link={c.href} data-testid={`link-${c.id}`}>
+          <a class:list={['card', { primary: i === 0 }]} {...linkAttrs(c.target, links, import.meta.env.BASE_URL)} data-testid={`link-${c.key}`}>
             <span class="name">
-              {c.id === 'dashboard' && <T k="links.dashboard.name" />}
-              {c.id === 'viewer' && <T k="links.viewer.name" />}
-              {c.id === 'api-docs' && <T k="links.apiDocs.name" />}
+              <T text={c.label} />
             </span>
             <span class="desc">
-              {c.id === 'dashboard' && <T k="links.dashboard.desc" />}
-              {c.id === 'viewer' && <T k="links.viewer.desc" />}
-              {c.id === 'api-docs' && <T k="links.apiDocs.desc" />}
+              <T text={c.description} />
             </span>
             <Icon name="arrow" size={20} class="go" />
           </a>

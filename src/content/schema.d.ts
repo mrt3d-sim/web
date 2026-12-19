@@ -130,13 +130,65 @@ export interface components {
         /** @description Everything the landing page takes from the cms. It carries no release number or date, so publishing unchanged content gives an identical file. */
         Bundle: {
             /** @enum {integer} */
-            schema_version: 1;
+            schema_version: 2;
             texts: components["schemas"]["SiteTexts"];
+            /** @description Links in the header, in this order. At least one is visible. */
+            navbar: components["schemas"]["NavLink"][];
+            /** @description The chapters of the story, each once, in this order. */
+            story_order: ("view" | "clock" | "incident" | "dashboard")[];
+            /** @description The cards of the section "Open the apps", in this order; the first visible one stands out. */
+            app_links: components["schemas"]["AppLink"][];
+            footer: components["schemas"]["Footer"];
             /** @description One entry per station. Today only `BHI`. */
             facts: components["schemas"]["StationFacts"][];
         };
-        /** @description Texts by the message key `web` uses. Architecture, recording data, disclaimer and interface text are not content and stay in code (decision 176). */
+        /** @description A release from before version 2, with the bytes it was published with. The admin can restore it; `web` does not read it. */
+        EarlierBundle: {
+            /** @enum {integer} */
+            schema_version: 1;
+            texts: {
+                [key: string]: components["schemas"]["LocalizedText"];
+            };
+            facts: components["schemas"]["StationFacts"][];
+        };
+        /** @description Where a link goes. */
+        LinkTarget: {
+            /** @enum {string} */
+            app: "viewer" | "dashboard" | "api-docs" | "cms";
+        } | {
+            href: string;
+        };
+        NavLink: {
+            /** @description Unique in its list. */
+            key: components["schemas"]["FactKey"];
+            label: components["schemas"]["LocalizedText"];
+            target: components["schemas"]["LinkTarget"];
+            /** @description A hidden link stays in the bundle and is not shown. */
+            visible: boolean;
+        };
+        AppLink: {
+            /** @description Unique in its list. */
+            key: components["schemas"]["FactKey"];
+            label: components["schemas"]["LocalizedText"];
+            description: components["schemas"]["LocalizedText"];
+            target: components["schemas"]["LinkTarget"];
+            visible: boolean;
+        };
+        Footer: {
+            note: components["schemas"]["LocalizedText"];
+            groups: components["schemas"]["FooterGroup"][];
+        };
+        FooterGroup: {
+            /** @description Unique in the footer. */
+            key: components["schemas"]["FactKey"];
+            /** @description Names the group for assistive technology; not drawn. */
+            title: components["schemas"]["LocalizedText"];
+            links: components["schemas"]["NavLink"][];
+            visible: boolean;
+        };
+        /** @description Texts by the message key `web` uses. The disclaimer, interface text, the architecture diagram and the recording graph are not content and stay in code (decisions 176 and 257). `hero.local`, `links.note` and `links.localHint` are shown only when the apps run on the local machine (decision 256). */
         SiteTexts: {
+            "meta.title": components["schemas"]["LocalizedText"];
             "meta.description": components["schemas"]["LocalizedText"];
             "meta.ogAlt": components["schemas"]["LocalizedText"];
             "hero.lede": components["schemas"]["LocalizedText"];
@@ -184,21 +236,21 @@ export interface components {
             "why.body": components["schemas"]["LocalizedText"];
             "how.title": components["schemas"]["LocalizedText"];
             "how.body": components["schemas"]["LocalizedText"];
+            "jump.label": components["schemas"]["LocalizedText"];
+            "jump.about": components["schemas"]["LocalizedText"];
+            "jump.facts": components["schemas"]["LocalizedText"];
+            "jump.links": components["schemas"]["LocalizedText"];
+            "architecture.title": components["schemas"]["LocalizedText"];
+            "architecture.intro": components["schemas"]["LocalizedText"];
             "facts.title": components["schemas"]["LocalizedText"];
             "facts.intro": components["schemas"]["LocalizedText"];
             "links.title": components["schemas"]["LocalizedText"];
-            "links.dashboard.name": components["schemas"]["LocalizedText"];
-            "links.dashboard.desc": components["schemas"]["LocalizedText"];
-            "links.viewer.name": components["schemas"]["LocalizedText"];
-            "links.viewer.desc": components["schemas"]["LocalizedText"];
-            "links.apiDocs.name": components["schemas"]["LocalizedText"];
-            "links.apiDocs.desc": components["schemas"]["LocalizedText"];
             "links.howToRun": components["schemas"]["LocalizedText"];
             "links.note": components["schemas"]["LocalizedText"];
+            "links.localHint": components["schemas"]["LocalizedText"];
             "notFound.title": components["schemas"]["LocalizedText"];
             "notFound.body": components["schemas"]["LocalizedText"];
             "notFound.home": components["schemas"]["LocalizedText"];
-            "footer.note": components["schemas"]["LocalizedText"];
         };
         StationFacts: {
             station_id: string;
@@ -240,7 +292,7 @@ export interface components {
                 [name: string]: unknown;
             };
             content: {
-                "application/json": components["schemas"]["Bundle"];
+                "application/json": components["schemas"]["Bundle"] | components["schemas"]["EarlierBundle"];
             };
         };
         /** @description The database does not answer */

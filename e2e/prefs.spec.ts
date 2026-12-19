@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { app_links, footer, navbar } from '../src/content/content';
 import { pick, skipSplash } from './helpers';
 
 // Decision 144: theme and language travel between the apps as `?theme=&lang=`.
@@ -41,7 +42,9 @@ test('unknown values are ignored and still stripped', async ({ page }) => {
 test('links to the other apps carry the current theme and language', async ({ page }) => {
   await page.goto('/');
   const links = page.locator('a[data-app-link]');
-  await expect(links).toHaveCount(14);
+  const listed = [...navbar, ...app_links, ...footer.groups.filter((g) => g.visible).flatMap((g) => g.links)].filter((l) => l.visible && 'app' in l.target);
+  // And two in the hero, three in the story.
+  await expect(links).toHaveCount(listed.length + 5);
   const params = () =>
     links.evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).searchParams.toString()));
   expect(new Set(await params())).toEqual(new Set(['theme=system&lang=id']));
