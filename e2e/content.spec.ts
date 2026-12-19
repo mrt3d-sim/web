@@ -174,10 +174,21 @@ test.describe('reduced motion', () => {
     await expect(page.locator('html')).not.toHaveClass(/motion/);
     await expect(page.getByRole('button', { name: 'Putar video' })).toBeVisible();
     expect(await page.locator('.media video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
-    expect(await page.locator('[data-reveal]').evaluateAll((els) => els.map((el) => getComputedStyle(el).clipPath))).not.toContain(
-      'inset(0px 100% 0px 0px)',
-    );
+    const clips = await page.locator('[data-reveal]').evaluateAll((els) => els.map((el) => getComputedStyle(el).clipPath));
+    expect(new Set(clips)).toEqual(new Set(['none']));
   });
+});
+
+test('a picture reveals when a jump lands past its top edge', async ({ page }) => {
+  const shot = page.getByTestId('shot-dashboard');
+  await shot.evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY + 60, behavior: 'instant' }));
+  await expect(shot).toHaveClass(/\bin\b/);
+});
+
+test('the graph title scrolls away under the header on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.graph .chart').evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: 'instant' }));
+  await expect.poll(() => page.locator('#graph-title').evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThan(0);
 });
 
 test('English changes section titles and facts text', async ({ page }) => {
