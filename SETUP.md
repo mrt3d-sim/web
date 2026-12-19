@@ -16,9 +16,11 @@ Full MacBook bootstrap (Homebrew, Node, pnpm, gh, folder layout): see
    git config user.name "Your Name" && git config user.email you@example.com
    ```
 2. Tools: Node 24 or newer; `.nvmrc` pins 26 (`nvm use`, or `brew install node`). pnpm via Homebrew (`brew install pnpm`): Node 26 ships no corepack; the repo pins `pnpm@11.9.0` in `package.json`. No global npm installs.
-3. Env: `cp .env.example .env` and adjust link targets if needed (defaults are the local ports). `pnpm build` fails without them.
+3. Env: `cp .env.example .env` and adjust link targets if needed (defaults are the local ports). `pnpm build` fails without them. The `CMS_*` names may stay empty.
 4. Install: `pnpm install`.
 5. Upstream copies (only when they change): `pnpm sync:upstream` copies `tokens.css` from `../platform` and the light and dark logo from `../assets`; run `git lfs pull` there first. `pnpm sync:upstream:check` verifies them.
+   `pnpm gen:types` regenerates `src/content/schema.d.ts` after a change of `../platform/contracts/cms/openapi.yaml`.
+   Content: `src/content/bundle.json` comes from `cms`, which commits it on publish. To fetch it by hand, set `CMS_URL` in `.env` and run `pnpm content:pull`; with `--preview` (needs `CMS_PREVIEW_KEY`) it writes the drafts, only to look at: `git checkout src/content/bundle.json` undoes it.
 6. Develop: `pnpm dev`, then open http://localhost:4321.
 7. Standalone: `pnpm build && pnpm preview`; no backend required. `pnpm test:dist` guards the build output.
 8. Docker: from `../platform`, `docker compose --profile web up -d --build web`; page at http://127.0.0.1:4321, health at `/healthz`. Stop with `docker compose --profile web down`.

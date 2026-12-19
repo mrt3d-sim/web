@@ -38,8 +38,11 @@ Full stack (simulator, API, viewer, dashboard, API docs and this page): `make up
 
 ## How it fits
 
-The page consumes no API and makes no REST or WebSocket call at runtime: station facts and link targets are baked
-in at build time. Link targets come from `PUBLIC_DASHBOARD_URL`, `PUBLIC_VIEWER_URL` and `PUBLIC_API_DOCS_URL`
+The page makes no REST or WebSocket call, neither at build time nor at runtime: texts, station facts and link targets
+are baked in. The texts and facts come from `src/content/bundle.json`, which the content service
+[`cms`](https://github.com/mrt3d-sim/cms) commits here on every publish; do not edit it by hand, the next publish
+replaces it. Interface and architecture texts stay in `src/i18n/`. `src/content/schema.d.ts` is the type of the bundle,
+generated from the contract in `platform`. Link targets come from `PUBLIC_DASHBOARD_URL`, `PUBLIC_VIEWER_URL` and `PUBLIC_API_DOCS_URL`
 (see `.env.example`); `pnpm dev` falls back to the local ports, `pnpm build` fails unless all three are set. Every
 station fact carries a public source link.
 
@@ -53,6 +56,8 @@ pnpm test:dist           # guard the build: no fetch/WebSocket/backend, assets s
 pnpm e2e                 # Playwright; previews dist/ on :4331 (PW_MOCK_PORT=<port> to change it)
 pnpm sync:upstream       # copy design tokens and logos from the sibling repos
 pnpm sync:upstream:check # fail when a copy differs from its source (runs in CI)
+pnpm gen:types           # generate the bundle type from ../platform/contracts/cms (CI fails on drift)
+pnpm content:pull        # fetch the latest release from CMS_URL by hand; --preview fetches the drafts, never commit those
 ```
 
 ## Design
