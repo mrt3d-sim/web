@@ -33,7 +33,7 @@ pnpm build
 pnpm preview             # http://localhost:4321; if it runs in the background, stop it with: pnpm exec astro preview stop
 ```
 
-Full stack (simulator, API, viewer, dashboard, API docs and this page): `make up` in the private companion repo
+Full stack (simulator, API, `auth`, `cms`, viewer, dashboard, API docs and this page): `make up` in the private companion repo
 `platform` (members only).
 
 ## How it fits
