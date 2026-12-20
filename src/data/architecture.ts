@@ -13,6 +13,7 @@ export type ArchNodeId =
   | 'api-docs';
 
 export type ArchNode = { id: ArchNodeId; labelKey: MessageKey; techKey: MessageKey };
+/** An arrow shows which way data flows, not who asks for it: `auth` gives its public keys to `api`. Undirected: both ways. */
 export type ArchEdge = { from: ArchNodeId; to: ArchNodeId; labelKey: MessageKey; undirected?: boolean };
 
 export const ARCH_NODES: readonly ArchNode[] = [
@@ -34,7 +35,7 @@ export const ARCH_EDGES: readonly ArchEdge[] = [
   { from: 'api', to: 'rabbitmq', labelKey: 'arch.edge.commands' },
   { from: 'rabbitmq', to: 'simulator', labelKey: 'arch.edge.commands' },
   { from: 'api', to: 'postgresql', labelKey: 'arch.edge.data', undirected: true },
-  { from: 'api', to: 'dashboard', labelKey: 'arch.edge.websocket' },
+  { from: 'api', to: 'dashboard', labelKey: 'arch.edge.websocketRest' },
   { from: 'api', to: 'viewer', labelKey: 'arch.edge.websocket' },
   { from: 'dashboard', to: 'api', labelKey: 'arch.edge.restControls' },
   { from: 'viewer', to: 'api', labelKey: 'arch.edge.rest' },
@@ -44,9 +45,9 @@ export const ARCH_EDGES: readonly ArchEdge[] = [
   { from: 'web', to: 'cms', labelKey: 'arch.edge.links' },
   { from: 'cms', to: 'postgresql', labelKey: 'arch.edge.content', undirected: true },
   { from: 'cms', to: 'web', labelKey: 'arch.edge.publish' },
-  { from: 'dashboard', to: 'auth', labelKey: 'arch.edge.signIn' },
-  { from: 'viewer', to: 'auth', labelKey: 'arch.edge.session' },
-  { from: 'cms', to: 'auth', labelKey: 'arch.edge.signInAccounts' },
+  { from: 'auth', to: 'dashboard', labelKey: 'arch.edge.session' },
+  { from: 'auth', to: 'viewer', labelKey: 'arch.edge.session' },
+  { from: 'auth', to: 'cms', labelKey: 'arch.edge.signInAccounts', undirected: true },
   { from: 'auth', to: 'api', labelKey: 'arch.edge.publicKeys' },
   { from: 'auth', to: 'postgresql', labelKey: 'arch.edge.accounts', undirected: true },
   { from: 'auth', to: 'rabbitmq', labelKey: 'arch.edge.accountEvents' },

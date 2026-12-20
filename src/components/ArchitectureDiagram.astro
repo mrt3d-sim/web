@@ -39,15 +39,15 @@ const WIDE: Layout = {
     'api-docs': { x: 982, y: 330 },
     auth: { x: 236, y: 330 },
   },
-  // The three lines to auth end in one shared rail under the bottom row, with one label.
+  // The three lines from auth start in one shared rail under the bottom row, with one label.
   routes: {
     'api>postgresql': { label: [602, 277] },
     'web>dashboard': { points: [[1050, 155], [1050, 24], [921, 24]] },
     'cms>web': { label: [996, 304] },
-    'dashboard>auth': { points: [[921, 56], [942, 56], [942, 430], [304, 430], [304, 399]], label: [422, 414] },
-    'viewer>auth': { points: [[921, 208], [942, 208], [942, 430], [304, 430], [304, 399]], label: false },
-    'cms>auth': { points: [[848, 399], [848, 430], [304, 430], [304, 399]], label: [784, 414] },
-    'auth>api': { label: [380, 262] },
+    'auth>dashboard': { points: [[304, 399], [304, 430], [942, 430], [942, 56], [921, 56]], label: [422, 414] },
+    'auth>viewer': { points: [[304, 399], [304, 430], [942, 430], [942, 208], [921, 208]], label: false },
+    'auth>cms': { points: [[304, 399], [304, 430], [848, 430], [848, 399]], label: [770, 414] },
+    'auth>api': { label: [366, 258] },
     'auth>rabbitmq': { label: [250, 277] },
   },
 };
@@ -74,9 +74,9 @@ const TALL: Layout = {
   routes: {
     'web>viewer': { badge: [112, 505] },
     'web>cms': { badge: [150, 574] },
-    'dashboard>auth': { points: [[104, 451], [104, 476], [312, 476], [312, 100], [236, 100], [236, 125]], badge: [128, 476] },
-    'viewer>auth': { points: [[250, 451], [250, 476], [312, 476], [312, 100], [236, 100], [236, 125]], badge: [250, 464] },
-    'cms>auth': { points: [[305, 548], [312, 548], [312, 100], [236, 100], [236, 125]], badge: [312, 510] },
+    'auth>dashboard': { points: [[236, 125], [236, 100], [312, 100], [312, 476], [104, 476], [104, 451]], badge: [128, 476] },
+    'auth>viewer': { points: [[236, 125], [236, 100], [312, 100], [312, 476], [250, 476], [250, 451]], badge: [282, 476] },
+    'auth>cms': { points: [[236, 125], [236, 100], [312, 100], [312, 548], [305, 548]], badge: [312, 510] },
   },
 };
 const LANGS: readonly Lang[] = ['id', 'en'];
@@ -272,7 +272,7 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
                 from: nodeLabel(e.from, lang),
                 to: nodeLabel(e.to, lang),
                 label: t(lang, e.labelKey),
-              })}
+              }).replace('→', e.undirected ? '↔' : '→')}
             </span>
           ))}
         </li>
