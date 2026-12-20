@@ -11,7 +11,7 @@ Full MacBook bootstrap (Homebrew, Node, pnpm, gh, folder layout): see
    (default; any sibling folder works):
    ```bash
    cd ~/code/mrt3d-sim
-   gh repo clone mrt3d-sim/web
+   git clone https://github.com/mrt3d-sim/web
    cd web
    git config user.name "Your Name" && git config user.email you@example.com
    ```

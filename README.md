@@ -11,11 +11,14 @@ The landing page of MRT3D Sim: a static site that explains the simulated Bundara
 ## What it is
 
 MRT3D Sim simulates one underground MRT station, Bundaran HI in Jakarta: trains, waiting passengers and faults
-such as an escalator out of service. A server runs the simulation; a 3D viewer and an operations dashboard show
-the same state live. This repo is the front door: a single page, in Bahasa Indonesia with an English toggle,
-that says what the project is, how the parts fit together and where the station facts come from, and links to
-the viewer, the dashboard, the API docs and the content admin. It is a static build with no server and no runtime API call. All
-repos: [github.com/mrt3d-sim](https://github.com/mrt3d-sim).
+such as an escalator out of service. A server runs the simulation. A 3D viewer and an operations dashboard show
+the same state live.
+
+This repo is the front door: one page, in Bahasa Indonesia with an English toggle. It says what the project is, how
+the parts fit together and where the station facts come from. It links to the viewer, the dashboard, the API docs and
+the content admin. The page is static: it has no server and calls no API.
+
+All repos: [github.com/mrt3d-sim](https://github.com/mrt3d-sim).
 
 | Light | Dark |
 |---|---|
@@ -33,29 +36,36 @@ pnpm build
 pnpm preview             # http://localhost:4321; if it runs in the background, stop it with: pnpm exec astro preview stop
 ```
 
-Full stack (simulator, API, `auth`, `cms`, viewer, dashboard, API docs and this page): `make up` in the private companion repo
-`platform` (members only).
+Full stack (simulator, API, `auth`, `cms`, viewer, dashboard, API docs and this page): `make up` in the private
+companion repo `platform` (members only).
 
 ## How it fits
 
-The page makes no REST or WebSocket call, neither at build time nor at runtime: texts, station facts and link targets
-are baked in. The texts, facts, navigation, app cards, footer and story order come from `src/content/bundle.json`,
-which the content service [`cms`](https://github.com/mrt3d-sim/cms) commits here on every publish; do not edit it by
-hand, the next publish replaces it. Interface texts, the disclaimer, the architecture diagram and the recording graph
-stay in `src/i18n/`. The build draws the link preview `og.png` from the same bundle: the hero subtitle in both
-languages over a still of the 3D view. `src/content/schema.d.ts` is the type of the bundle, generated from the
-contract in `platform`. Link targets come from `PUBLIC_DASHBOARD_URL`, `PUBLIC_VIEWER_URL`, `PUBLIC_API_DOCS_URL` and
-`PUBLIC_CMS_URL` (see `.env.example`); `pnpm dev` falls back to the local ports, `pnpm build` fails unless all four
-are set. While one of them is on this machine (`localhost`, `127.0.0.1`, `[::1]`), the page also says that the apps
-must be started first; with hosted addresses those texts are not in the page. `PUBLIC_WEB_URL` is the address of this
-site (default `http://localhost:4321`); the canonical link, `og:url` and `og:image` follow it. Every station fact
-carries a public source link.
+The build puts everything into the page: texts, station facts and links. The page makes no REST or WebSocket call, and
+neither does the build.
 
-What the texts may not say (claims of being official or live, parts of another station's text, and so on) stands in
-`test/content-rules.json`, a copy of the contract in `platform`. `cms` follows the same file, so its admin refuses what
-`pnpm test` refuses here. After a change of the contract: `cp ../platform/contracts/cms/content-rules.json test/`.
-The file also lists the station facts that decisions 87 to 89 of the project pin. Such a fact changes only with a new
-decision and a change of `test/station-facts.test.ts` in the same step; otherwise the CI goes red after the publish.
+**Texts and facts** come from `src/content/bundle.json`: the texts, station facts, navigation, app cards, footer and
+story order. The content service [`cms`](https://github.com/mrt3d-sim/cms) commits this file here on every publish. Do
+not edit it by hand: the next publish replaces it. Its type, `src/content/schema.d.ts`, is generated from the contract in
+`platform`. Every station fact has a link to its public source.
+
+**Other texts** stay in `src/i18n/`: the interface texts, the disclaimer, the architecture diagram and the recording
+graph.
+
+**Links to the apps** come from `PUBLIC_DASHBOARD_URL`, `PUBLIC_VIEWER_URL`, `PUBLIC_API_DOCS_URL` and `PUBLIC_CMS_URL`
+(see `.env.example`). `pnpm dev` falls back to the local ports; `pnpm build` fails unless all four are set. If one of
+them points to this machine (`localhost`, `127.0.0.1`, `[::1]`), the page also says that you must start the apps first.
+
+**The address of the site** is `PUBLIC_WEB_URL` (default `http://localhost:4321`). The canonical link, `og:url` and
+`og:image` follow it. The build draws the link preview `og.png` from the bundle: the hero subtitle in both languages over
+a picture of the 3D view.
+
+**What the texts may not say** is in `test/content-rules.json`, for example a claim that the site is official or live. It
+is a copy of the contract in `platform`. `cms` follows the same file, so its admin refuses what `pnpm test` refuses here.
+After a change of the contract: `cp ../platform/contracts/cms/content-rules.json test/`.
+
+**A few station facts are pinned** in the same file and in `test/station-facts.test.ts`, so a publish cannot change them
+by accident. To change one, change the contract and the test first; otherwise CI fails after the publish.
 
 ## Commands
 
@@ -73,10 +83,10 @@ pnpm content:pull        # fetch the latest release from CMS_URL by hand; --prev
 
 ## Design
 
-Astro, TypeScript strict, little client JS (menus, splash, theme, hero video, one scroll reveal).
-`src/styles/tokens.css` is a synced copy of the shared design tokens; never edit it here. The font is Archivo,
-self-hosted. Theme (light / dark / system) and language are stored in `localStorage` and applied by an inline head
-script before the first paint. Light and dark pictures and clips load only for the active theme.
+The site uses Astro with strict TypeScript. It has little client JavaScript: menus, splash, theme, hero video and one
+scroll reveal. `src/styles/tokens.css` is a synced copy of the shared design tokens; never edit it here. The font,
+Archivo, is self-hosted. The browser keeps the theme (light / dark / system) and the language in `localStorage`, and a
+small script in the head applies them before the first paint. Pictures and clips load only for the active theme.
 
 ## Licence
 
