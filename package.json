@@ -9,9 +9,9 @@
   },
   "packageManager": "pnpm@11.9.0",
   "scripts": {
-    "dev": "astro dev --port 4321",
+    "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview --port 4321",
+    "preview": "astro preview",
     "check": "astro check",
     "lint": "eslint .",
     "test": "vitest run",
