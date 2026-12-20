@@ -24,6 +24,8 @@ Full MacBook bootstrap (Homebrew, Node, pnpm, gh, folder layout): see
 6. Develop: `pnpm dev`, then open http://localhost:4321.
 7. Standalone: `pnpm build && pnpm preview`; no backend required. `pnpm test:dist` guards the build output.
 8. Docker: from `../platform`, `docker compose --profile web up -d --build web`; page at http://127.0.0.1:4321, health at `/healthz`. Stop with `docker compose --profile web down`.
+9. Hosting: the site can be hosted. After each green run on `main`, CI publishes the image `ghcr.io/mrt3d-sim/web` (tags `main` and the commit SHA, `linux/amd64`). It is built for the stand-in domain `base-domain.invalid`; when the container starts, `start.sh` replaces that by `BASE_DOMAIN`, a domain in lower case such as `sim.example.org`. Without `BASE_DOMAIN` that image does not start.
+   The page then has the address `https://BASE_DOMAIN` and links to `dash.`, `3d.`, `docs.` and `cms.` on the same domain. For other addresses, build the image yourself with the build args `PUBLIC_WEB_URL`, `PUBLIC_DASHBOARD_URL`, `PUBLIC_VIEWER_URL`, `PUBLIC_API_DOCS_URL` and `PUBLIC_CMS_URL`; such an image needs no `BASE_DOMAIN`.
 
 Verify everything: `pnpm lint && pnpm check && pnpm test && pnpm test:dist && pnpm e2e`. The e2e run starts its own preview on port 4331 (compose holds 4321); set `PW_MOCK_PORT` to use another.
 

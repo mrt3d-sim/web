@@ -87,7 +87,7 @@ describe('texts about a local computer (WEB-11, decision 256)', () => {
   it('are not in any page in hosted mode, nor is their link', () => {
     for (const page of hosted) {
       expect(page).not.toMatch(/local-only|panel-hint"/);
-      expect(hrefs(page).filter((h) => /localhost|127\.0\.0\.1|\[::1\]/.test(h))).toEqual([]);
+      expect(page).not.toMatch(/localhost|127\.0\.0\.1|\[::1\]/);
     }
   });
 });

@@ -60,6 +60,9 @@ them points to this machine (`localhost`, `127.0.0.1`, `[::1]`), the page also s
 `og:image` follow it. The build draws the link preview `og.png` from the bundle: the hero subtitle in both languages over
 a picture of the 3D view.
 
+**Hosting.** CI publishes the image `ghcr.io/mrt3d-sim/web` from green `main`. It takes its domain from `BASE_DOMAIN` when the
+container starts; see "Hosting" in [SETUP.md](SETUP.md).
+
 **What the texts may not say** is in `test/content-rules.json`, for example a claim that the site is official or live. It
 is a copy of the contract in `platform`. `cms` follows the same file, so its admin refuses what `pnpm test` refuses here.
 After a change of the contract: `cp ../platform/contracts/cms/content-rules.json test/`.
