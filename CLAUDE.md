@@ -55,7 +55,7 @@ bash ../platform/scripts/check-secrets.sh .   # secrets scan
 - Disclaimer visible without scrolling at 1280x800, 1440x900 and 390x844 (NFR-10); UI copy ID first, EN equal.
 - Go and Rust never in this repo; one main framework (Astro).
 - Tokens, header, menus, disclaimer bar and splash follow [DESIGN](../platform/docs/DESIGN.md).
-- Public repo; no deploy, no hosting.
+- Public repo. CI publishes the image of green `main` to GHCR; the hosted stack is in `platform/deploy` (ADR 0015).
 - Conventional Commits, one logical change per commit, no co-author lines.
 - Run `bash ../platform/scripts/check-secrets.sh .` before every commit; push after each commit.
 
@@ -85,6 +85,6 @@ Standalone mode (NFR-17): static build needs no backend; `pnpm preview` or any s
 | WEB-12 | Link preview picture drawn by the build from the bundle, 1200×630 (decision 277); site address from the environment (decision 284) |
 
 Applicable NFRs: NFR-09 (i18n ID/EN), NFR-10 (disclaimer), NFR-11 (splash), NFR-12 (data
-provenance), NFR-13 (no credentials), NFR-14 (public, no hosting), NFR-16 (one framework), NFR-17
+provenance), NFR-13 (no credentials), NFR-14 (public, hosted), NFR-16 (one framework), NFR-17
 (standalone), NFR-18 (CI quality gates), NFR-20 (desktop Chrome macOS, >= 1280x800), NFR-23 (no
 official-product impression).
