@@ -58,9 +58,11 @@ describe('texts of the catalogs and the bundle', () => {
     for (const [key, pair] of ALL) expect(placeholders(pair.en), key).toEqual(placeholders(pair.id));
   });
 
+  // Whole words, as in `cms/src/validate.rs`: "diresmikan" (inaugurated) claims nothing.
+  const OFFICIAL = /\b(resmi|(un)?official(ly)?)\b/i;
   it('use official wording only in disclaimer keys', () => {
     each((text, key) => {
-      if (!/^disclaimer\.(id|en) /.test(key)) expect(text, key).not.toMatch(/resmi|official/i);
+      if (!/^disclaimer\.(id|en) /.test(key)) expect(text, key).not.toMatch(OFFICIAL);
     });
   });
 
