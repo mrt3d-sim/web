@@ -95,7 +95,8 @@ describe('dist output (WEB-07, NFR-17)', () => {
 
   it('loads no resource from another origin', () => {
     expect(index).not.toMatch(/<script[^>]+src=["']?(https?:)?\/\//i);
-    expect(index).not.toMatch(/<link[^>]+href=["']?(https?:)?\/\//i);
+    // A canonical link is an address, not a resource.
+    expect(index).not.toMatch(/<link(?! rel="canonical")[^>]+href=["']?(https?:)?\/\//i);
     expect(index).not.toMatch(/<img[^>]+src=["']?(https?:)?\/\//i);
     for (const f of [...html, ...css, ...js]) {
       const text = read(f);

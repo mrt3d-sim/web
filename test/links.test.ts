@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { carryPrefs, isLocal, linkAttrs, readLinks } from '../src/config/links';
+import { carryPrefs, isLocal, linkAttrs, readLinks, readSite } from '../src/config/links';
 
 const defaults = {
   dashboard: 'http://localhost:5173',
@@ -48,6 +48,18 @@ describe('readLinks', () => {
       expect(readLinks(explicit, true)).toEqual(defaults);
     });
   });
+});
+
+describe('readSite (decision 284)', () => {
+  it('is the local address unless PUBLIC_WEB_URL is set', () => {
+    for (const env of [{}, { PUBLIC_WEB_URL: ' ' }]) expect(readSite(env)).toBe('http://localhost:4321');
+    for (const url of ['https://landing.example.test', 'http://localhost:4321/']) expect(readSite({ PUBLIC_WEB_URL: ` ${url} ` })).toBe(url);
+  });
+
+  it.each(['landing.example.test', 'ftp://landing.example.test', 'https://landing.example.test/sim', 'https://landing.example.test/?a=1'])(
+    'refuses %s, naming the variable',
+    (url) => expect(() => readSite({ PUBLIC_WEB_URL: url })).toThrow(/PUBLIC_WEB_URL/),
+  );
 });
 
 describe('isLocal (decision 256)', () => {

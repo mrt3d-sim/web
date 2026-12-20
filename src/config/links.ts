@@ -36,6 +36,14 @@ export function readLinks(env: Record<string, string | undefined>, production = 
   return out;
 }
 
+/** Decision 284: the address of this site, for the absolute links in the head. */
+export function readSite(env: Record<string, string | undefined>): string {
+  const value = parse('PUBLIC_WEB_URL', env['PUBLIC_WEB_URL'], 'http://localhost:4321', false);
+  const { href, origin } = new URL(value);
+  if (href !== `${origin}/`) throw new Error(`PUBLIC_WEB_URL must be an address without a path, got: ${value}`);
+  return value;
+}
+
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 
 /** Decision 256: texts about a local computer are in the page only when an app runs there; an unset address is the local default. */

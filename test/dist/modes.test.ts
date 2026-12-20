@@ -15,6 +15,7 @@ const APPS = {
   'api-docs': 'https://docs.example.test',
   cms: 'https://cms.example.test',
 };
+const SITE = 'https://landing.example.test';
 const link = (key: string, target: object, visible = true) => ({ key, label: { id: `${key} id`, en: `${key} en` }, target, visible });
 const card = (...args: Parameters<typeof link>) => ({ ...link(...args), description: { id: 'Keterangan', en: 'Description' } });
 const group = (key: string, links: object[], visible = true) => ({ key, title: { id: `${key} id`, en: `${key} en` }, links, visible });
@@ -42,6 +43,8 @@ const edited = {
   },
 };
 
+const build = (env: NodeJS.ProcessEnv) => execFileSync(join(ROOT, 'node_modules/.bin/astro'), ['build'], { cwd: dir, env, stdio: 'pipe' });
+
 let dir: string;
 let local: string[];
 let hosted: string[];
@@ -52,15 +55,13 @@ beforeAll(() => {
   for (const name of ['src', 'public', 'astro.config.mjs', 'package.json', 'tsconfig.json']) cpSync(join(ROOT, name), join(dir, name), { recursive: true });
   symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'));
   writeFileSync(join(dir, 'src/content/bundle.json'), JSON.stringify(edited));
-  execFileSync(join(ROOT, 'node_modules/.bin/astro'), ['build'], {
-    cwd: dir,
-    env: {
-      ...process.env,
-      PUBLIC_VIEWER_URL: APPS.viewer,
-      PUBLIC_DASHBOARD_URL: APPS.dashboard,
-      PUBLIC_API_DOCS_URL: APPS['api-docs'],
-      PUBLIC_CMS_URL: APPS.cms,
-    },
+  build({
+    ...process.env,
+    PUBLIC_VIEWER_URL: APPS.viewer,
+    PUBLIC_DASHBOARD_URL: APPS.dashboard,
+    PUBLIC_API_DOCS_URL: APPS['api-docs'],
+    PUBLIC_CMS_URL: APPS.cms,
+    PUBLIC_WEB_URL: SITE,
   });
   const pages = (dist: string) => ['index.html', '404.html'].map((f) => readFileSync(join(dist, f), 'utf8'));
   local = pages(join(ROOT, 'dist'));
@@ -127,6 +128,25 @@ it('draws the link preview from the subtitle of the bundle (WEB-12)', async () =
   for (const [root, { texts }] of [[ROOT, bundle], [dir, edited]] as const) {
     expect(readFileSync(join(root, 'dist/og.png')).equals(await ogPicture(texts['hero.lede']))).toBe(true);
   }
+});
+
+describe('address of the site (decision 284)', () => {
+  it('is the one of PUBLIC_WEB_URL in the canonical link, og:url and og:image', () => {
+    for (const [pages, site] of [[local, 'http://localhost:4321'], [hosted, SITE]] as const) {
+      expect(pages[0]).toContain(`<link rel="canonical" href="${site}/">`);
+      expect(pages[0]).toContain(`<meta property="og:url" content="${site}/">`);
+      for (const page of pages) expect(page).toContain(`<meta property="og:image" content="${site}/og.png">`);
+      expect(pages[1]).not.toMatch(/rel="canonical"|og:url/);
+    }
+    for (const page of hosted) expect(page).not.toContain('localhost');
+  });
+
+  it('comes from .env too, and a wrong one stops the build with its name', () => {
+    writeFileSync(join(dir, '.env'), 'PUBLIC_WEB_URL=landing.example.test\n');
+    const env = { ...process.env };
+    delete env['PUBLIC_WEB_URL'];
+    expect(() => build(env)).toThrow(/PUBLIC_WEB_URL must be/);
+  });
 });
 
 it('has no sign-in control on any page (decision 251)', () => {
