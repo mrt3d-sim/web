@@ -1,6 +1,6 @@
 # Astro rules
 
-- Static output only (`output: 'static'`); no SSR adapter, no API routes, no runtime fetch (WEB-07).
+- Static output only (`output: 'static'`); no SSR adapter, no API routes at run time, no runtime fetch (WEB-07); a file that the build makes, like `og.png`, is fine (WEB-12).
 - TypeScript strict. Named exports, except Astro pages and layouts.
 - Zero client JS by default; add a script only for the header menus, the splash, the head script that applies and strips `?theme=&lang=` (decision 144), and purposeful motion that respects reduced motion and leaves content readable without it (decision 140).
 - Content comes from `src/content/bundle.json` (`cms`; types from its contract); never edit that file by hand. Only the disclaimer, interface texts, the architecture diagram and the recording graph stay in the message catalogs (decision 257). Indonesian default, English equal; every key exists in both and in one place only (NFR-09, ADR 0009).
