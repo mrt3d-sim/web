@@ -95,7 +95,7 @@ export async function ogPicture(subtitle: Record<Lang, string>): Promise<Buffer>
       ${line(t('en', 'disclaimer.en'), COLUMNS.en.x, HEIGHT - BAR / 2 + 6, 16)}
     </g>
   </svg>`;
-  const still = sharp('src/assets/capture/hero-dark.png').extract({ left: 260, top: 130, width: 1400, height: 735 }).resize(WIDTH, HEIGHT);
+  const still = sharp('src/assets/capture/og.png').extract({ left: 260, top: 130, width: 1400, height: 735 }).resize(WIDTH, HEIGHT);
   const logo = await sharp('src/assets/brand/logo-dark.png').resize({ height: 72 }).toBuffer();
   return still
     .composite([{ input: Buffer.from(svg) }, { input: logo, left: COLUMNS.id.x, top: 44 }])
