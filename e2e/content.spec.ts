@@ -129,9 +129,9 @@ test('story: the chapters in the order of the bundle, the clock shows WIB time',
 
 // Decision 140: the hero follows the theme; only the active still and clip are fetched, and a change swaps both.
 for (const [theme, width, clip] of [
-  ['light', 1440, 'hero-light-960.mp4'],
-  ['dark', 1440, 'hero-dark-960.mp4'],
-  ['dark', 390, 'hero-dark-720.mp4'],
+  ['light', 1440, 'hero-light-1600.mp4'],
+  ['dark', 1440, 'hero-dark-1600.mp4'],
+  ['dark', 390, 'hero-dark-1080.mp4'],
 ] as const) {
   test(`hero: ${theme} at ${width} px loads only its own still and clip`, async ({ context }) => {
     const page = await context.newPage();
@@ -150,7 +150,7 @@ for (const [theme, width, clip] of [
     const still = page.locator('.hero img:visible');
     await expect(still).toHaveCount(1);
     await expect.poll(() => still.evaluate((i: HTMLImageElement) => i.currentSrc)).toContain(`hero-${theme}`);
-    expect(new Set(fetched.map((f) => f.replace(/-(960|720)\.mp4$/, '')))).toEqual(new Set([`hero-${theme}`]));
+    expect(new Set(fetched.map((f) => f.replace(/-(1600|1080)\.mp4$/, '')))).toEqual(new Set([`hero-${theme}`]));
   });
 }
 
