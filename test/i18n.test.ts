@@ -5,11 +5,9 @@ import en from '../src/i18n/en.json';
 import id from '../src/i18n/id.json';
 import { messages, t, type MessageKey } from '../src/i18n/catalog';
 import { LANGS } from '../src/i18n/lang';
-
-const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
+import { broken, RULES, type Pair } from './content-rules';
 
 // The rest of the bundle follows the same rules as its texts: every { id, en } in it, by its path.
-type Pair = { id: string; en: string };
 const pairs = (value: unknown, path: string): [string, Pair][] => {
   if (typeof value !== 'object' || value === null) return [];
   if ('id' in value && 'en' in value) return [[path, value as Pair]];
@@ -19,9 +17,7 @@ const ALL: [string, Pair][] = [
   ...Object.keys(messages.id).map((k): [string, Pair] => [k, { id: messages.id[k]!, en: messages.en[k]! }]),
   ...pairs({ ...bundle, texts: {} }, 'bundle'),
 ];
-const each = (rule: (text: string, key: string) => void) => {
-  for (const [key, pair] of ALL) for (const lang of LANGS) rule(pair[lang], `${key} ${lang}`);
-};
+const factPart = (path: string) => /\.facts\.\d+\.(label|value)$/.exec(path)?.[1] as 'label' | 'value' | undefined;
 
 describe('keys of the catalogs and the bundle', () => {
   it('are the same in both catalogs', () => {
@@ -50,24 +46,10 @@ describe('keys of the catalogs and the bundle', () => {
 });
 
 describe('texts of the catalogs and the bundle', () => {
-  it('have no empty values', () => {
-    each((text, key) => expect(text.trim(), key).not.toBe(''));
-  });
-
-  it('keep placeholders equal per key', () => {
-    for (const [key, pair] of ALL) expect(placeholders(pair.en), key).toEqual(placeholders(pair.id));
-  });
-
-  // Whole words, as in `cms/src/validate.rs`: "diresmikan" (inaugurated) claims nothing.
-  const OFFICIAL = /\b(resmi|(un)?official(ly)?)\b/i;
-  it('use official wording only in disclaimer keys', () => {
-    each((text, key) => {
-      if (!/^disclaimer\.(id|en) /.test(key)) expect(text, key).not.toMatch(OFFICIAL);
-    });
-  });
-
-  it('make no live-data claims', () => {
-    each((text, key) => expect(text, key).not.toMatch(/real-?time|data nyata|live data|data asli|operasional/i));
+  // Only the two disclaimer texts of the catalogs speak about being official.
+  it.each(RULES)('follow the rule %s of content-rules.json', (rule) => {
+    const keys = ALL.filter(([key, pair]) => broken(pair, factPart(key)).includes(rule)).map(([key]) => key);
+    expect(keys).toEqual(rule === 'official_claim' ? ['disclaimer.id', 'disclaimer.en'] : []);
   });
 
   it('carry the verbatim disclaimers in both catalogs', () => {
@@ -75,16 +57,6 @@ describe('texts of the catalogs and the bundle', () => {
       expect(cat['disclaimer.id']).toBe('Konsep/demo — bukan produk resmi MRT Jakarta; data disimulasikan.');
       expect(cat['disclaimer.en']).toBe('Concept/demo — not an official MRT Jakarta product; data simulated.');
     }
-  });
-});
-
-describe('typography and glossary (DESIGN "Typography", "Copy")', () => {
-  it('never puts a space before punctuation', () => {
-    each((text, key) => expect(text, key).not.toMatch(/\s[.,:;!?)…]/));
-  });
-
-  it('says "selang antar keberangkatan" for headway in Indonesian', () => {
-    for (const [key, pair] of ALL) expect(pair.id, key).not.toMatch(/headway/i);
   });
 });
 

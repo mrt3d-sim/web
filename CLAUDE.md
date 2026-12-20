@@ -40,6 +40,7 @@ bash ../platform/scripts/check-secrets.sh .   # secrets scan
 
 - `../platform/contracts/cms/openapi.yaml` is used for types only (`src/content/schema.d.ts`, `pnpm gen:types`); no runtime REST or WebSocket call (WEB-07).
 - Texts, station facts, navigation, footer, app cards and story order come from `src/content/bundle.json` (WEB-10), which `cms` commits on publish; never edit it by hand.
+- What the texts may not say: `test/content-rules.json`, a copy of `../platform/contracts/cms/content-rules.json` that `cms` follows too (decision 281). `pnpm test` runs its cases and fails on drift; change the contract first.
 - Link targets (dashboard, viewer, API docs, CMS) and the site's own address (`PUBLIC_WEB_URL`) come from build-time env names in `.env.example`.
 - Station facts: every fact with a public source URL (WEB-06).
 - Architecture section must match [ARCHITECTURE](../platform/docs/ARCHITECTURE.md) (WEB-04).

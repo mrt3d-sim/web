@@ -50,6 +50,10 @@ them is on this machine (`localhost`, `127.0.0.1`, `[::1]`), the page also says 
 with hosted addresses those texts are not in the page. `PUBLIC_WEB_URL` is the address of this site (default
 `http://localhost:4321`); the canonical link, `og:url` and `og:image` follow it. Every station fact carries a public source link.
 
+What the texts may not say (claims of being official or live, parts of another station's text, and so on) stands in
+`test/content-rules.json`, a copy of the contract in `platform`. `cms` follows the same file, so its admin refuses what
+`pnpm test` refuses here. After a change of the contract: `cp ../platform/contracts/cms/content-rules.json test/`.
+
 ## Commands
 
 ```bash

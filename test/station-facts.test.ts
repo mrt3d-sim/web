@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { formatAccessed, STATION } from '../src/data/station-facts';
 
 const SEED = new URL('../../api/internal/refdata/seed/facilities.json', import.meta.url);
-const BANNED = /metromini|depo|depot|elevated|layang|tentang stasiun/i;
-const SUPERSEDED = /300 m|33[.,]8/;
 // The date in Jakarta, as `cms` checks it.
 const today = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
 const FACTS = STATION.groups.flatMap((g) => g.facts);
@@ -75,17 +73,6 @@ describe('station facts', () => {
     }
   });
 
-  it('exclude defective page content and superseded dimensions', () => {
-    for (const { title } of STATION.groups) for (const text of [title.id, title.en]) expect(text).not.toMatch(BANNED);
-    for (const f of FACTS) {
-      for (const text of [f.value.id, f.value.en, f.label.id, f.label.en]) {
-        expect(text, f.key).not.toMatch(BANNED);
-        expect(text, f.key).not.toMatch(SUPERSEDED);
-      }
-      for (const text of [f.note?.id ?? '', f.note?.en ?? '']) expect(text, f.key).not.toMatch(BANNED);
-    }
-  });
-
   it.skipIf(!existsSync(SEED))('give the same stair, escalator and lift counts per level as the API reference data', () => {
     const seed = JSON.parse(readFileSync(SEED, 'utf8')) as { type: string; level: string }[];
     for (const [key, level] of [
@@ -95,13 +82,6 @@ describe('station facts', () => {
       const counts = ['stair', 'escalator', 'lift'].map((type) => seed.filter((f) => f.type === type && f.level === level).length);
       const { value } = byKey(key);
       for (const text of [value.id, value.en]) expect(text.match(/\d+/g)!.map(Number), `${key}: ${text}`).toEqual(counts);
-    }
-  });
-
-  it('write times with a dot in Indonesian and a colon in English', () => {
-    for (const f of FACTS) {
-      expect(f.value.id, f.key).not.toMatch(/\d:\d/);
-      expect(f.value.en, f.key).not.toMatch(/\d\d\.\d\d/);
     }
   });
 
