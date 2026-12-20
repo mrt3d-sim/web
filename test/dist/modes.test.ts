@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { linkAttrs, readLinks } from '../../src/config/links';
 import bundle from '../../src/content/bundle.json';
 import type { LinkTarget } from '../../src/content/content';
+import { ogPicture } from '../../src/og/picture';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const APPS = {
@@ -20,10 +21,14 @@ const group = (key: string, links: object[], visible = true) => ({ key, title: {
 
 const LOCAL_ONLY = ['hero.local', 'links.note', 'links.howToRun', 'links.localHint'] as const;
 
-/** The released texts and facts with lists of our own, so a publish cannot change what is tested. */
+/** The released texts and facts with a subtitle and lists of our own, so a publish cannot change what is tested. */
 const edited = {
   ...bundle,
-  texts: { ...bundle.texts, ...Object.fromEntries(LOCAL_ONLY.map((key) => [key, { id: `local-only ${key} id`, en: `local-only ${key} en` }])) },
+  texts: {
+    ...bundle.texts,
+    'hero.lede': { id: 'Subjudul lain', en: 'Another subtitle' },
+    ...Object.fromEntries(LOCAL_ONLY.map((key) => [key, { id: `local-only ${key} id`, en: `local-only ${key} en` }])),
+  },
   navbar: [link('a', { app: 'cms' }), link('hidden-nav', { app: 'viewer' }, false), link('b', { href: '/#facts' }), link('c', { app: 'dashboard' })],
   story_order: ['dashboard', 'clock', 'view', 'incident'],
   app_links: [card('hidden-card', { app: 'viewer' }, false), card('d', { app: 'api-docs' }), card('e', { href: 'https://example.test/x' }), card('f', { app: 'viewer' })],
@@ -116,6 +121,12 @@ describe('navigation, cards, footer and story follow the bundle (WEB-10)', () =>
       expect(classes.filter(Boolean)).toHaveLength(1);
     }
   });
+});
+
+it('draws the link preview from the subtitle of the bundle (WEB-12)', async () => {
+  for (const [root, { texts }] of [[ROOT, bundle], [dir, edited]] as const) {
+    expect(readFileSync(join(root, 'dist/og.png')).equals(await ogPicture(texts['hero.lede']))).toBe(true);
+  }
 });
 
 it('has no sign-in control on any page (decision 251)', () => {

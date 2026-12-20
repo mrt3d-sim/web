@@ -14,6 +14,7 @@ Disclaimer on every page, without scrolling: "Concept/demo — not an official M
 - **Astro** (static output) — the one main framework. TypeScript strict. Named exports.
 - i18n: Bahasa Indonesia default, language menu; content from the cms bundle, interface texts from message catalogs (ADR 0009). Theme menu: light / dark / system.
 - Font: Archivo, self-hosted (`@fontsource-variable/archivo`). Tokens: verbatim copy of `../platform/design/tokens.css`.
+- Link preview: the build draws `/og.png` from the bundle (`src/og/picture.ts`, WEB-12); text becomes outlines of the Archivo file, so no machine font is used.
 - Splash: the project mark as inline SVG with a CSS animation, at most 1.2 s (decision 168; DESIGN.md "Splash").
 - Package manager: pnpm. Node 24 or newer; `.nvmrc` pins 26. Dev port 4321.
 - Go in `simulator` and `api`; Rust in `cms` and `auth`; neither in this repo. No second framework, no UI framework islands unless the owner decides otherwise.
@@ -80,6 +81,7 @@ Standalone mode (NFR-17): static build needs no backend; `pnpm preview` or any s
 | WEB-09 | Phase 3: covers line overview, links to it |
 | WEB-10 | Navigation, footer, app cards and story order come from the bundle; hidden entries are not rendered |
 | WEB-11 | Texts about a local computer only in local mode: an app address unset or on localhost (decision 256) |
+| WEB-12 | Link preview picture drawn by the build from the bundle, 1200×630 (decision 277); site address from the environment (decision 284) |
 
 Applicable NFRs: NFR-09 (i18n ID/EN), NFR-10 (disclaimer), NFR-11 (splash), NFR-12 (data
 provenance), NFR-13 (no credentials), NFR-14 (public, no hosting), NFR-16 (one framework), NFR-17
