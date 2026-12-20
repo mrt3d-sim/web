@@ -26,3 +26,5 @@ Full MacBook bootstrap (Homebrew, Node, pnpm, gh, folder layout): see
 8. Docker: from `../platform`, `docker compose --profile web up -d --build web`; page at http://127.0.0.1:4321, health at `/healthz`. Stop with `docker compose --profile web down`.
 
 Verify everything: `pnpm lint && pnpm check && pnpm test && pnpm test:dist && pnpm e2e`. The e2e run starts its own preview on port 4331 (compose holds 4321); set `PW_MOCK_PORT` to use another.
+
+Live links: the test that follows the app links of a running stack is skipped unless `LIVE_LINKS=1` is set, and then it stops unless every address is given: `LIVE_WEB_URL`, `LIVE_DASHBOARD_URL`, `LIVE_API_DOCS_URL`, `LIVE_VIEWER_URL` and `LIVE_CMS_URL`. None has a default, so a run reaches no stack that you did not name. Run it with `pnpm exec playwright test e2e/live-links.spec.ts`.
