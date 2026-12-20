@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Landing page for the MRT Jakarta 3D station simulation: what, why, how; architecture overview;
+Landing page for a 3D simulation of an MRT Jakarta station: what, why, how; architecture overview;
 Bundaran HI station facts with public sources; links to dashboard, viewer, API docs and CMS. Static
 build, no server runtime, no runtime REST call (facts baked in at build time).
 
@@ -51,7 +51,7 @@ bash ../platform/scripts/check-secrets.sh .   # secrets scan
 - No credentials in any file, prompt, commit or log.
 - No internal systems, credentials or non-public data; data only from public https://www.jakartamrt.co.id
   and https://bisnis.jakartamrt.co.id (decision 127).
-- Never use the Bundaran HI "Tentang Stasiun" description or its Metromini integration (Lebak Bulus content entered by mistake).
+- The "Tentang Stasiun" description and its Metromini integration are not used for Bundaran HI.
 - Disclaimer visible without scrolling at 1280x800, 1440x900 and 390x844 (NFR-10); UI copy ID first, EN equal.
 - Go and Rust never in this repo; one main framework (Astro).
 - Tokens, header, menus, disclaimer bar and splash follow [DESIGN](../platform/docs/DESIGN.md).
