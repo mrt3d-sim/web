@@ -42,13 +42,14 @@ The page makes no REST or WebSocket call, neither at build time nor at runtime: 
 are baked in. The texts, facts, navigation, app cards, footer and story order come from `src/content/bundle.json`,
 which the content service [`cms`](https://github.com/mrt3d-sim/cms) commits here on every publish; do not edit it by
 hand, the next publish replaces it. Interface texts, the disclaimer, the architecture diagram and the recording graph
-stay in `src/i18n/`. The build draws the link preview `og.png` from the same bundle: the hero
-subtitle in both languages over a still of the 3D view. `src/content/schema.d.ts` is the type of the bundle, generated from the contract in `platform`.
-Link targets come from `PUBLIC_DASHBOARD_URL`, `PUBLIC_VIEWER_URL`, `PUBLIC_API_DOCS_URL` and `PUBLIC_CMS_URL` (see
-`.env.example`); `pnpm dev` falls back to the local ports, `pnpm build` fails unless all four are set. While one of
-them is on this machine (`localhost`, `127.0.0.1`, `[::1]`), the page also says that the apps must be started first;
-with hosted addresses those texts are not in the page. `PUBLIC_WEB_URL` is the address of this site (default
-`http://localhost:4321`); the canonical link, `og:url` and `og:image` follow it. Every station fact carries a public source link.
+stay in `src/i18n/`. The build draws the link preview `og.png` from the same bundle: the hero subtitle in both
+languages over a still of the 3D view. `src/content/schema.d.ts` is the type of the bundle, generated from the
+contract in `platform`. Link targets come from `PUBLIC_DASHBOARD_URL`, `PUBLIC_VIEWER_URL`, `PUBLIC_API_DOCS_URL` and
+`PUBLIC_CMS_URL` (see `.env.example`); `pnpm dev` falls back to the local ports, `pnpm build` fails unless all four
+are set. While one of them is on this machine (`localhost`, `127.0.0.1`, `[::1]`), the page also says that the apps
+must be started first; with hosted addresses those texts are not in the page. `PUBLIC_WEB_URL` is the address of this
+site (default `http://localhost:4321`); the canonical link, `og:url` and `og:image` follow it. Every station fact
+carries a public source link.
 
 What the texts may not say (claims of being official or live, parts of another station's text, and so on) stands in
 `test/content-rules.json`, a copy of the contract in `platform`. `cms` follows the same file, so its admin refuses what

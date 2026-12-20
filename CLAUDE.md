@@ -26,11 +26,11 @@ pnpm install              # install dependencies
 pnpm dev                  # Astro dev mode on :4321
 pnpm lint                 # eslint
 pnpm check                # astro check (types)
-pnpm test                 # unit tests: i18n key parity, facts sources, links, tokens
+pnpm test                 # unit tests: content rules, pinned facts, i18n keys, links, link preview, tokens
 pnpm build                # static output in dist/
 pnpm preview              # serve dist/ on :4321 (standalone mode)
 pnpm test:dist            # build, then guard dist/ (no fetch/WebSocket/backend, local assets)
-pnpm e2e                  # Playwright (needs a prior pnpm build; previews dist/ on :4331, PW_MOCK_PORT overrides)
+pnpm e2e                  # Playwright (needs a prior pnpm build; previews dist/ on :4331, PW_MOCK_PORT overrides; the live link test needs explicit LIVE_*_URL, see SETUP.md)
 pnpm sync:upstream        # copy tokens.css from ../platform, logos from ../assets (needs git lfs pull)
 pnpm sync:upstream:check  # fail if a copy differs from its source (sha256)
 bash ../platform/scripts/check-secrets.sh .   # secrets scan
