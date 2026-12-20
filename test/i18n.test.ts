@@ -5,7 +5,7 @@ import en from '../src/i18n/en.json';
 import id from '../src/i18n/id.json';
 import { messages, t, type MessageKey } from '../src/i18n/catalog';
 import { LANGS } from '../src/i18n/lang';
-import { broken, RULES, type Pair } from './content-rules';
+import { broken, RULES, type Pair, type Part } from './content-rules';
 
 // The rest of the bundle follows the same rules as its texts: every { id, en } in it, by its path.
 const pairs = (value: unknown, path: string): [string, Pair][] => {
@@ -17,7 +17,12 @@ const ALL: [string, Pair][] = [
   ...Object.keys(messages.id).map((k): [string, Pair] => [k, { id: messages.id[k]!, en: messages.en[k]! }]),
   ...pairs({ ...bundle, texts: {} }, 'bundle'),
 ];
-const factPart = (path: string) => /\.facts\.\d+\.(label|value)$/.exec(path)?.[1] as 'label' | 'value' | undefined;
+const partOf = (path: string): Part | undefined => {
+  if (Object.hasOwn(id, path)) return 'catalog';
+  if (/^bundle\.app_links\.\d+\.description$/.test(path)) return 'card description';
+  const part = /\.facts\.\d+\.(label|value)$/.exec(path)?.[1] as 'label' | 'value' | undefined;
+  return part && `fact ${part}`;
+};
 
 describe('keys of the catalogs and the bundle', () => {
   it('are the same in both catalogs', () => {
@@ -48,7 +53,7 @@ describe('keys of the catalogs and the bundle', () => {
 describe('texts of the catalogs and the bundle', () => {
   // Only the two disclaimer texts of the catalogs speak about being official.
   it.each(RULES)('follow the rule %s of content-rules.json', (rule) => {
-    const keys = ALL.filter(([key, pair]) => broken(pair, factPart(key)).includes(rule)).map(([key]) => key);
+    const keys = ALL.filter(([key, pair]) => broken(pair, partOf(key)).includes(rule)).map(([key]) => key);
     expect(keys).toEqual(rule === 'official_claim' ? ['disclaimer.id', 'disclaimer.en'] : []);
   });
 

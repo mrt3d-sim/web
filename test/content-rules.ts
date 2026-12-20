@@ -5,6 +5,7 @@ const { rules } = shared;
 export type Pair = Record<Lang, string>;
 export type RuleName = keyof typeof rules;
 
+const SIGN_IN = new RegExp(`^(${rules.sign_in.words.join('|')})(?![\\p{Alphabetic}\\p{N}])`, 'iu');
 const PLACEHOLDER = /\{[A-Za-z0-9_]+\}/g;
 const invisible = rules.not_plain.invisible.map((range) => range.replace(/[0-9A-F]+/g, (code) => `\\u{${code}}`)).join('');
 const NOT_PLAIN = new RegExp(`[\\p{Cc}${invisible}]|<[A-Za-z/!?]`, 'u');
@@ -20,6 +21,8 @@ const BREAKS: Record<RuleName, (pair: Pair) => boolean> = {
   official_claim: either((text) => hasWords(text, rules.official_claim.words)),
   denied: either((text) => hasWords(text, rules.denied.words)),
   live_claim: either((text) => hasPart(text, rules.live_claim.parts)),
+  sign_in: either((text) => SIGN_IN.test(text.trim())),
+  page_code: either((text) => hasPart(text, rules.page_code.parts)),
   space_before_mark: either((text) => [...rules.space_before_mark.marks].some((mark) => text.split(mark).slice(0, -1).some((before) => /\s$/.test(before)))),
   headway: ({ id }) => hasPart(id, rules.headway.parts),
   placeholders: ({ id, en }) => placeholders(id) !== placeholders(en),
@@ -32,10 +35,16 @@ function either(breaks: (text: string) => boolean) {
 }
 
 export const RULES = Object.keys(BREAKS) as RuleName[];
-const OF_FACTS: RuleName[] = ['fact_time', 'superseded'];
 
-/** The rules a text breaks. `fact` for a part of a station fact that has rules of its own. */
-export function broken(pair: Pair, fact?: 'label' | 'value'): RuleName[] {
-  const applies = (rule: RuleName) => !OF_FACTS.includes(rule) || fact === 'value' || (fact === 'label' && rule === 'superseded');
-  return RULES.filter((rule) => applies(rule) && BREAKS[rule](pair));
+/** A text that has rules of its own, or is free of one; `catalog`: a message of `web`, which is no cms content. */
+export type Part = 'fact label' | 'fact value' | 'card description' | 'catalog';
+const applies = (rule: RuleName, part?: Part) => {
+  if (rule === 'fact_time') return part === 'fact value';
+  if (rule === 'superseded') return part === 'fact value' || part === 'fact label';
+  return rule !== 'sign_in' || (part !== 'card description' && part !== 'catalog');
+};
+
+/** The rules a text breaks. */
+export function broken(pair: Pair, part?: Part): RuleName[] {
+  return RULES.filter((rule) => applies(rule, part) && BREAKS[rule](pair));
 }

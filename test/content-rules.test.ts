@@ -20,7 +20,13 @@ describe('shared content rules', () => {
     expect(broken(pair).sort()).toEqual([...expected].sort());
   });
 
+  it('let only the description of an app card begin with "sign in"', () => {
+    const pair = { id: 'Masuk untuk mengelola', en: 'Sign in to manage' };
+    expect(broken(pair)).toEqual(['sign_in']);
+    expect(broken(pair, 'card description')).toEqual([]);
+  });
+
   it.each(shared.fact_value_cases)('judge the value of a fact: $id | $en', ({ broken: expected, ...pair }) => {
-    expect(broken(pair, 'value').sort()).toEqual([...expected].sort());
+    expect(broken(pair, 'fact value').sort()).toEqual([...expected].sort());
   });
 });
