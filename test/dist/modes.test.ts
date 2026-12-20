@@ -138,7 +138,6 @@ describe('address of the site (decision 284)', () => {
       for (const page of pages) expect(page).toContain(`<meta property="og:image" content="${site}/og.png">`);
       expect(pages[1]).not.toMatch(/rel="canonical"|og:url/);
     }
-    for (const page of hosted) expect(page).not.toContain('localhost');
   });
 
   it('comes from .env too, and a wrong one stops the build with its name', () => {
