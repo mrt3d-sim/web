@@ -1,8 +1,30 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { facts } from '../src/content/content';
 import { formatAccessed, STATION } from '../src/data/station-facts';
+import { LANGS, type Lang } from '../src/i18n/lang';
+import { pinned_facts } from './content-rules.json' with { type: 'json' };
+
+type Pair<T> = Record<Lang, T>;
 
 const SEED = new URL('../../api/internal/refdata/seed/facilities.json', import.meta.url);
+/**
+ * What the owner's decisions pin, for each entry of `pinned_facts` in content-rules.json. Changing one of these facts in
+ * `cms` needs a new decision and a change of this table in the same step.
+ */
+const PINNED: Record<string, { value: Pair<RegExp>; note: Pair<string> }> = {
+  'street-concourse': {
+    value: { id: /\b4 tangga\b.*\b4 eskalator\b.*\b2 lift\b/, en: /\b4 stairs\b.*\b4 escalators\b.*\b2 lifts\b/ },
+    note: { id: '8 eskalator', en: '8 escalators' },
+  },
+  'concourse-platform': {
+    value: { id: /\b3 tangga\b.*\b2 eskalator\b.*\b1 lift\b/, en: /\b3 stairs\b.*\b2 escalators\b.*\b1 lift\b/ },
+    note: { id: '', en: '' },
+  },
+  dimensions: { value: { id: /400 m × 20 m/, en: /400 m × 20 m/ }, note: { id: '300 × 33,8 m', en: '300 × 33.8 m' } },
+  'concourse-depth': { value: { id: /\b10 m\b/, en: /\b10 m\b/ }, note: { id: 'lantai jadi', en: 'finished floor' } },
+  'platform-depth': { value: { id: /\b18 m\b/, en: /\b18 m\b/ }, note: { id: 'lantai jadi', en: 'finished floor' } },
+};
 // The date in Jakarta, as `cms` checks it.
 const today = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
 const FACTS = STATION.groups.flatMap((g) => g.facts);
@@ -28,49 +50,23 @@ describe('station facts', () => {
     }
   });
 
-  it('carry the box and depths of decisions 88 and 89 from the business site', () => {
-    for (const [key, value] of [
-      ['dimensions', '400 m × 20 m'],
-      ['concourse-depth', '10 m'],
-      ['platform-depth', '18 m'],
-    ] as const) {
-      const fact = byKey(key);
-      for (const text of [fact.value.id, fact.value.en]) expect(text, key).toContain(value);
-      expect(source(fact.source)!.url, key).toMatch(/^https:\/\/bisnis\./);
-    }
+  it('are pinned here exactly where the shared rules say so', () => {
+    expect(pinned_facts.facts.map((f) => f.key).sort()).toEqual(Object.keys(PINNED).sort());
   });
 
-  it('carry the stair, escalator and lift counts of decision 87 from the business site', () => {
-    for (const [key, id, en] of [
-      ['street-concourse', /\b4 tangga\b.*\b4 eskalator\b.*\b2 lift\b/, /\b4 stairs\b.*\b4 escalators\b.*\b2 lifts\b/],
-      ['concourse-platform', /\b3 tangga\b.*\b2 eskalator\b.*\b1 lift\b/, /\b3 stairs\b.*\b2 escalators\b.*\b1 lift\b/],
-    ] as const) {
-      const fact = byKey(key);
-      expect(fact.value.id).toMatch(id);
-      expect(fact.value.en).toMatch(en);
-      expect(source(fact.source)!.url, key).toMatch(/^https:\/\/bisnis\./);
+  it.each(pinned_facts.facts)('keep $key of $station as decision $decision pins it', ({ station: id, key, decision }) => {
+    const why = `decision ${decision} pins "${key}" of ${id}; to change it, take a new decision and change PINNED in this test in the same step`;
+    const station = facts.find((s) => s.station_id === id);
+    const fact = station?.groups.flatMap((g) => g.facts).find((f) => f.key === key);
+    expect(fact, why).toBeDefined();
+    const { value, note } = PINNED[key]!;
+    for (const lang of LANGS) {
+      expect(fact!.value[lang], why).toMatch(value[lang]);
+      // The business page does not show these figures, so the note calls them an assumption.
+      expect(fact!.note?.[lang] ?? '', why).toMatch({ id: /^Asumsi:/, en: /^Assumption:/ }[lang]);
+      expect(fact!.note![lang], why).toContain(note[lang]);
     }
-  });
-
-  it('label the figures the business page does not show as assumptions', () => {
-    for (const key of ['dimensions', 'concourse-depth', 'platform-depth', 'street-concourse', 'concourse-platform']) {
-      expect(byKey(key).note?.id, key).toMatch(/^Asumsi:/);
-      expect(byKey(key).note?.en, key).toMatch(/^Assumption:/);
-    }
-  });
-
-  it('say where the station page differs', () => {
-    expect(byKey('dimensions').note!.id).toContain('300 × 33,8 m');
-    expect(byKey('dimensions').note!.en).toContain('300 × 33.8 m');
-    expect(byKey('street-concourse').note!.id).toContain('8 eskalator');
-    expect(byKey('street-concourse').note!.en).toContain('8 escalators');
-  });
-
-  it('say that the depths are read as measured to the finished floor', () => {
-    for (const key of ['concourse-depth', 'platform-depth']) {
-      expect(byKey(key).note!.id, key).toContain('lantai jadi');
-      expect(byKey(key).note!.en, key).toContain('finished floor');
-    }
+    expect(station!.sources.find((s) => s.key === fact!.source)?.url, why).toMatch(/^https:\/\/bisnis\./);
   });
 
   it.skipIf(!existsSync(SEED))('give the same stair, escalator and lift counts per level as the API reference data', () => {

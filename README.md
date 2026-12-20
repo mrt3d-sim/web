@@ -53,6 +53,8 @@ with hosted addresses those texts are not in the page. `PUBLIC_WEB_URL` is the a
 What the texts may not say (claims of being official or live, parts of another station's text, and so on) stands in
 `test/content-rules.json`, a copy of the contract in `platform`. `cms` follows the same file, so its admin refuses what
 `pnpm test` refuses here. After a change of the contract: `cp ../platform/contracts/cms/content-rules.json test/`.
+The file also lists the station facts that decisions 87 to 89 of the project pin. Such a fact changes only with a new
+decision and a change of `test/station-facts.test.ts` in the same step; otherwise the CI goes red after the publish.
 
 ## Commands
 
