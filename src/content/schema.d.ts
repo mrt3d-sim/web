@@ -175,13 +175,25 @@ export interface components {
             visible: boolean;
         };
         Footer: {
+            /** @description One line beside the project mark that says what the project is; at most 120 characters. */
             note: components["schemas"]["LocalizedText"];
+            profiles?: components["schemas"]["Profiles"];
             groups: components["schemas"]["FooterGroup"][];
+        };
+        /** @description Optional addresses of the project and its author on other sites, shown as icon links in the footer. A missing one is not shown; the bundle never holds an empty one. Each is an https page on its own site. */
+        Profiles: {
+            /** @description The GitHub organisation of the project. */
+            github_org?: string;
+            /** @description The GitHub profile of the author. */
+            github?: string;
+            linkedin?: string;
+            threads?: string;
+            instagram?: string;
         };
         FooterGroup: {
             /** @description Unique in the footer. */
             key: components["schemas"]["FactKey"];
-            /** @description Names the group for assistive technology; not drawn. */
+            /** @description The heading of the column. */
             title: components["schemas"]["LocalizedText"];
             links: components["schemas"]["NavLink"][];
             visible: boolean;
