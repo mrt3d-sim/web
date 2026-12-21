@@ -30,4 +30,6 @@ Full MacBook bootstrap (Homebrew, Node, pnpm, gh, folder layout): see
 
 Verify everything: `pnpm lint && pnpm check && pnpm test && pnpm test:dist && pnpm e2e`. The e2e run starts its own preview on port 4331 (compose holds 4321); set `PW_MOCK_PORT` to use another.
 
+Content changes: a cms release may change any list, order or text of the bundle, so tests derive what they expect from `src/content/bundle.json` and never pin its values (only the facts that `pinned_facts` of the content rules names). CI runs every test a second time after `node test/vary-bundle.ts`, which makes a content-only change of the bundle; to do the same by hand, run it, the tests, then `git checkout src/content/bundle.json`.
+
 Live links: the test that follows the app links of a running stack is skipped unless `LIVE_LINKS=1` is set, and then it stops unless every address is given: `LIVE_WEB_URL`, `LIVE_DASHBOARD_URL`, `LIVE_API_DOCS_URL`, `LIVE_VIEWER_URL` and `LIVE_CMS_URL`. None has a default, so a run reaches no stack that you did not name. Run it with `pnpm exec playwright test e2e/live-links.spec.ts`.
