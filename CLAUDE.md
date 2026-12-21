@@ -4,7 +4,8 @@
 
 Landing page for a 3D simulation of an MRT Jakarta station: what, why, how; architecture overview;
 Bundaran HI station facts with public sources; links to dashboard, viewer, API docs and CMS. Static
-build, no server runtime, no runtime REST call (facts baked in at build time).
+build, no server runtime, no REST call from the page (facts baked in at build time). With `CMS_URL` the container
+builds the site again when cms has a new release (`start.sh`, ADR 0016).
 
 Disclaimer on every page, without scrolling: "Concept/demo — not an official MRT Jakarta product; data simulated."
 (Indonesian: "Konsep/demo — bukan produk resmi MRT Jakarta; data disimulasikan.")
@@ -38,7 +39,8 @@ bash ../platform/scripts/check-secrets.sh .   # secrets scan
 
 ## Contracts
 
-- `../platform/contracts/cms/openapi.yaml` is used for types only (`src/content/schema.d.ts`, `pnpm gen:types`); no runtime REST or WebSocket call (WEB-07).
+- `../platform/contracts/cms/openapi.yaml` is used for types (`src/content/schema.d.ts`, `pnpm gen:types`) and by `scripts/content-pull.ts`; the page makes no REST or WebSocket call (WEB-07).
+- `/bundle.sha256` is the sha256 of the bundle the site was built from; cms reads it to show a release as live (ADR 0016).
 - Texts, station facts, navigation, footer, app cards and story order come from `src/content/bundle.json` (WEB-10), which `cms` commits on publish; never edit it by hand.
 - What the texts may not say: `test/content-rules.json`, a copy of `../platform/contracts/cms/content-rules.json` that `cms` follows too (decision 281). `pnpm test` runs its cases and fails on drift; change the contract first.
 - Link targets (dashboard, viewer, API docs, CMS) and the site's own address (`PUBLIC_WEB_URL`) come from build-time env names in `.env.example`.
@@ -77,7 +79,7 @@ Standalone mode (NFR-17): static build needs no backend; `pnpm preview` or any s
 | WEB-04 | Architecture overview section matching ARCHITECTURE.md |
 | WEB-05 | Splash on first load: SVG / CSS, at most 1.2 s, skipped under reduced motion (NFR-11, decision 168) |
 | WEB-06 | Bundaran HI station facts, each with public source link |
-| WEB-07 | Static build, no server runtime |
+| WEB-07 | Static build, no server runtime; the container may build it again from a new release (ADR 0016) |
 | WEB-08 | Phase 2: covers Dukuh Atas (interchange), links to station switcher |
 | WEB-09 | Phase 3: covers line overview, links to it |
 | WEB-10 | Navigation, footer, app cards and story order come from the bundle; hidden entries are not rendered |
