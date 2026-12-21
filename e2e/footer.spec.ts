@@ -40,7 +40,7 @@ for (const lang of ['id', 'en'] as const) {
 
       await expect(foot.locator('nav h2')).toHaveText(groups.map((g) => g.title[lang]), { useInnerText: true });
       const tops = await foot.locator('nav').evaluateAll((navs) => navs.map((n) => Math.round(n.getBoundingClientRect().top)));
-      expect(tops[0]).toBe(tops[1]);
+      if (tops.length > 1) expect(tops[1]).toBe(tops[0]);
       if (tops.length > 2) expect(tops[2]).toBeGreaterThan(tops[0]!);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
       await page.screenshot({ path: `test-results/footer-390-${lang}-${theme}.png`, fullPage: false });

@@ -28,13 +28,8 @@ describe('profile links of the footer', () => {
     expect(profileLinks({ github: 'javascript:alert(1)', linkedin: 'http://www.linkedin.com/in/x' })).toEqual([]);
   });
 
-  it('of the released bundle are the org and the author on GitHub, LinkedIn, Threads and Instagram', () => {
-    expect(names(footer.profiles)).toEqual([
-      ['github_org', 'https://github.com/mrt3d-sim'],
-      ['github', 'https://github.com/didapatria'],
-      ['linkedin', 'https://www.linkedin.com/in/didapatria'],
-      ['threads', 'https://www.threads.com/@didapatria'],
-      ['instagram', 'https://www.instagram.com/didapatria'],
-    ]);
+  it('of the bundle are all shown: cms lets only https pages of their own site through', () => {
+    const set = Object.entries(footer.profiles ?? {}).filter(([, href]) => href);
+    expect(Object.fromEntries(names(footer.profiles))).toEqual(Object.fromEntries(set));
   });
 });

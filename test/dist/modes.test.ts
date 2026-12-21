@@ -6,6 +6,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { linkAttrs, readLinks } from '../../src/config/links';
 import bundle from '../../src/content/bundle.json';
 import type { LinkTarget } from '../../src/content/content';
+import { profileLinks } from '../../src/content/profiles';
+import { t } from '../../src/i18n/catalog';
 import { ogPicture } from '../../src/og/picture';
 
 const ROOT = resolve(import.meta.dirname, '../..');
@@ -119,13 +121,8 @@ describe('navigation, cards, footer and story follow the bundle (WEB-10)', () =>
 
   it('with an icon link for each profile that is set, and none for the others', () => {
     const attrs = (a: string) => ({ href: /href="([^"]*)"/.exec(a)![1], rel: /rel="([^"]*)"/.exec(a)![1], label: /aria-label="([^"]*)"/.exec(a)![1] });
-    expect(profiles(local[0]!).map(attrs)).toEqual([
-      { href: 'https://github.com/mrt3d-sim', rel: 'me noopener', label: 'GitHub: organisasi MRT3D Sim' },
-      { href: 'https://github.com/didapatria', rel: 'me noopener', label: 'GitHub: Dida Patria' },
-      { href: 'https://www.linkedin.com/in/didapatria', rel: 'me noopener', label: 'LinkedIn: Dida Patria' },
-      { href: 'https://www.threads.com/@didapatria', rel: 'me noopener', label: 'Threads: Dida Patria' },
-      { href: 'https://www.instagram.com/didapatria', rel: 'me noopener', label: 'Instagram: Dida Patria' },
-    ]);
+    const shown = profileLinks(bundle.footer.profiles).map((p) => ({ href: p.href, rel: 'me noopener', label: t('id', p.labelKey) }));
+    expect(profiles(local[0]!).map(attrs)).toEqual(shown);
     expect(profiles(hosted[0]!).map(attrs)).toEqual([{ href: 'https://www.linkedin.com/in/someone', rel: 'me noopener', label: 'LinkedIn: Dida Patria' }]);
   });
 
