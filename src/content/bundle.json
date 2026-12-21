@@ -528,7 +528,10 @@
     ],
     "profiles": {
       "github_org": "https://github.com/mrt3d-sim",
-      "github": "https://github.com/didapatria"
+      "github": "https://github.com/didapatria",
+      "linkedin": "https://www.linkedin.com/in/didapatria",
+      "threads": "https://www.threads.com/@didapatria",
+      "instagram": "https://www.instagram.com/didapatria"
     }
   },
   "facts": [
