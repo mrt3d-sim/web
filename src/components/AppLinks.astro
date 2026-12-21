@@ -3,14 +3,12 @@ import { isLocal, linkAttrs, readLinks, RUN_GUIDE } from '../config/links';
 import { app_links } from '../content/content';
 import Icon from './Icon.astro';
 import T from './T.astro';
-import TrackLines from './TrackLines.astro';
 
 const links = readLinks(import.meta.env, import.meta.env.PROD);
 const cards = app_links.filter((c) => c.visible);
 ---
 
 <section id="links" class="section" aria-labelledby="links-title">
-  <TrackLines />
   <h2 id="links-title"><T k="links.title" /></h2>
   <ul class="cards">
     {
@@ -40,8 +38,6 @@ const cards = app_links.filter((c) => c.visible);
 
 <style>
   #links {
-    position: relative;
-    isolation: isolate;
     padding-block: var(--space-8);
   }
   #links h2 {

@@ -70,6 +70,33 @@ test('architecture diagram has 10 nodes, a labelled role and a flow list', async
   await expect(page.getByTestId('arch-flow').locator('li')).toHaveCount(21);
 });
 
+// The line pattern never sits under a heading or intro, and "Buka aplikasi" has none.
+for (const width of [390, 1280]) {
+  test(`line pattern stays clear of the section text at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(page.locator('#links .track-lines')).toHaveCount(0);
+    for (const id of ['what', 'facts']) {
+      const pattern = page.locator(`#${id} .track-lines`);
+      if (width < 1080) {
+        await expect(pattern).toBeHidden();
+        continue;
+      }
+      await pattern.scrollIntoViewIfNeeded();
+      const box = (await pattern.boundingBox())!;
+      for (const text of [page.locator(`#${id} h2`), page.locator(`#${id} h2 + p`)]) {
+        const ink = await text.evaluate((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return [...range.getClientRects()].map((r) => ({ x: r.x, y: r.y, right: r.right, bottom: r.bottom }));
+        });
+        for (const r of ink) {
+          expect(r.right <= box.x || r.x >= box.x + box.width || r.bottom <= box.y || r.y >= box.y + box.height, `#${id}`).toBe(true);
+        }
+      }
+    }
+  });
+}
+
 test('every station fact row has a public source and its accessed date, in both languages', async ({ page }) => {
   const rows = page.locator('#facts [data-testid=fact-row]');
   await expect(rows).toHaveCount(STATION.groups.flatMap((g) => g.facts).length);

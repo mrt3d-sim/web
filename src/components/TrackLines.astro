@@ -1,6 +1,7 @@
 ---
 // A faint train graph: stations as horizontal lines, trains as sloped paths that dwell at each station.
 // Decoration only, in the empty top-right corner of a section (the section sets `position: relative; isolation: isolate`).
+// Below 1080 px the heading and intro reach that corner, so it is not drawn there.
 const W = 600;
 const H = 200;
 const STATIONS = [16, 58, 92, 138, 184];
@@ -44,6 +45,11 @@ const ticks = Array.from({ length: 10 }, (_, i) => 30 + i * 60);
     stroke-width: 1;
     /* Fade out at every edge: a motif in one corner of a section, never a full-page pattern. */
     mask-image: radial-gradient(closest-side, black 45%, transparent);
+  }
+  @media (width < 1080px) {
+    .track-lines {
+      display: none;
+    }
   }
   .track-lines * {
     vector-effect: non-scaling-stroke;
