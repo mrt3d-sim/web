@@ -12,7 +12,6 @@ import { LANGS } from '../i18n/lang';
 import Icon from './Icon.astro';
 import { readLinks } from '../config/links';
 import T from './T.astro';
-import TrackLines from './TrackLines.astro';
 
 // Dashboard pictures exist per theme and language (decision 140): `<shot>-<theme>-<lang>.png`. CSS shows the active one;
 // the others stay `display: none` and, being lazy, are never fetched.
@@ -40,7 +39,6 @@ const daylight = [
 ---
 
 <section id="what" class="story section" aria-labelledby="what-title">
-  <TrackLines />
   <h2 id="what-title"><T k="what.title" /></h2>
   <p class="story-intro"><T k="what.body" /></p>
   <nav
@@ -181,8 +179,6 @@ const daylight = [
 
 <style>
   .story {
-    position: relative;
-    isolation: isolate;
     padding-top: var(--space-8);
   }
   .story-intro {

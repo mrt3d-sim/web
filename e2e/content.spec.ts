@@ -82,31 +82,23 @@ test('the data flow list names the arrows of both diagrams, in their order', asy
   await expect(page.getByTestId('arch-flow')).toContainText('Layanan konten → Situs web: Rilis, diambil tiap 30 dtk');
 });
 
-// The line pattern never sits under a heading or intro, and "Buka aplikasi" has none.
-for (const width of [390, 1280]) {
-  test(`line pattern stays clear of the section text at ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
-    await expect(page.locator('#links .track-lines')).toHaveCount(0);
-    for (const id of ['what', 'facts']) {
-      const pattern = page.locator(`#${id} .track-lines`);
-      if (width < 1080) {
-        await expect(pattern).toBeHidden();
-        continue;
+// Decision 410: no decorative line pattern in any section, at any width, in either theme.
+// Icons and flags are small; a hidden SVG wider than 120 px would be a pattern.
+for (const theme of ['light', 'dark']) {
+  for (const width of [390, 1280]) {
+    test(`no line pattern: ${theme} at ${width} px`, async ({ page }) => {
+      await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+      await page.setViewportSize({ width, height: 844 });
+      await page.reload();
+      for (const where of ['.hero', '#what', '#facts', '#links', 'footer']) {
+        await expect(page.locator(where).first(), where).toBeVisible();
+        const wide = await page
+          .locator(`${where} svg[aria-hidden=true]`)
+          .evaluateAll((els) => els.filter((el) => el.getBoundingClientRect().width > 120).length);
+        expect(wide, where).toBe(0);
       }
-      await pattern.scrollIntoViewIfNeeded();
-      const box = (await pattern.boundingBox())!;
-      for (const text of [page.locator(`#${id} h2`), page.locator(`#${id} h2 + p`)]) {
-        const ink = await text.evaluate((el) => {
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          return [...range.getClientRects()].map((r) => ({ x: r.x, y: r.y, right: r.right, bottom: r.bottom }));
-        });
-        for (const r of ink) {
-          expect(r.right <= box.x || r.x >= box.x + box.width || r.bottom <= box.y || r.y >= box.y + box.height, `#${id}`).toBe(true);
-        }
-      }
-    }
-  });
+    });
+  }
 }
 
 test('every station fact row has a public source and its accessed date, in both languages', async ({ page }) => {

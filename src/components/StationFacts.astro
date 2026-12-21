@@ -3,13 +3,11 @@ import { formatAccessed, STATION } from '../data/station-facts';
 import { t } from '../i18n/catalog';
 import { LANGS } from '../i18n/lang';
 import T from './T.astro';
-import TrackLines from './TrackLines.astro';
 
 const sources = new Map(STATION.sources.map((s) => [s.key, s]));
 ---
 
 <section id="facts" class="section" aria-labelledby="facts-title">
-  <TrackLines />
   <h2 id="facts-title"><T k="facts.title" /></h2>
   <p class="intro"><T k="facts.intro" /></p>
   {
@@ -63,10 +61,6 @@ const sources = new Map(STATION.sources.map((s) => [s.key, s]));
 </section>
 
 <style>
-  #facts {
-    position: relative;
-    isolation: isolate;
-  }
   .intro {
     max-width: var(--measure);
     margin: 0 0 var(--space-5);
