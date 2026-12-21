@@ -35,6 +35,7 @@ const edited = {
   app_links: [card('hidden-card', { app: 'viewer' }, false), card('d', { app: 'api-docs' }), card('e', { href: 'https://example.test/x' }), card('f', { app: 'viewer' })],
   footer: {
     ...bundle.footer,
+    profiles: { linkedin: 'https://www.linkedin.com/in/someone' },
     groups: [
       group('hidden-group', [link('g', { app: 'viewer' })], false),
       group('second', [link('hidden-link', { app: 'viewer' }, false), link('h', { app: 'cms' }), link('i', { href: '/#why' })]),
@@ -77,7 +78,8 @@ const decode = (html: string) =>
 const hrefs = (html: string) => [...html.matchAll(/<a [^>]*?href="([^"]*)"/g)].map((m) => decode(m[1]!));
 const nav = (page: string) => between(page, '<nav class="app-nav"', '</nav>');
 const cards = (page: string) => between(page, '<ul class="cards"', '</ul>');
-const footer = (page: string) => between(page, '<footer', '</footer>');
+const footer = (page: string) => between(page, '<div class="columns"', '</footer>');
+const profiles = (page: string) => [...page.matchAll(/<a class="profile"[^>]*>/g)].map((m) => m[0]);
 
 describe('texts about a local computer (WEB-11, decision 256)', () => {
   it('are in the page in local mode', () => {
@@ -113,6 +115,15 @@ describe('navigation, cards, footer and story follow the bundle (WEB-10)', () =>
     expect(footer(page).match(/<nav /g)).toHaveLength(1);
     expect(chapters(page)).toEqual(edited.story_order);
     expect(page).not.toContain('hidden-');
+  });
+
+  it('with an icon link for each profile that is set, and none for the others', () => {
+    const attrs = (a: string) => ({ href: /href="([^"]*)"/.exec(a)![1], rel: /rel="([^"]*)"/.exec(a)![1], label: /aria-label="([^"]*)"/.exec(a)![1] });
+    expect(profiles(local[0]!).map(attrs)).toEqual([
+      { href: 'https://github.com/mrt3d-sim', rel: 'me noopener', label: 'GitHub: organisasi MRT3D Sim' },
+      { href: 'https://github.com/didapatria', rel: 'me noopener', label: 'GitHub: Dida Patria' },
+    ]);
+    expect(profiles(hosted[0]!).map(attrs)).toEqual([{ href: 'https://www.linkedin.com/in/someone', rel: 'me noopener', label: 'LinkedIn: Dida Patria' }]);
   });
 
   it('with the first visible card as the only prominent one', () => {

@@ -73,7 +73,10 @@ for (const viewport of VIEWPORTS) {
       });
 
       test('disclaimer shows once and never covers the footer at the end of the page', async ({ page }) => {
-        await expect(page.getByText(lang === 'id' ? DISCLAIMER_ID : DISCLAIMER_EN, { exact: true }).filter({ visible: true })).toHaveCount(1);
+        // The bar, and once more in the footer beside the project mark (decision 405).
+        const line = lang === 'id' ? DISCLAIMER_ID : DISCLAIMER_EN;
+        await expect(page.getByText(line, { exact: true }).filter({ visible: true })).toHaveCount(2);
+        await expect(page.locator('footer').getByText(line, { exact: true }).filter({ visible: true })).toHaveCount(1);
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         const [footer, bar] = await Promise.all([page.locator('footer').boundingBox(), page.getByTestId('disclaimer').boundingBox()]);
         expect(footer!.y + footer!.height).toBeLessThanOrEqual(bar!.y + 1);

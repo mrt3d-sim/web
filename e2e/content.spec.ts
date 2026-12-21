@@ -49,8 +49,9 @@ test('footer shows the visible groups and links of the bundle, in both languages
     await pick(page, 'lang', name);
     await expect(page.locator('footer .note')).toHaveText(footer.note[lang], { useInnerText: true });
     expect(await page.locator('footer nav').evaluateAll((navs) => navs.map((n) => n.ariaLabel))).toEqual(groups.map((g) => g.title[lang]));
-    await expect(page.locator('footer a')).toHaveText(links.map((l) => l.label[lang]), { useInnerText: true });
-    expect(await page.locator('footer a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(links.map((l) => expectedHref(l.target, lang)));
+    await expect(page.locator('footer nav h2')).toHaveText(groups.map((g) => g.title[lang]), { useInnerText: true });
+    await expect(page.locator('footer nav a')).toHaveText(links.map((l) => l.label[lang]), { useInnerText: true });
+    expect(await page.locator('footer nav a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(links.map((l) => expectedHref(l.target, lang)));
   }
 });
 

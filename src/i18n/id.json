@@ -70,5 +70,11 @@
   "graph.noteGaps": "Selang = jarak antar keberangkatan, kedua jalur; 5′30″ = 5 mnt 30 dtk.",
   "graph.gapsLabel": "Selang",
   "architecture.legendNarrow": "Nomor pada garis merujuk ke daftar alur data.",
-  "graph.noteTrains": "Angka pada blok = nomor kereta (TS-12)."
+  "graph.noteTrains": "Angka pada blok = nomor kereta (TS-12).",
+  "footer.profile.github_org": "GitHub: organisasi MRT3D Sim",
+  "footer.profile.github": "GitHub: Dida Patria",
+  "footer.profile.linkedin": "LinkedIn: Dida Patria",
+  "footer.profile.threads": "Threads: Dida Patria",
+  "footer.profile.instagram": "Instagram: Dida Patria",
+  "footer.profiles": "Profil"
 }

@@ -1,6 +1,10 @@
 ---
+import logoDark from '../assets/brand/logo-dark.png';
+import logoLight from '../assets/brand/logo-light.png';
 import { linkAttrs, readLinks } from '../config/links';
 import { footer } from '../content/content';
+import { profileLinks } from '../content/profiles';
+import { t } from '../i18n/catalog';
 import T from './T.astro';
 
 const links = readLinks(import.meta.env, import.meta.env.PROD);
@@ -8,26 +12,56 @@ const groups = footer.groups
   .filter((g) => g.visible)
   .map((g) => ({ ...g, links: g.links.filter((l) => l.visible) }))
   .filter((g) => g.links.length > 0);
+const profiles = profileLinks(footer.profiles);
+const alt = t('id', 'brand.logo.alt');
+const i18nLabel = (id: string, en: string) => ({ 'aria-label': id, 'data-i18n-attr': 'aria-label', 'data-i18n-id': id, 'data-i18n-en': en });
 ---
 
 <footer class="footer">
-  <div class="row">
-    <p class="note"><T text={footer.note} /></p>
-    {
-      groups.map((g) => (
-        <nav aria-label={g.title.id} data-i18n-attr="aria-label" data-i18n-id={g.title.id} data-i18n-en={g.title.en}>
-          <ul class="nav">
-            {g.links.map((l) => (
+  <div class="inner">
+    <div class="about">
+      <p class="mark">
+        <img class="logo-light" src={logoLight.src} width={logoLight.width} height={logoLight.height} alt={alt} />
+        <img class="logo-dark" src={logoDark.src} width={logoDark.width} height={logoDark.height} alt={alt} />
+      </p>
+      <p class="note"><T text={footer.note} /></p>
+      <p class="disclaimer-note"><T text={{ id: t('id', 'disclaimer.id'), en: t('en', 'disclaimer.en') }} /></p>
+      {
+        profiles.length > 0 && (
+          <ul class="profiles" {...i18nLabel(t('id', 'footer.profiles'), t('en', 'footer.profiles'))}>
+            {profiles.map((p) => (
               <li>
-                <a {...linkAttrs(l.target, links, import.meta.env.BASE_URL)}>
-                  <T text={l.label} />
+                <a class="profile" href={p.href} rel="me noopener" {...i18nLabel(t('id', p.labelKey), t('en', p.labelKey))}>
+                  <svg width="20" height="20" viewBox={p.glyph.viewBox} fill="currentColor" aria-hidden="true">
+                    <path d={p.glyph.d} />
+                  </svg>
                 </a>
               </li>
             ))}
           </ul>
-        </nav>
-      ))
-    }
+        )
+      }
+    </div>
+    <div class="columns">
+      {
+        groups.map((g) => (
+          <nav {...i18nLabel(g.title.id, g.title.en)}>
+            <h2 class="title">
+              <T text={g.title} />
+            </h2>
+            <ul class="nav">
+              {g.links.map((l) => (
+                <li>
+                  <a {...linkAttrs(l.target, links, import.meta.env.BASE_URL)}>
+                    <T text={l.label} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
   </div>
 </footer>
 
@@ -35,23 +69,65 @@ const groups = footer.groups
   .footer {
     border-top: var(--hairline) solid var(--grid);
   }
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2) var(--space-5);
-    padding: var(--space-4) var(--gutter);
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    gap: var(--space-5) var(--space-7);
+    padding: var(--space-6) var(--gutter);
     font-size: var(--text-ui);
     line-height: 20px;
   }
-  .note {
+  .about {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .about p {
     margin: 0;
+  }
+  .mark {
+    display: flex;
+  }
+  .mark img {
+    height: 24px;
+    width: auto;
+  }
+  .disclaimer-note {
     color: var(--text-muted);
   }
-  .nav {
+  .profiles {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--space-5);
+    gap: var(--space-1);
+    margin: 0 0 0 calc(-1 * var(--space-3));
+    padding: 0;
+    list-style: none;
+  }
+  /* One colour, the text's, as each brand's rules allow; 44 px to touch. */
+  .profile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--target-min);
+    height: var(--target-min);
+    border-radius: var(--radius-control);
+    color: var(--text);
+  }
+  .profile:hover {
+    background: var(--surface-2);
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--space-5);
+  }
+  .title {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-ui);
+    line-height: 20px;
+    font-weight: 600;
+  }
+  .nav {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -60,6 +136,14 @@ const groups = footer.groups
     display: inline-flex;
     align-items: center;
     min-height: 32px;
+  }
+  @media (width < 600px) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   @media (pointer: coarse), (width < 600px) {
     .nav a {

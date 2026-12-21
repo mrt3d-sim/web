@@ -70,5 +70,11 @@
   "graph.noteGaps": "Headway = time between departures, both tracks; 5′30″ = 5 min 30 s.",
   "graph.gapsLabel": "Headway",
   "architecture.legendNarrow": "The numbers on the lines refer to the data flow list.",
-  "graph.noteTrains": "Number on a block = train number (TS-12)."
+  "graph.noteTrains": "Number on a block = train number (TS-12).",
+  "footer.profile.github_org": "GitHub: MRT3D Sim organisation",
+  "footer.profile.github": "GitHub: Dida Patria",
+  "footer.profile.linkedin": "LinkedIn: Dida Patria",
+  "footer.profile.threads": "Threads: Dida Patria",
+  "footer.profile.instagram": "Instagram: Dida Patria",
+  "footer.profiles": "Profiles"
 }
