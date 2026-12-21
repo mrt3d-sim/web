@@ -22,8 +22,8 @@ All repos: [github.com/mrt3d-sim](https://github.com/mrt3d-sim).
 
 | Light | Dark |
 |---|---|
-| ![Landing page, light theme, Indonesian: the hero with the 3D recording and the track-occupancy graph](docs/media/hero-light.webp) | ![Landing page, dark theme, English: the hero with the 3D recording and the track-occupancy graph](docs/media/hero-dark.webp) |
-| ![The "What the system does" section, light theme, Indonesian, with the train-graph lines in the background](docs/media/story-light.webp) | ![The "What the system does" section, dark theme, English, with the train-graph lines in the background](docs/media/story-dark.webp) |
+| ![Landing page, light theme, Indonesian: the hero with a train arriving in the 3D recording and the track-occupancy graph](docs/media/hero-light.webp) | ![Landing page, dark theme, English: the hero with a train arriving in the 3D recording and the track-occupancy graph](docs/media/hero-dark.webp) |
+| ![The "What the system does" section, light theme, Indonesian, with its section links and the card of the 3D view](docs/media/story-light.webp) | ![The "What the system does" section, dark theme, English, with its section links and the card of the 3D view](docs/media/story-dark.webp) |
 
 ## Run it
 
