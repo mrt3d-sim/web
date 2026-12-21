@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -24,6 +25,11 @@ describe('dist output (WEB-07, NFR-17)', () => {
   it('has index.html and healthz', () => {
     expect(existsSync(join(DIST, 'index.html'))).toBe(true);
     expect(read(join(DIST, 'healthz')).trim()).toBe('ok');
+  });
+
+  it('names the bundle it was built from by its sha256, for cms (ADR 0016)', () => {
+    const bundle = readFileSync(join(DIST, '..', 'src/content/bundle.json'));
+    expect(read(join(DIST, 'bundle.sha256'))).toBe(createHash('sha256').update(bundle).digest('hex'));
   });
 
   it('ships the favicon, touch icon and social image, and points the page at them', () => {
