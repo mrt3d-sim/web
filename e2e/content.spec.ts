@@ -365,7 +365,8 @@ for (const viewport of [
           const box = (el: Element) => el.getBoundingClientRect();
           const hit = (a: DOMRect, b: DOMRect) =>
             a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-          const labels = visible.filter((el) => el.classList.contains('edge-label'));
+          // The Caddy label counts too: no line may cross it (batch 19).
+          const labels = visible.filter((el) => el.classList.contains('edge-label') || el.closest('.band'));
           const overlaps: string[] = [];
           labels.forEach((a, i) => {
             labels.slice(i + 1).forEach((b) => {
@@ -380,7 +381,8 @@ for (const viewport of [
               const m = l.getScreenCTM()!;
               const r = box(a);
               const length = l.getTotalLength();
-              const crosses = Array.from({ length: 81 }, (_, k) => (k / 80) * length).some((at) => {
+              // Every 2 units, so a short label on a long line is not stepped over.
+              const crosses = Array.from({ length: Math.ceil(length / 2) + 1 }, (_, k) => Math.min(k * 2, length)).some((at) => {
                 const { x, y } = l.getPointAtLength(at).matrixTransform(m);
                 return x > r.left && x < r.right && y > r.top && y < r.bottom;
               });
@@ -402,6 +404,27 @@ for (const viewport of [
       });
     });
   }
+}
+
+// Decision 401: the release poll runs on the inner network, so cms -> web never crosses the Caddy band.
+for (const [width, id] of [
+  [1280, 'arch-diagram'],
+  [390, 'arch-diagram-tall'],
+] as const) {
+  test(`release line stays clear of the Caddy band at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const svg = page.getByTestId(id);
+    await expect(svg).toBeVisible();
+    const inside = await svg.evaluate((el: SVGSVGElement) => {
+      const band = el.querySelector<SVGRectElement>('.band rect')!.getBBox();
+      const line = el.querySelector<SVGPolylineElement>('[data-from=cms][data-to=web] .line')!;
+      const length = line.getTotalLength();
+      return Array.from({ length: Math.ceil(length) + 1 }, (_, k) => line.getPointAtLength(Math.min(k, length))).filter(
+        (p) => p.x >= band.x && p.x <= band.x + band.width && p.y >= band.y && p.y <= band.y + band.height,
+      ).length;
+    });
+    expect(inside).toBe(0);
+  });
 }
 
 for (const viewport of [
