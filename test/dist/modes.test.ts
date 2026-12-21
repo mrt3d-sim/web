@@ -122,6 +122,9 @@ describe('navigation, cards, footer and story follow the bundle (WEB-10)', () =>
     expect(profiles(local[0]!).map(attrs)).toEqual([
       { href: 'https://github.com/mrt3d-sim', rel: 'me noopener', label: 'GitHub: organisasi MRT3D Sim' },
       { href: 'https://github.com/didapatria', rel: 'me noopener', label: 'GitHub: Dida Patria' },
+      { href: 'https://www.linkedin.com/in/didapatria', rel: 'me noopener', label: 'LinkedIn: Dida Patria' },
+      { href: 'https://www.threads.com/@didapatria', rel: 'me noopener', label: 'Threads: Dida Patria' },
+      { href: 'https://www.instagram.com/didapatria', rel: 'me noopener', label: 'Instagram: Dida Patria' },
     ]);
     expect(profiles(hosted[0]!).map(attrs)).toEqual([{ href: 'https://www.linkedin.com/in/someone', rel: 'me noopener', label: 'LinkedIn: Dida Patria' }]);
   });
