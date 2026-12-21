@@ -5,78 +5,103 @@ import type { Lang } from '../i18n/lang';
 import T from './T.astro';
 
 type Point = readonly [number, number];
-/** A hand-drawn line and the places of its label and badge; what is left out keeps its computed place. */
-type Route = { points?: readonly Point[]; label?: Point | false; badge?: Point };
+/**
+ * A hand-drawn line and the places of its label and badge; what is left out keeps its computed place.
+ * `at` puts the badge at that fraction of the straight line; `wrap` is the longest label line, in characters.
+ */
+type Route = { points?: readonly Point[]; label?: Point | false; badge?: Point; at?: number; wrap?: number };
 type Layout = {
   w: number;
   h: number;
   width: number;
   height: number;
   pair: number;
-  pos: Record<ArchNodeId, { x: number; y: number }>;
-  /** Routed up from the first node, then across into the second one's side. */
-  elbow?: readonly [ArchNodeId, ArchNodeId];
-  /** A line moved aside by `off` to clear the box between its nodes; its badge sits at `badgeY`. */
-  bypass?: { from: ArchNodeId; to: ArchNodeId; off: number; badgeY: number };
+  pos: Record<Exclude<ArchNodeId, 'caddy'>, { x: number; y: number }>;
+  /** Caddy: the band every line between the browser and the services crosses. */
+  band: { x: number; y: number; w: number; h: number };
   routes?: Partial<Record<`${ArchNodeId}>${ArchNodeId}`, Route>>;
 };
+// Columns: browser apps | Caddy | services | data and content | outside services and the simulator.
 const WIDE: Layout = {
-  w: 136,
+  w: 168,
   h: 64,
-  width: 1118,
-  height: 440,
+  width: 1100,
+  height: 580,
   pair: 12,
-  elbow: ['api', 'dashboard'],
+  band: { x: 206, y: 12, w: 26, h: 556 },
   pos: {
-    simulator: { x: 0, y: 160 },
-    rabbitmq: { x: 236, y: 160 },
-    api: { x: 472, y: 160 },
-    postgresql: { x: 472, y: 330 },
-    dashboard: { x: 780, y: 8 },
-    viewer: { x: 780, y: 160 },
-    cms: { x: 780, y: 330 },
-    web: { x: 982, y: 160 },
-    'api-docs': { x: 982, y: 330 },
-    auth: { x: 236, y: 330 },
+    web: { x: 20, y: 30 },
+    'api-docs': { x: 20, y: 180 },
+    dashboard: { x: 20, y: 330 },
+    viewer: { x: 20, y: 480 },
+    google: { x: 360, y: 180 },
+    auth: { x: 360, y: 330 },
+    api: { x: 360, y: 480 },
+    cms: { x: 640, y: 30 },
+    resend: { x: 640, y: 180 },
+    postgresql: { x: 640, y: 330 },
+    rabbitmq: { x: 640, y: 480 },
+    github: { x: 920, y: 30 },
+    r2: { x: 920, y: 330 },
+    simulator: { x: 920, y: 480 },
   },
-  // The three lines from auth start in one shared rail under the bottom row, with one label.
   routes: {
-    'api>postgresql': { label: [602, 277] },
-    'web>dashboard': { points: [[1050, 155], [1050, 24], [921, 24]] },
-    'cms>web': { label: [996, 304] },
-    'auth>dashboard': { points: [[304, 399], [304, 430], [942, 430], [942, 56], [921, 56]], label: [422, 414] },
-    'auth>viewer': { points: [[304, 399], [304, 430], [942, 430], [942, 208], [921, 208]], label: false },
-    'auth>cms': { points: [[304, 399], [304, 430], [848, 430], [848, 399]], label: [770, 414] },
-    'auth>api': { label: [366, 258] },
-    'auth>rabbitmq': { label: [250, 277] },
+    'web>dashboard': { points: [[15, 74], [6, 74], [6, 362], [15, 362]] },
+    'web>viewer': { points: [[15, 74], [6, 74], [6, 512], [15, 512]] },
+    'cms>postgresql': { points: [[813, 78], [866, 78], [866, 346], [813, 346]], label: [866, 212] },
+    'auth>cms': { points: [[533, 340], [548, 340], [548, 140], [700, 140], [700, 99]], label: [566, 120] },
+    'auth>resend': { points: [[533, 356], [604, 356], [604, 212], [635, 212]], label: [604, 290] },
+    'auth>postgresql': { points: [[533, 382], [635, 382]] },
+    'cms>github': { label: [864, 38], wrap: 16 },
+    'auth>rabbitmq': { points: [[484, 399], [484, 450], [680, 450], [680, 475]], label: [590, 464] },
+    'api>postgresql': { points: [[512, 475], [512, 425], [760, 425], [760, 399]], label: [620, 412] },
+    'api>dashboard': { label: [104, 418], wrap: 21 },
+    'dashboard>api': { label: [104, 452] },
+    'auth>viewer': { points: [[355, 372], [300, 372], [300, 462], [170, 462], [170, 475]], label: false },
   },
 };
-// Phones: one column for the pipeline, numbered edges that match the flow list below.
+// Phones: two columns, numbered edges that match the flow list below. Long lines run in rails 10 apart, right of
+// the boxes and in the gap between them, so a badge (radius 8) sits on its own line only.
 const TALL: Layout = {
-  w: 128,
-  h: 56,
-  width: 320,
-  height: 706,
-  pair: 12,
-  bypass: { from: 'cms', to: 'postgresql', off: 54, badgeY: 353 },
+  w: 120,
+  h: 64,
+  width: 340,
+  height: 784,
+  pair: 10,
+  band: { x: 0, y: 200, w: 340, h: 18 },
   pos: {
-    simulator: { x: 0, y: 0 },
-    rabbitmq: { x: 0, y: 130 },
-    api: { x: 0, y: 260 },
-    postgresql: { x: 172, y: 260 },
-    dashboard: { x: 0, y: 390 },
-    viewer: { x: 146, y: 390 },
-    web: { x: 0, y: 520 },
-    cms: { x: 172, y: 520 },
-    'api-docs': { x: 0, y: 650 },
-    auth: { x: 172, y: 130 },
+    'api-docs': { x: 0, y: 0 },
+    web: { x: 164, y: 0 },
+    dashboard: { x: 0, y: 116 },
+    viewer: { x: 164, y: 116 },
+    api: { x: 0, y: 256 },
+    auth: { x: 164, y: 256 },
+    rabbitmq: { x: 0, y: 372 },
+    google: { x: 164, y: 372 },
+    simulator: { x: 0, y: 488 },
+    resend: { x: 164, y: 488 },
+    postgresql: { x: 0, y: 604 },
+    cms: { x: 164, y: 604 },
+    r2: { x: 0, y: 720 },
+    github: { x: 164, y: 720 },
   },
   routes: {
-    'web>viewer': { badge: [112, 505] },
-    'web>cms': { badge: [150, 574] },
-    'auth>dashboard': { points: [[236, 125], [236, 100], [312, 100], [312, 476], [104, 476], [104, 451]], badge: [128, 476] },
-    'auth>viewer': { points: [[236, 125], [236, 100], [312, 100], [312, 476], [250, 476], [250, 451]], badge: [282, 476] },
-    'auth>cms': { points: [[236, 125], [236, 100], [312, 100], [312, 548], [305, 548]], badge: [312, 510] },
+    'api>dashboard': { badge: [50, 238] },
+    'dashboard>api': { badge: [70, 238] },
+    'auth>viewer': { badge: [224, 238] },
+    'api>viewer': { at: 0.23 },
+    'viewer>api': { at: 0.77 },
+    'auth>dashboard': { at: 0.23 },
+    'web>dashboard': { points: [[180, 69], [110, 111]] },
+    'web>cms': { points: [[289, 14], [326, 14], [326, 648], [289, 648]], badge: [309, 14] },
+    'cms>web': { points: [[289, 630], [316, 630], [316, 34], [289, 34]], badge: [302, 34] },
+    'auth>cms': { points: [[289, 268], [306, 268], [306, 616], [289, 616]], badge: [306, 548] },
+    'auth>resend': { points: [[289, 286], [296, 286], [296, 520], [289, 520]], badge: [296, 442] },
+    'auth>api': { points: [[159, 278], [125, 278]] },
+    'auth>rabbitmq': { points: [[159, 292], [142, 292], [142, 404], [125, 404]], badge: [142, 336] },
+    'api>postgresql': { points: [[125, 300], [132, 300], [132, 616], [125, 616]], badge: [132, 518] },
+    'auth>postgresql': { points: [[159, 308], [152, 308], [152, 628], [125, 628]], badge: [152, 452] },
+    'cms>postgresql': { points: [[159, 654], [125, 654]], badge: [142, 640] },
   },
 };
 const LANGS: readonly Lang[] = ['id', 'en'];
@@ -97,7 +122,8 @@ function wrapLabel(text: string, max: number): string[] {
 }
 
 function layoutEdges(L: Layout) {
-  const centre = (id: ArchNodeId) => ({ x: L.pos[id].x + L.w / 2, y: L.pos[id].y + L.h / 2 });
+  const pos = (id: ArchNodeId) => L.pos[id as keyof Layout['pos']];
+  const centre = (id: ArchNodeId) => ({ x: pos(id).x + L.w / 2, y: pos(id).y + L.h / 2 });
   /** Distance from the centre, moved by (ox, oy), along (dx, dy) to the box edge. */
   const exitDistance = (ox: number, oy: number, dx: number, dy: number) =>
     Math.min(
@@ -114,8 +140,7 @@ function layoutEdges(L: Layout) {
     const nx = -uy;
     const ny = ux;
     const paired = !e.undirected && ARCH_EDGES.some((o) => o.from === e.to && o.to === e.from);
-    const bypass = L.bypass?.from === e.from && L.bypass.to === e.to ? L.bypass : undefined;
-    const off = bypass?.off ?? (paired ? L.pair : 0);
+    const off = paired ? L.pair : 0;
     const gap = 5;
     // A paired line runs off-centre, so it meets the box edge at its own distance.
     const ta = exitDistance(nx * off, ny * off, ux, uy);
@@ -128,42 +153,23 @@ function layoutEdges(L: Layout) {
     const my = (y1 + y2) / 2;
     // A label on a short horizontal run wraps to the room between the boxes.
     const room = Math.abs(uy) < 0.1 ? Math.floor((Math.abs(x2 - x1) - 8) / CHAR) : 22;
-    const lines = (lang: Lang) => wrapLabel(t(lang, e.labelKey), Math.min(22, room));
+    const route = L.routes?.[`${e.from}>${e.to}`];
+    const lines = (lang: Lang) => wrapLabel(t(lang, e.labelKey), route?.wrap ?? Math.min(22, room));
     const halfH = (Math.max(...LANGS.map((l) => lines(l).length)) * LINE_EM * FONT) / 2;
     const halfW = (Math.max(...LANGS.flatMap((l) => lines(l).map((x) => x.length))) * CHAR) / 2;
     // Far enough along the normal that the label's box clears its own line (and, for a pair, the other one).
     const d = Math.abs(nx) * halfW + Math.abs(ny) * halfH + 6;
-    // On a diagonal the label moves away from the API, where the client row leaves room.
-    const diagonal = Math.abs(ux) > 0.1 && Math.abs(uy) > 0.1;
-    const shift = diagonal ? 0.2 * len * (e.from === 'api' ? 1 : e.to === 'api' ? -1 : 0) : 0;
-    let lx = mx + nx * d + ux * shift;
-    let ly = my + ny * d + uy * shift;
+    let lx = mx + nx * d;
+    let ly = my + ny * d;
     let points: readonly Point[] = [
       [x1, y1],
       [x2, y2],
     ];
     // On a short horizontal run the badge sits above the line, so the whole line (and its dashes) shows.
-    let badge = { x: mx, y: Math.abs(uy) < 0.1 && Math.abs(x2 - x1) < 60 ? my - 14 : (bypass?.badgeY ?? my) };
-    const elbow = L.elbow;
-    if (elbow && paired && [e.from, e.to].every((id) => elbow.includes(id))) {
-      const [low, side] = elbow.map((id) => L.pos[id]) as [Layout['pos'][ArchNodeId], Layout['pos'][ArchNodeId]];
-      const forward = e.from === elbow[0];
-      const s = forward ? -1 : 1;
-      const vx = low.x + L.w / 2 + s * L.pair;
-      const hy = side.y + L.h / 2 + s * L.pair;
-      const path: Point[] = [
-        [vx, low.y - gap],
-        [vx, hy],
-        [side.x - gap, hy],
-      ];
-      points = forward ? path : path.reverse();
-      badge = { x: (vx + side.x) / 2, y: hy };
-      lx = badge.x;
-      ly = hy + s * (halfH + 6);
-    }
-    const route = L.routes?.[`${e.from}>${e.to}`];
+    let badge = { x: mx, y: Math.abs(uy) < 0.1 && Math.abs(x2 - x1) < 60 ? my - 14 : my };
     points = route?.points ?? points;
     if (route?.badge) badge = { x: route.badge[0], y: route.badge[1] };
+    if (route?.at !== undefined) badge = { x: x1 + (x2 - x1) * route.at, y: y1 + (y2 - y1) * route.at };
     if (route?.label) [lx, ly] = route.label;
     return {
       ...e,
@@ -184,6 +190,12 @@ const views = [
 ] as const;
 
 const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) => n.id === id)!.labelKey);
+const altText = (lang: Lang) => t(lang, 'architecture.diagram.label', { nodes: ARCH_NODES.map((n) => t(lang, n.labelKey)).join(', ') });
+const boxes = ARCH_NODES.filter((n) => n.kind !== 'entry');
+const caddy = ARCH_NODES.find((n) => n.kind === 'entry')!;
+/** The top of a cylinder: how far its ellipse reaches. */
+const RIM = 7;
+const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as const;
 ---
 
 <section id="architecture" class="section" aria-labelledby="architecture-title">
@@ -198,16 +210,45 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
         data-testid={id === 'wide' ? 'arch-diagram' : 'arch-diagram-tall'}
         viewBox={`0 0 ${L.width} ${L.height}`}
         role="img"
-        aria-label={t('id', 'architecture.diagram.label')}
+        aria-label={altText('id')}
         data-i18n-attr="aria-label"
-        data-i18n-id={t('id', 'architecture.diagram.label')}
-        data-i18n-en={t('en', 'architecture.diagram.label')}
+        data-i18n-id={altText('id')}
+        data-i18n-en={altText('en')}
       >
         <defs>
-          <marker id={`arrow-${id}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <marker
+            id={`arrow-${id}`}
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth={id === 'tall' ? 6 : 8}
+            markerHeight={id === 'tall' ? 6 : 8}
+            orient="auto-start-reverse"
+          >
             <path d="M0 0 L10 5 L0 10 z" class="head-mark" />
           </marker>
         </defs>
+        <g class="band" data-testid="arch-node" data-node="caddy">
+          <rect x={L.band.x} y={L.band.y} width={L.band.w} height={L.band.h} rx="4" />
+          {LANGS.map((lang) => {
+            const vertical = L.band.h > L.band.w;
+            const cx = L.band.x + L.band.w / 2;
+            const cy = L.band.y + L.band.h / 2;
+            return (
+              <text
+                data-lang={lang}
+                lang={lang}
+                x={vertical ? cx : L.band.x + 6}
+                y={cy}
+                text-anchor={vertical ? 'middle' : 'start'}
+                dominant-baseline="central"
+                transform={vertical ? `rotate(-90 ${cx} ${cy})` : undefined}
+              >
+                {vertical ? `${t(lang, caddy.labelKey)} · ${t(lang, caddy.techKey)}` : 'Caddy'}
+              </text>
+            );
+          })}
+        </g>
         {edges.map((e) => (
           <g class="edge" data-testid="arch-edge" data-from={e.from} data-to={e.to}>
             <polyline
@@ -218,7 +259,7 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
             />
             {id === 'tall' ? (
               <g class="badge" data-i18n-always>
-                <circle cx={e.badge.x} cy={e.badge.y} r="9" />
+                <circle cx={e.badge.x} cy={e.badge.y} r="8" />
                 <text x={e.badge.x} y={e.badge.y} text-anchor="middle" dominant-baseline="central">
                   {e.n}
                 </text>
@@ -237,35 +278,96 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
             )}
           </g>
         ))}
-        {ARCH_NODES.map((n) => {
-          const p = L.pos[n.id];
+        {boxes.map((n) => {
+          const { x, y } = L.pos[n.id as keyof Layout['pos']];
+          const { w, h } = L;
+          // App and cylinder lose a strip at the top to their bar or rim, so their text moves down by half of it.
+          const dy = n.kind === 'app' || n.kind === 'database' ? 4 : 0;
           return (
-            <g class="node" data-testid="arch-node" data-node={n.id}>
-              <rect class="box" x={p.x} y={p.y} width={L.w} height={L.h} rx="2" />
-              {LANGS.map((lang) => (
+            <g class:list={['node', n.kind]} data-testid="arch-node" data-node={n.id}>
+              {n.kind === 'database' ? (
                 <>
-                  <text class="node-name" data-lang={lang} lang={lang} x={p.x + L.w / 2} y={p.y + L.h / 2 - 5} text-anchor="middle">
-                    {t(lang, n.labelKey)}
-                  </text>
-                  <text class="node-tech" data-lang={lang} lang={lang} x={p.x + L.w / 2} y={p.y + L.h / 2 + 15} text-anchor="middle">
-                    {t(lang, n.techKey)}
-                  </text>
+                  <path
+                    class="box"
+                    d={`M${x} ${y + RIM} a${w / 2} ${RIM} 0 0 1 ${w} 0 V${y + h - RIM} a${w / 2} ${RIM} 0 0 1 ${-w} 0 Z`}
+                  />
+                  <path class="rim" d={`M${x} ${y + RIM} a${w / 2} ${RIM} 0 0 0 ${w} 0`} />
                 </>
-              ))}
+              ) : n.kind === 'queue' ? (
+                <rect class="box" x={x} y={y} width={w} height={h} rx={h / 2} />
+              ) : (
+                <rect class="box" x={x} y={y} width={w} height={h} rx={n.kind === 'app' ? 6 : 2} />
+              )}
+              {n.kind === 'app' && <line class="bar" x1={x} x2={x + w} y1={y + 9} y2={y + 9} />}
+              {LANGS.map((lang) => {
+                const name = t(lang, n.labelKey);
+                // On phones a name with a part in brackets takes two lines, so the boxes stay narrow.
+                const lines = id === 'tall' && name.includes(' (') ? name.replace(' (', '\n(').split('\n') : [name];
+                const top = y + h / 2 + dy - (lines.length === 1 ? 5 : 13);
+                return (
+                  <>
+                    <text class="node-name" data-lang={lang} lang={lang} x={x + w / 2} y={top} text-anchor="middle">
+                      {lines.map((line, i) => (
+                        <tspan x={x + w / 2} dy={i === 0 ? 0 : 15}>
+                          {line}
+                        </tspan>
+                      ))}
+                    </text>
+                    <text class="node-tech" data-lang={lang} lang={lang} x={x + w / 2} y={top + 18 + (lines.length - 1) * 15} text-anchor="middle">
+                      {t(lang, n.techKey)}
+                    </text>
+                  </>
+                );
+              })}
             </g>
           );
         })}
       </svg>
     ))
   }
-  <p class="legend"><T k="architecture.legend" /><span class="legend-narrow"> <T k="architecture.legendNarrow" /></span></p>
+  <ul class="key">
+    {
+      KEY.map((kind) => (
+        <li>
+          <svg class:list={['swatch', kind]} viewBox="0 0 28 18" aria-hidden="true">
+            {kind === 'database' ? (
+              <>
+                <path class="box" d="M2 5 a12 3 0 0 1 24 0 V13 a12 3 0 0 1 -24 0 Z" />
+                <path class="rim" d="M2 5 a12 3 0 0 0 24 0" />
+              </>
+            ) : kind === 'entry' ? (
+              <rect class="fill" x="1" y="1" width="26" height="16" rx="3" />
+            ) : (
+              <rect class="box" x="2" y="2" width="24" height="14" rx={kind === 'queue' ? 7 : kind === 'app' ? 3 : 1} />
+            )}
+            {kind === 'app' && <line class="bar" x1="2" x2="26" y1="6" y2="6" />}
+          </svg>
+          <T k={`arch.legend.${kind}`} />
+        </li>
+      ))
+    }
+    <li>
+      <svg class="swatch" viewBox="0 0 28 18" aria-hidden="true">
+        <line class="line" x1="2" x2="22" y1="9" y2="9" />
+        <path class="head-mark" d="M20 5 L27 9 L20 13 z" />
+      </svg>
+      <T k="arch.legend.flow" />
+    </li>
+    <li>
+      <svg class="swatch" viewBox="0 0 28 18" aria-hidden="true">
+        <line class="line dashed" x1="2" x2="26" y1="9" y2="9" />
+      </svg>
+      <T k="arch.legend.link" />
+    </li>
+  </ul>
+  <p class="legend legend-narrow"><T k="architecture.legendNarrow" /></p>
   </div>
   <div>
   <h3 class="flow-title"><T k="architecture.flow.title" /></h3>
   <ol class="flow" data-testid="arch-flow">
     {
       ARCH_EDGES.map((e) => (
-        <li>
+        <li data-from={e.from} data-to={e.to}>
           {LANGS.map((lang) => (
             <span data-lang={lang} lang={lang}>
               {t(lang, 'arch.flow.item', {
@@ -290,6 +392,13 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
   }
   .frame {
     padding: var(--space-5) var(--space-4) var(--space-4);
+  }
+  @media (width < 600px) {
+    .frame {
+      padding-inline: var(--space-2);
+    }
+  }
+  .frame {
     background: var(--surface);
     border: var(--hairline) solid var(--grid);
     border-radius: var(--radius-info);
@@ -301,8 +410,52 @@ const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) =>
     overflow: visible;
   }
   .diagram.tall {
-    max-width: 360px;
+    max-width: 340px;
     margin: 0 auto;
+  }
+  .diagram.tall .node-name {
+    font-size: var(--text-sm);
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    line-height: 18px;
+  }
+  .key li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .swatch {
+    width: 28px;
+    height: 18px;
+    flex: none;
+    overflow: visible;
+  }
+  .band rect,
+  .swatch .fill {
+    fill: var(--neutral-tint);
+    stroke: var(--grid);
+  }
+  .band text {
+    fill: var(--text);
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+  .rim,
+  .bar {
+    fill: none;
+    stroke: var(--border-control);
+    stroke-width: 1.5;
+  }
+  .external .box {
+    stroke-dasharray: 5 3;
   }
   .legend {
     max-width: var(--measure);

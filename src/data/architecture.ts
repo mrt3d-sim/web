@@ -10,23 +10,35 @@ export type ArchNodeId =
   | 'web'
   | 'cms'
   | 'auth'
-  | 'api-docs';
+  | 'api-docs'
+  | 'caddy'
+  | 'google'
+  | 'resend'
+  | 'github'
+  | 'r2';
 
-export type ArchNode = { id: ArchNodeId; labelKey: MessageKey; techKey: MessageKey };
+/** The shape a node is drawn with; `entry` is the band every browser request crosses, `external` a service outside the stack. */
+export type ArchKind = 'app' | 'service' | 'database' | 'queue' | 'entry' | 'external';
+export type ArchNode = { id: ArchNodeId; kind: ArchKind; labelKey: MessageKey; techKey: MessageKey };
 /** An arrow shows which way data flows, not who asks for it: `auth` gives its public keys to `api`. Undirected: both ways. */
 export type ArchEdge = { from: ArchNodeId; to: ArchNodeId; labelKey: MessageKey; undirected?: boolean };
 
 export const ARCH_NODES: readonly ArchNode[] = [
-  { id: 'simulator', labelKey: 'arch.node.simulator', techKey: 'arch.tech.simulator' },
-  { id: 'rabbitmq', labelKey: 'arch.node.rabbitmq', techKey: 'arch.tech.rabbitmq' },
-  { id: 'api', labelKey: 'arch.node.api', techKey: 'arch.tech.api' },
-  { id: 'postgresql', labelKey: 'arch.node.postgresql', techKey: 'arch.tech.postgresql' },
-  { id: 'dashboard', labelKey: 'arch.node.dashboard', techKey: 'arch.tech.dashboard' },
-  { id: 'viewer', labelKey: 'arch.node.viewer', techKey: 'arch.tech.viewer' },
-  { id: 'web', labelKey: 'arch.node.web', techKey: 'arch.tech.web' },
-  { id: 'cms', labelKey: 'arch.node.cms', techKey: 'arch.tech.cms' },
-  { id: 'auth', labelKey: 'arch.node.auth', techKey: 'arch.tech.auth' },
-  { id: 'api-docs', labelKey: 'arch.node.apiDocs', techKey: 'arch.tech.apiDocs' },
+  { id: 'simulator', kind: 'service', labelKey: 'arch.node.simulator', techKey: 'arch.tech.simulator' },
+  { id: 'rabbitmq', kind: 'queue', labelKey: 'arch.node.rabbitmq', techKey: 'arch.tech.rabbitmq' },
+  { id: 'api', kind: 'service', labelKey: 'arch.node.api', techKey: 'arch.tech.api' },
+  { id: 'postgresql', kind: 'database', labelKey: 'arch.node.postgresql', techKey: 'arch.tech.postgresql' },
+  { id: 'dashboard', kind: 'app', labelKey: 'arch.node.dashboard', techKey: 'arch.tech.dashboard' },
+  { id: 'viewer', kind: 'app', labelKey: 'arch.node.viewer', techKey: 'arch.tech.viewer' },
+  { id: 'web', kind: 'app', labelKey: 'arch.node.web', techKey: 'arch.tech.web' },
+  { id: 'cms', kind: 'service', labelKey: 'arch.node.cms', techKey: 'arch.tech.cms' },
+  { id: 'auth', kind: 'service', labelKey: 'arch.node.auth', techKey: 'arch.tech.auth' },
+  { id: 'api-docs', kind: 'app', labelKey: 'arch.node.apiDocs', techKey: 'arch.tech.apiDocs' },
+  { id: 'caddy', kind: 'entry', labelKey: 'arch.node.caddy', techKey: 'arch.tech.caddy' },
+  { id: 'google', kind: 'external', labelKey: 'arch.node.google', techKey: 'arch.tech.google' },
+  { id: 'resend', kind: 'external', labelKey: 'arch.node.resend', techKey: 'arch.tech.resend' },
+  { id: 'github', kind: 'external', labelKey: 'arch.node.github', techKey: 'arch.tech.github' },
+  { id: 'r2', kind: 'external', labelKey: 'arch.node.r2', techKey: 'arch.tech.r2' },
 ];
 
 export const ARCH_EDGES: readonly ArchEdge[] = [
@@ -44,11 +56,15 @@ export const ARCH_EDGES: readonly ArchEdge[] = [
   { from: 'web', to: 'api-docs', labelKey: 'arch.edge.links' },
   { from: 'web', to: 'cms', labelKey: 'arch.edge.links' },
   { from: 'cms', to: 'postgresql', labelKey: 'arch.edge.content', undirected: true },
-  { from: 'cms', to: 'web', labelKey: 'arch.edge.publish' },
+  { from: 'cms', to: 'web', labelKey: 'arch.edge.release' },
   { from: 'auth', to: 'dashboard', labelKey: 'arch.edge.session' },
   { from: 'auth', to: 'viewer', labelKey: 'arch.edge.session' },
   { from: 'auth', to: 'cms', labelKey: 'arch.edge.signInAccounts', undirected: true },
   { from: 'auth', to: 'api', labelKey: 'arch.edge.publicKeys' },
   { from: 'auth', to: 'postgresql', labelKey: 'arch.edge.accounts', undirected: true },
   { from: 'auth', to: 'rabbitmq', labelKey: 'arch.edge.accountEvents' },
+  { from: 'google', to: 'auth', labelKey: 'arch.edge.google', undirected: true },
+  { from: 'auth', to: 'resend', labelKey: 'arch.edge.mail' },
+  { from: 'cms', to: 'github', labelKey: 'arch.edge.commit' },
+  { from: 'postgresql', to: 'r2', labelKey: 'arch.edge.backup' },
 ];

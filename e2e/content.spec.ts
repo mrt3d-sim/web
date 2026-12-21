@@ -62,13 +62,24 @@ test('no raw URL is printed on the page', async ({ page }) => {
   }
 });
 
-test('architecture diagram has 10 nodes, a labelled role and a flow list', async ({ page }) => {
+test('architecture diagram has 15 nodes, a labelled role and a flow list', async ({ page }) => {
   const diagram = page.getByTestId('arch-diagram');
   await expect(diagram).toHaveAttribute('role', 'img');
-  await expect(diagram).toHaveAttribute('aria-label', /Diagram arsitektur/);
-  await expect(page.getByTestId('arch-diagram').getByTestId('arch-node')).toHaveCount(10);
-  await expect(page.getByTestId('arch-diagram-tall').getByTestId('arch-node')).toHaveCount(10);
-  await expect(page.getByTestId('arch-flow').locator('li')).toHaveCount(21);
+  await expect(diagram).toHaveAttribute('aria-label', /Diagram arsitektur: .*Layanan masuk \(auth\).*Pintu masuk \(Caddy\)/);
+  await expect(diagram).toHaveAttribute('data-i18n-en', /Sign-in service \(auth\)/);
+  await expect(page.getByTestId('arch-diagram').getByTestId('arch-node')).toHaveCount(15);
+  await expect(page.getByTestId('arch-diagram-tall').getByTestId('arch-node')).toHaveCount(15);
+  await expect(page.getByTestId('arch-flow').locator('li')).toHaveCount(25);
+});
+
+test('the data flow list names the arrows of both diagrams, in their order', async ({ page }) => {
+  const pairs = (items: string) =>
+    page.locator(items).evaluateAll((els) => els.map((el) => `${el.getAttribute('data-from')}>${el.getAttribute('data-to')}`));
+  const flow = await pairs('[data-testid=arch-flow] li');
+  expect(flow).toHaveLength(25);
+  expect(await pairs('[data-testid=arch-diagram] [data-testid=arch-edge]')).toEqual(flow);
+  expect(await pairs('[data-testid=arch-diagram-tall] [data-testid=arch-edge]')).toEqual(flow);
+  await expect(page.getByTestId('arch-flow')).toContainText('Layanan konten → Situs web: Rilis, diambil tiap 30 dtk');
 });
 
 // The line pattern never sits under a heading or intro, and "Buka aplikasi" has none.
@@ -418,7 +429,7 @@ for (const viewport of [
       });
       expect(scale).toBeGreaterThanOrEqual(1);
       expect(fits).toBe(true);
-      await expect(svg.locator('.badge')).toHaveCount(21);
+      await expect(svg.locator('.badge')).toHaveCount(25);
     });
   });
 }
