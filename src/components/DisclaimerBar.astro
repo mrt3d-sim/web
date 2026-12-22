@@ -1,17 +1,9 @@
 ---
 import { t } from '../i18n/catalog';
 import Icon from './Icon.astro';
-
-interface Props {
-  testid: string;
-  /** Sticks to the bottom of the viewport (decision 131); last in the page flow, so it never covers the footer. */
-  pinned?: boolean;
-}
-
-const { testid, pinned = false } = Astro.props;
 ---
 
-<div class:list={['disclaimer', { pinned }]} role="note" data-testid={testid}>
+<div class="disclaimer" role="note" data-testid="disclaimer">
   <Icon name="info" class="disclaimer-icon" />
   <span data-lang="id" lang="id">{t('id', 'disclaimer.id')}</span><span data-lang="en" lang="en"
     >{t('en', 'disclaimer.en')}</span
@@ -19,8 +11,12 @@ const { testid, pinned = false } = Astro.props;
 </div>
 
 <style>
-  /* Decision 142: one line in the active language, 32 px down to 360 px; never truncates. */
+  /* Decision 142: one line in the active language, 32 px down to 360 px; never truncates.
+     Sticks to the bottom of the viewport (decision 131); last in the page flow, so it never covers the footer. */
   .disclaimer {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-disclaimer);
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -51,11 +47,6 @@ const { testid, pinned = false } = Astro.props;
       padding-block: var(--space-1);
       white-space: normal;
     }
-  }
-  .pinned {
-    position: sticky;
-    bottom: 0;
-    z-index: var(--z-disclaimer);
   }
   .disclaimer :global(.disclaimer-icon) {
     flex: none;

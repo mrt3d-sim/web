@@ -1,12 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { app_links, footer, navbar } from '../src/content/content';
-import { pick, skipSplash } from './helpers';
+import { pick } from './helpers';
 
 // Decision 144: theme and language travel between the apps as `?theme=&lang=`.
-test.beforeEach(async ({ page }) => {
-  await skipSplash(page);
-});
-
 test('parameters apply before first paint, are stored and leave the address bar; others stay', async ({ page }) => {
   await page.goto('/?focus=esc-2&theme=dark&lang=en#facts');
   const html = page.locator('html');

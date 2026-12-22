@@ -3,16 +3,14 @@ import '../styles/global.css';
 import { t, type MessageKey } from '../i18n/catalog';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Splash from '../components/Splash.astro';
 import T from '../components/T.astro';
 import DisclaimerBar from '../components/DisclaimerBar.astro';
 
 interface Props {
   titleKey?: MessageKey;
-  splash?: boolean;
 }
 
-const { titleKey = 'meta.title', splash = true } = Astro.props;
+const { titleKey = 'meta.title' } = Astro.props;
 const titleId = t('id', titleKey);
 const titleEn = t('en', titleKey);
 const base = import.meta.env.BASE_URL;
@@ -51,13 +49,8 @@ const home = new URL(base, Astro.site).href;
     <meta property="og:locale" content="id_ID" />
     <meta property="og:locale:alternate" content="en_GB" />
     <meta name="twitter:card" content="summary_large_image" />
-    <noscript><style>.splash,.header-tools-wrap,.clock-live{display:none!important}</style></noscript>
+    <noscript><style>.header-tools-wrap,.clock-live{display:none!important}</style></noscript>
     <script is:inline>
-      try {
-        if (sessionStorage.getItem('splashSeen') === '1') document.documentElement.classList.add('splash-seen');
-      } catch {
-        /* storage unavailable: show splash */
-      }
       if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
         document.documentElement.classList.add('motion');
       }
@@ -93,11 +86,10 @@ const home = new URL(base, Astro.site).href;
     </script>
   </head>
   <body>
-    {splash && <Splash />}
     <a class="skip-link" href="#main"><T k="skip.main" /></a>
     <Header />
     <slot />
     <Footer />
-    <DisclaimerBar testid="disclaimer" pinned />
+    <DisclaimerBar />
   </body>
 </html>

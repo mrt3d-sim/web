@@ -86,7 +86,7 @@ pnpm content:pull        # fetch the latest release from CMS_URL by hand; --prev
 
 ## Design
 
-The site uses Astro with strict TypeScript. It has little client JavaScript: menus, splash, theme, hero video and one
+The site uses Astro with strict TypeScript. It has little client JavaScript: menus, theme, hero video and one
 scroll reveal. `src/styles/tokens.css` is a synced copy of the shared design tokens; never edit it here. Both
 fonts are self-hosted: Archivo for words, Sometype Mono for figures. The browser keeps the theme (light / dark / system)
 and the language in `localStorage`, and a small script in the head applies them before the first paint. Pictures and clips

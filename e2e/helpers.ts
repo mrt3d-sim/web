@@ -10,22 +10,6 @@ export const VIEWPORTS = [
   { width: 360, height: 740 },
 ] as const;
 
-export async function skipSplash(page: Page): Promise<void> {
-  await page.addInitScript(() => sessionStorage.setItem('splashSeen', '1'));
-}
-
-/** Holds the 1.2 s splash open, so a slow machine cannot miss it; a skip still ends it. */
-export async function holdSplash(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    new MutationObserver((_, observer) => {
-      const splash = document.querySelector<HTMLElement>('.splash');
-      if (!splash) return;
-      splash.style.animationDelay = '60s';
-      observer.disconnect();
-    }).observe(document, { childList: true, subtree: true });
-  });
-}
-
 export async function setLang(page: Page, lang: 'id' | 'en'): Promise<void> {
   await page.addInitScript((l) => localStorage.setItem('lang', l), lang);
 }

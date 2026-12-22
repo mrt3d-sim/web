@@ -46,8 +46,7 @@ describe('dist output (WEB-07, NFR-17)', () => {
     }
   });
 
-  it('has the splash inline: no player, no wasm, no lottie file or reference (decisions 168, 189)', () => {
-    expect(index).toMatch(/class="splash"[\s\S]*<svg class="mark"/);
+  it('has no player, no wasm, no lottie file or reference (decision 189)', () => {
     expect(files.filter((f) => /\.(wasm|lottie)$/.test(f))).toEqual([]);
     for (const f of own) expect(read(f), f).not.toMatch(/lottie/i);
   });
@@ -69,7 +68,7 @@ describe('dist output (WEB-07, NFR-17)', () => {
     const script = index.indexOf("localStorage.getItem('theme')");
     expect(script).toBeGreaterThan(-1);
     expect(index.indexOf("localStorage.getItem('lang')")).toBeGreaterThan(-1);
-    const firstCss = index.search(/<link[^>]+rel="?stylesheet|<style(?![^>]*>\.splash)/);
+    const firstCss = index.search(/<link[^>]+rel="?stylesheet|<style(?![^>]*>\.header-tools-wrap)/);
     expect(firstCss).toBeGreaterThan(-1);
     expect(script).toBeLessThan(firstCss);
   });

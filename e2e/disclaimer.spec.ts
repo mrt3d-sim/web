@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { t } from '../src/i18n/catalog';
-import { DISCLAIMER_EN, DISCLAIMER_ID, holdSplash, openTools, pick, setLang, skipSplash, VIEWPORTS } from './helpers';
+import { DISCLAIMER_EN, DISCLAIMER_ID, openTools, pick, setLang, VIEWPORTS } from './helpers';
 
 for (const viewport of VIEWPORTS) {
   for (const lang of ['id', 'en'] as const) {
@@ -8,7 +8,6 @@ for (const viewport of VIEWPORTS) {
       test.use({ viewport });
 
       test.beforeEach(async ({ page }) => {
-        await skipSplash(page);
         await setLang(page, lang);
         await page.goto('/');
       });
@@ -101,7 +100,6 @@ for (const viewport of [...VIEWPORTS, { width: 1680, height: 1050 }]) {
 for (const lang of ['id', 'en'] as const) {
   test(`disclaimer at 320 px may wrap but stays whole, ${lang}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
-    await skipSplash(page);
     await setLang(page, lang);
     await page.goto('/');
     const bar = page.getByTestId('disclaimer');
@@ -121,31 +119,7 @@ for (const lang of ['id', 'en'] as const) {
   });
 }
 
-for (const viewport of VIEWPORTS) {
-  test(`splash shows the ID disclaimer only in ID ${viewport.width}x${viewport.height}`, async ({ page }) => {
-    await holdSplash(page);
-    await page.setViewportSize(viewport);
-    await page.goto('/');
-    const splash = page.locator('.splash');
-    await expect(splash).toBeVisible();
-    await expect(splash.getByText(DISCLAIMER_ID, { exact: true })).toBeInViewport({ ratio: 1 });
-    await expect(splash.getByText(DISCLAIMER_EN, { exact: true })).toBeHidden();
-  });
-
-  test(`splash shows EN disclaimer only in EN ${viewport.width}x${viewport.height}`, async ({ page }) => {
-    await holdSplash(page);
-    await page.setViewportSize(viewport);
-    await setLang(page, 'en');
-    await page.goto('/');
-    const splash = page.locator('.splash');
-    await expect(splash).toBeVisible();
-    await expect(splash.getByText(DISCLAIMER_EN, { exact: true })).toBeInViewport({ ratio: 1 });
-    await expect(splash.getByText(DISCLAIMER_ID, { exact: true })).toBeHidden();
-  });
-}
-
 test('header is 52 px with one project mark per theme', async ({ page }) => {
-  await skipSplash(page);
   await page.goto('/');
   await expect(page.locator('.header')).toHaveCSS('height', '52px');
   for (const theme of ['light', 'dark'] as const) {
@@ -159,7 +133,6 @@ test('header is 52 px with one project mark per theme', async ({ page }) => {
 });
 
 test('focus ring is 2 px in the focus colour with a 2 px offset', async ({ page }) => {
-  await skipSplash(page);
   await page.goto('/');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
@@ -171,7 +144,6 @@ test('focus ring is 2 px in the focus colour with a 2 px offset', async ({ page 
 });
 
 test('meta description follows the language menu', async ({ page }) => {
-  await skipSplash(page);
   await page.goto('/');
   const meta = page.locator('meta[name=description]');
   await expect(meta).toHaveAttribute('content', t('id', 'meta.description'));
@@ -182,7 +154,6 @@ test('meta description follows the language menu', async ({ page }) => {
 });
 
 test('skip link is the first tab stop and moves focus past the header', async ({ page }) => {
-  await skipSplash(page);
   await page.goto('/');
   await page.evaluate(() => window.scrollTo(0, 600));
   await page.keyboard.press('Tab');

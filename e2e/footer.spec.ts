@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { footer } from '../src/content/content';
 import { profileLinks } from '../src/content/profiles';
 import { t } from '../src/i18n/catalog';
-import { setLang, skipSplash } from './helpers';
+import { setLang } from './helpers';
 
 const profiles = profileLinks(footer.profiles);
 const groups = footer.groups.filter((g) => g.visible && g.links.some((l) => l.visible));
@@ -12,7 +12,6 @@ test.use({ viewport: { width: 390, height: 844 } });
 for (const lang of ['id', 'en'] as const) {
   for (const theme of ['light', 'dark'] as const) {
     test(`footer on a phone, ${lang}, ${theme}: mark, profile icons and two columns per row`, async ({ page }) => {
-      await skipSplash(page);
       await setLang(page, lang);
       await page.addInitScript((th) => localStorage.setItem('theme', th), theme);
       await page.goto('/');

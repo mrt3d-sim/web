@@ -4,10 +4,9 @@ import { app_links, footer, type LinkTarget, navbar, story_order } from '../src/
 import { STATION } from '../src/data/station-facts';
 import { t } from '../src/i18n/catalog';
 import type { Lang } from '../src/i18n/lang';
-import { openTools, pick, setLang, skipSplash } from './helpers';
+import { openTools, pick, setLang } from './helpers';
 
 test.beforeEach(async ({ page }) => {
-  await skipSplash(page);
   await page.goto('/');
 });
 
@@ -166,7 +165,6 @@ for (const [theme, width, clip] of [
 ] as const) {
   test(`hero: ${theme} at ${width} px loads only its own still and clip`, async ({ context }) => {
     const page = await context.newPage();
-    await skipSplash(page);
     await page.setViewportSize({ width, height: 844 });
     const fetched: string[] = [];
     page.on('request', (r) => {
@@ -554,7 +552,6 @@ for (const viewport of [
     test(`dashboard pictures: ${theme} ${lang} at ${viewport.width} px, one variant loaded`, async ({ context }) => {
       // A fresh page: the one opened by beforeEach would fetch its own (light, id) pictures.
       const page = await context.newPage();
-      await skipSplash(page);
       await page.setViewportSize(viewport);
       const fetched: string[] = [];
       page.on('request', (r) => {

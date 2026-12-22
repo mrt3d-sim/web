@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { skipSplash } from './helpers';
 
 const LIVE = process.env['LIVE_LINKS'] === '1';
 
@@ -25,7 +24,6 @@ test.describe('live app links (LIVE_LINKS=1, compose web + dashboard + api-docs 
 
   for (const { testId, app, marker, signIn } of TARGETS) {
     test(`${testId} opens the right app`, async ({ page }) => {
-      await skipSplash(page);
       await page.goto(WEB);
       const link = page.getByTestId(testId);
       // A page built for another stack would lead there.

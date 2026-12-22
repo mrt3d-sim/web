@@ -1,14 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { navbar } from '../src/content/content';
 import { t } from '../src/i18n/catalog';
-import { openTools, pick, skipSplash } from './helpers';
+import { openTools, pick } from './helpers';
 
 const LIGHT = 'rgb(255, 255, 255)';
 const DARK = 'rgb(16, 21, 20)';
-
-test.beforeEach(async ({ page }) => {
-  await skipSplash(page);
-});
 
 test('language menu: flag only on the trigger, named and tooltipped; flag and endonym on every item', async ({ page }) => {
   await page.goto('/');

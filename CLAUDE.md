@@ -16,7 +16,6 @@ Disclaimer on every page, without scrolling: "Concept/demo — not an official M
 - i18n: Bahasa Indonesia default, language menu; content from the cms bundle, interface texts from message catalogs (ADR 0009). Theme menu: light / dark / system.
 - Fonts: Archivo, and Sometype Mono for figures, self-hosted (`@fontsource-variable`). Tokens: verbatim copy of `../platform/design/tokens.css`.
 - Link preview: the build draws `/og.png` from the bundle (`src/og/picture.ts`, WEB-12); text becomes outlines of the Archivo file, so no machine font is used.
-- Splash: the project mark as inline SVG with a CSS animation, at most 1.2 s (decision 168; DESIGN.md "Splash").
 - Package manager: pnpm. Node 24 or newer; `.nvmrc` pins 26. Dev port 4321.
 - Go in `simulator` and `api`; Rust in `cms` and `auth`; neither in this repo. No second framework, no UI framework islands unless the owner decides otherwise.
 
@@ -56,7 +55,7 @@ bash ../platform/scripts/check-secrets.sh .   # secrets scan
 - The "Tentang Stasiun" description and its Metromini integration are not used for Bundaran HI.
 - Disclaimer visible without scrolling at 1280x800, 1440x900 and 390x844 (NFR-10); UI copy ID first, EN equal.
 - Go and Rust never in this repo; one main framework (Astro).
-- Tokens, header, menus, disclaimer bar and splash follow [DESIGN](../platform/docs/DESIGN.md).
+- Tokens, header, menus and disclaimer bar follow [DESIGN](../platform/docs/DESIGN.md).
 - Public repo. CI publishes the image of green `main` to GHCR; the hosted stack is in `platform/deploy` (ADR 0015).
 - Conventional Commits, one logical change per commit, no co-author lines.
 - Run `bash ../platform/scripts/check-secrets.sh .` before every commit; push after each commit.
@@ -77,7 +76,6 @@ Standalone mode (NFR-17): static build needs no backend; `pnpm preview` or any s
 | WEB-02 | Disclaimer visible without scrolling |
 | WEB-03 | Links to dashboard, 3D viewer, API docs and CMS (configurable URLs); no sign-in on the page (decision 251) |
 | WEB-04 | Architecture overview section matching ARCHITECTURE.md |
-| WEB-05 | Splash on first load: SVG / CSS, at most 1.2 s, skipped under reduced motion (NFR-11, decision 168) |
 | WEB-06 | Bundaran HI station facts, each with public source link |
 | WEB-07 | Static build, no server runtime; the container may build it again from a new release (ADR 0016) |
 | WEB-08 | Phase 2: covers Dukuh Atas (interchange), links to station switcher |
@@ -86,7 +84,7 @@ Standalone mode (NFR-17): static build needs no backend; `pnpm preview` or any s
 | WEB-11 | Texts about a local computer only in local mode: an app address unset or on localhost (decision 256) |
 | WEB-12 | Link preview picture drawn by the build from the bundle, 1200×630 (decision 277); site address from the environment (decision 284) |
 
-Applicable NFRs: NFR-09 (i18n ID/EN), NFR-10 (disclaimer), NFR-11 (splash), NFR-12 (data
+Applicable NFRs: NFR-09 (i18n ID/EN), NFR-10 (disclaimer), NFR-12 (data
 provenance), NFR-13 (no credentials), NFR-14 (public, hosted), NFR-16 (one framework), NFR-17
 (standalone), NFR-18 (CI quality gates), NFR-20 (desktop Chrome macOS, >= 1280x800), NFR-23 (no
 official-product impression).
