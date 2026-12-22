@@ -30,6 +30,10 @@ for (const lang of ['id', 'en'] as const) {
         await expect(icon).toHaveAttribute('href', p.href);
         await expect(icon).toHaveAttribute('rel', 'me noopener');
         await expect(icon).toHaveAttribute('aria-label', t(lang, p.labelKey));
+        // Two links go to GitHub: a visible text, part of the name, tells them apart.
+        const text = 'textKey' in p ? t(lang, p.textKey) : '';
+        await expect(icon).toHaveText(text, { useInnerText: true });
+        expect(t(lang, p.labelKey).toLowerCase()).toContain(text.toLowerCase());
         const box = (await icon.boundingBox())!;
         expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
         await icon.focus();

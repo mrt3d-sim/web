@@ -35,6 +35,7 @@ const i18nLabel = (id: string, en: string) => ({ 'aria-label': id, 'data-i18n-at
                   <svg width="20" height="20" viewBox={p.glyph.viewBox} fill="currentColor" aria-hidden="true">
                     <path d={p.glyph.d} />
                   </svg>
+                  {'textKey' in p && <T k={p.textKey} />}
                 </a>
               </li>
             ))}
@@ -104,11 +105,13 @@ const i18nLabel = (id: string, en: string) => ({ 'aria-label': id, 'data-i18n-at
   .profile {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: var(--target-min);
-    height: var(--target-min);
+    gap: var(--space-2);
+    min-height: var(--target-min);
+    /* 44 px wide around the 20 px glyph */
+    padding: 0 12px;
     border-radius: var(--radius-control);
     color: var(--text);
+    text-decoration: none;
   }
   .profile:hover {
     background: var(--surface-2);
