@@ -14,7 +14,7 @@ Disclaimer on every page, without scrolling: "Concept/demo — not an official M
 
 - **Astro** (static output) — the one main framework. TypeScript strict. Named exports.
 - i18n: Bahasa Indonesia default, language menu; content from the cms bundle, interface texts from message catalogs (ADR 0009). Theme menu: light / dark / system.
-- Font: Archivo, self-hosted (`@fontsource-variable/archivo`). Tokens: verbatim copy of `../platform/design/tokens.css`.
+- Fonts: Archivo, and Sometype Mono for figures, self-hosted (`@fontsource-variable`). Tokens: verbatim copy of `../platform/design/tokens.css`.
 - Link preview: the build draws `/og.png` from the bundle (`src/og/picture.ts`, WEB-12); text becomes outlines of the Archivo file, so no machine font is used.
 - Splash: the project mark as inline SVG with a CSS animation, at most 1.2 s (decision 168; DESIGN.md "Splash").
 - Package manager: pnpm. Node 24 or newer; `.nvmrc` pins 26. Dev port 4321.
