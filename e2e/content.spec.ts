@@ -223,11 +223,34 @@ test('a picture reveals when a jump lands past its top edge', async ({ page }) =
   await expect(shot).toHaveClass(/\bin\b/);
 });
 
-test('the graph title scrolls away under the header on a phone', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.graph .chart').evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: 'instant' }));
-  await expect.poll(() => page.locator('#graph-title').evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThan(0);
-});
+// Decision 454: the title on two lines, the clip and the whole chart are the first screen of a desktop.
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1280, height: 800 },
+]) {
+  for (const lang of ['id', 'en'] as const) {
+    test(`first screen holds title, actions, clip and chart ${viewport.width}x${viewport.height} ${lang}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await setLang(page, lang);
+      await page.goto('/');
+      // As hosted, without the paragraph about a local computer; and with texts of our own, so a publish cannot turn this red.
+      await page.locator('.hero').evaluate((hero) => {
+        hero.querySelector('.local')?.remove();
+        for (const el of hero.querySelectorAll('h1 [data-lang]')) el.textContent = 'Stasiun Bundaran\u00a0HI, disimulasikan dalam 3D';
+        for (const el of hero.querySelectorAll('.lede [data-lang]')) el.textContent = 'Satu simulasi menggerakkan kereta dan penumpang. '.repeat(3);
+      });
+      await page.evaluate(() => document.fonts.ready);
+      const lines = await page.locator(`.hero h1 [data-lang=${lang}]`).evaluate((el) => new Set([...el.getClientRects()].map((r) => Math.round(r.top))).size);
+      expect(lines).toBeLessThanOrEqual(2);
+      const bar = (await page.getByTestId('disclaimer').boundingBox())!;
+      const chart = (await page.locator('.graph .chart').boundingBox())!;
+      const media = (await page.locator('.hero .media').boundingBox())!;
+      expect(chart.y + chart.height).toBeLessThanOrEqual(bar.y);
+      expect([media.x, media.width]).toEqual([chart.x, chart.width]);
+      expect(media.height).toBeGreaterThan(300);
+    });
+  }
+}
 
 test('English changes section titles and facts text', async ({ page }) => {
   await expect(page.locator('#what h2')).toHaveText(t('id', 'what.title'), {

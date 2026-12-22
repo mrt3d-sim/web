@@ -22,16 +22,16 @@ const stills = [
     <h1 id="hero-title" class="title"><T k="hero.title" /></h1>
     <div class="side">
       <p class="lede"><T k="hero.lede" /></p>
-      <p class="local">
-        {isLocal(links) && <><T k="hero.local" />{' '}</>}<a href={RUN_GUIDE}><T k="hero.runGuide" /></a>{' '}<T k="hero.and" />{' '}<a href={SOURCE}
-          ><T k="hero.source" /></a
-        >{' '}<T k="hero.onGithub" />
-      </p>
+      {
+        isLocal(links) && (
+          <p class="local">
+            <T k="hero.local" /> <a href={RUN_GUIDE}><T k="hero.runGuide" /></a> <T k="hero.and" />{' '}
+            <a href={SOURCE}><T k="hero.source" /></a> <T k="hero.onGithub" />
+          </p>
+        )
+      }
       <div class="actions">
-        <a class="button primary" href={links.viewer} data-app-link={links.viewer} data-testid="hero-viewer">
-          <T k="hero.primary" />
-          <Icon name="arrow" size={18} />
-        </a>
+        <a class="button primary" href={links.viewer} data-app-link={links.viewer} data-testid="hero-viewer"><T k="hero.primary" /></a>
         <a class="button" href={links.dashboard} data-app-link={links.dashboard}><T k="hero.secondary" /></a>
       </div>
     </div>
@@ -45,7 +45,7 @@ const stills = [
             src={v.src}
             formats={['avif', 'webp']}
             widths={[640, 960, 1280, 1920]}
-            sizes="(width >= 1248px) 776px, (width >= 1080px) 64vw, calc(100vw - 32px)"
+            sizes="(width >= 1248px) 1200px, (width >= 600px) calc(100vw - 48px), 100vw"
             alt={t('id', 'hero.still.alt')}
             data-i18n-attr="alt"
             data-i18n-id={t('id', 'hero.still.alt')}
@@ -74,46 +74,46 @@ const stills = [
 
 <style>
   .hero {
-    display: grid;
-    gap: var(--space-6);
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: var(--space-7) var(--space-5) var(--space-8);
+    padding: var(--space-6) var(--gutter) var(--space-6);
   }
   .intro {
     display: grid;
-    gap: var(--space-4);
-    align-content: start;
+    gap: var(--space-5) var(--space-8);
+    margin-bottom: var(--space-6);
   }
   .title {
-    font-size: var(--text-display);
-    line-height: 1.04;
-    letter-spacing: -0.03em;
-    font-weight: 650;
+    /* On a phone as wide as the screen allows, so it stays on two lines. */
+    font-size: min(var(--text-display), 8.7vw);
+    line-height: 1.02;
+    letter-spacing: -0.032em;
   }
-  .lede {
-    max-width: 44ch;
+  .side {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .lede,
+  .local {
+    max-width: var(--measure);
     margin: 0;
-    font-size: var(--text-md);
-    line-height: 24px;
     color: var(--text-muted);
+  }
+  .local {
+    font-size: var(--text-ui);
+    line-height: 20px;
   }
   .actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2) var(--space-3);
-    margin-top: var(--space-4);
   }
   .button {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
     min-height: var(--target-min);
     padding: 0 var(--space-4);
     border: var(--hairline) solid var(--border-control);
     border-radius: var(--radius-control);
     color: var(--text);
-    font-size: var(--text-md);
     font-weight: 600;
     text-decoration: none;
     transition: background-color var(--dur-fast) var(--ease-standard);
@@ -129,26 +129,13 @@ const stills = [
   .button.primary:hover {
     background: color-mix(in srgb, var(--accent) 86%, var(--text));
   }
-  .local {
-    max-width: 44ch;
-    margin: var(--space-2) 0 0;
-    color: var(--text-muted);
-    font-size: var(--text-ui);
-    line-height: 20px;
-  }
   .media {
     position: relative;
     margin: 0;
     aspect-ratio: 16 / 9;
     overflow: hidden;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     background: var(--surface-2);
-    border: var(--hairline) solid var(--grid);
-    border-radius: var(--radius-info) var(--radius-info) 0 0;
-  }
-  @media (width < 600px) {
-    .media {
-      aspect-ratio: 4 / 3;
-    }
   }
   .media :global(.still),
   .clip {
@@ -157,6 +144,7 @@ const stills = [
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 50% 62%;
   }
   .clip {
     opacity: 0;
@@ -171,7 +159,6 @@ const stills = [
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    border-radius: var(--radius-info);
     background: var(--disclaimer-bg);
     color: var(--disclaimer-text);
     font-size: var(--text-sm);
@@ -182,6 +169,7 @@ const stills = [
     top: var(--space-3);
     left: var(--space-3);
     padding: 3px 8px;
+    border-radius: var(--radius-info);
   }
   .clip-toggle {
     right: var(--space-3);
@@ -189,6 +177,7 @@ const stills = [
     min-height: 32px;
     padding: 0 10px;
     border: 0;
+    border-radius: var(--radius-control);
     font-family: inherit;
     cursor: pointer;
   }
@@ -208,41 +197,37 @@ const stills = [
       line-height: 20px;
     }
   }
-  @media (width >= 1080px) {
-    .hero {
-      grid-template-columns: minmax(0, 4.5fr) minmax(0, 7.5fr);
-      gap: var(--space-7);
-      align-content: start;
-      padding-block: var(--space-6) var(--space-7);
-    }
+  @media (width >= 1200px) {
     .intro {
-      align-self: center;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      align-items: end;
     }
-    .title {
-      font-size: clamp(2.25rem, 1rem + 2vw, 2.75rem);
+    /* What the title and the chart leave of the first screen, so all three are in it. */
+    .media {
+      aspect-ratio: auto;
+      height: clamp(312px, 100svh - 488px, 600px);
     }
   }
   @media (width < 600px) {
     .hero {
-      gap: var(--space-5);
-      padding: var(--space-5) var(--space-4) var(--space-7);
+      padding-block: var(--space-5) var(--space-5);
     }
     .intro {
-      gap: var(--space-3);
+      gap: var(--space-4);
+      margin-bottom: var(--space-5);
     }
-    .title {
-      font-size: 2rem;
+    /* Clip and chart reach both edges of a phone. */
+    .stage {
+      margin-inline: calc(-1 * var(--gutter));
     }
-    .actions {
-      margin-top: var(--space-1);
+    .media {
+      aspect-ratio: 4 / 3;
+      border-radius: 0;
     }
     .button {
       padding: 0 var(--space-3);
-      font-size: var(--text-ui);
     }
     .clip-toggle {
-      right: var(--space-2);
-      bottom: var(--space-2);
       min-height: var(--target-min);
       padding: 0 var(--space-3);
     }

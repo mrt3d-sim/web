@@ -1,7 +1,6 @@
 ---
 import { chartDuration, DEPARTURES, DWELL_S, headways, INCIDENT, LAST_ARRIVAL, percent, RECORDING, seconds } from '../data/recording';
 import { LANGS, type Lang } from '../i18n/lang';
-import Icon from './Icon.astro';
 import T from './T.astro';
 
 const clock = (s: number, lang: Lang) => {
@@ -11,7 +10,7 @@ const clock = (s: number, lang: Lang) => {
 };
 const from = seconds(RECORDING.from);
 const to = seconds(RECORDING.to);
-const STEP = 5 * 60;
+const STEP = 10 * 60;
 const firstTick = Math.ceil(from / STEP) * STEP;
 const ticks = Array.from({ length: Math.floor((to - firstTick) / STEP) + 1 }, (_, i) => firstTick + i * STEP);
 const lastLeft = percent(seconds(LAST_ARRIVAL.arrives));
@@ -24,26 +23,18 @@ const blocks = [
   { ...LAST_ARRIVAL, left: lastLeft, width: 100 - lastLeft },
 ];
 const first = percent(firstTick);
-// One grid line per 5 minutes; the recording starts between two of them.
+// One grid line per 10 minutes; the recording starts between two of them.
 const grid = `background-image:repeating-linear-gradient(to right,transparent 0 ${first}%,var(--grid) ${first}% calc(${first}% + 1px),transparent calc(${first}% + 1px) ${(STEP / (to - from)) * 100}%)`;
-const incidentAt = percent(seconds(INCIDENT.from));
+const outage = { left: percent(seconds(INCIDENT.from)), end: percent(seconds(INCIDENT.to)) };
 const gaps = headways(DEPARTURES).map((h) => ({ ...h, mid: percent(h.at - h.s / 2) }));
 const tracks = [1, 2] as const;
 ---
 
 <figure class="graph" data-reveal="graph" aria-labelledby="graph-title">
-  <figcaption class="graph-head">
-    <span id="graph-title" class="title"><T k="graph.title" /></span>
-    <span class="legend" aria-hidden="true">
-      <span class="key"><span class="swatch s1"></span><T k="graph.track1" /></span>
-      <span class="key"><span class="swatch s2"></span><T k="graph.track2" /></span>
-      <span class="key"><span class="rule"></span><T k="graph.incident" /></span>
-    </span>
-  </figcaption>
   <div class="chart" data-i18n-always role="img" aria-labelledby="graph-title" aria-describedby="graph-table">
     <div class="row gaps-row" aria-hidden="true">
       <span class="row-label"><T k="graph.gapsLabel" /></span>
-      <span class="gaps">
+      <span class="gaps num">
         {gaps.map((g) => <span class="gap" style={`left:${g.mid}%;--at:${g.mid}`}>{chartDuration(g.s)}</span>)}
       </span>
     </div>
@@ -58,13 +49,11 @@ const tracks = [1, 2] as const;
             {blocks
               .filter((b) => b.track === track)
               .map((b) => (
-                <span class:list={['block', `s${track}`]} style={`left:${b.left}%;width:${b.width}%;--at:${b.left}`}>
-                  {b.width > 5 && (
-                    <>
-                      <span class="ts">TS-</span>
-                      {b.train.replace('TS-', '')}
-                    </>
-                  )}
+                <span
+                  class:list={['block', 'num', `s${track}`, { short: b.width < 12 }]}
+                  style={`left:${b.left}%;width:${b.width}%;--at:${b.left}`}
+                >
+                  {b.width > 5 && <span>{b.train}</span>}
                 </span>
               ))}
           </span>
@@ -72,21 +61,16 @@ const tracks = [1, 2] as const;
       ))
     }
     <div class="row events" aria-hidden="true">
-      <span class="row-label"><T k="graph.events" /></span>
+      <span class="row-label"><T k="graph.incident" /></span>
       <span class="lane">
-        <span class="event" style={`left:${incidentAt}%;--at:${incidentAt}`}>
-          <Icon name="octagonAlert" size={14} />
-          <T k="graph.incidentLabel" />
-        </span>
+        <span class="outage" style={`left:${outage.left}%;width:${outage.end - outage.left}%;--at:${outage.left}`}></span>
+        <span class="event" style={`left:${outage.end}%;--at:${outage.left}`}><T k="graph.incidentLabel" /></span>
       </span>
     </div>
-    <div class="axis" aria-hidden="true">
+    <div class="axis num" aria-hidden="true">
       {
         ticks.map((s) => (
-          <span
-            class:list={['tick', { minor: (s / 60) % 10 !== 0, sparse: (s / 60) % 20 !== 0, end: s === to }]}
-            style={`left:${percent(s)}%`}
-          >
+          <span class="tick" style={`left:${percent(s)}%`}>
             {LANGS.map((lang) => (
               <span data-lang={lang}>{clock(s, lang)}</span>
             ))}
@@ -95,7 +79,10 @@ const tracks = [1, 2] as const;
       }
     </div>
   </div>
-  <p class="note"><span class="note-clip"><T k="graph.noteClip" /></span> <T k="graph.note" /> <span class="note-gaps"><T k="graph.noteGaps" /></span><span class="note-ts"><T k="graph.noteTrains" /></span></p>
+  <figcaption class="caption">
+    <span id="graph-title" class="title"><T k="graph.title" /></span>
+    <T k="graph.note" />
+  </figcaption>
   <table id="graph-table" class="sr-only">
     <caption><T k="graph.tableCaption" /></caption>
     <thead>
@@ -126,44 +113,37 @@ const tracks = [1, 2] as const;
 <style>
   .graph {
     margin: 0;
-    padding: var(--space-4) var(--space-4) var(--space-3);
-    background: var(--surface);
-    border: var(--hairline) solid var(--grid);
-    border-top: 0;
-    font-size: var(--text-xs);
-    line-height: 16px;
-    font-variant-numeric: tabular-nums;
   }
-  .graph-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-5);
-    margin-bottom: var(--space-3);
+  .chart {
+    padding: var(--space-2) var(--space-5) var(--space-2);
+    border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
+    background: var(--plot);
+    font-size: var(--text-sm);
+    line-height: 18px;
   }
-  .title {
-    display: block;
-    text-wrap: balance;
-    font-size: var(--text-ui);
-    line-height: 20px;
-    font-weight: 600;
+  .row {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: center;
   }
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-4);
-    color: var(--text-muted);
+  .row + .row {
+    border-top: var(--hairline) solid var(--grid);
   }
-  .key,
   .row-label {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
+    font-size: var(--text-ui);
+    font-weight: 600;
+  }
+  .gaps-row .row-label {
+    color: var(--text-muted);
+    font-weight: 400;
   }
   .swatch {
     width: 10px;
     height: 10px;
-    border-radius: 1px;
+    border-radius: var(--radius-info);
   }
   .s1 {
     background: var(--series-1);
@@ -171,25 +151,19 @@ const tracks = [1, 2] as const;
   .s2 {
     background: var(--series-2);
   }
-  .rule {
-    width: 0;
-    height: 12px;
-    border-left: 1.5px dashed var(--crit-signal);
-  }
-  .chart {
-    position: relative;
-    display: grid;
-    gap: 6px;
-  }
   .gaps,
   .axis {
     position: relative;
-    height: 16px;
     color: var(--text-muted);
-    font-stretch: 82%;
+  }
+  .gaps {
+    height: 26px;
+    line-height: 26px;
   }
   .axis {
-    margin-left: 76px;
+    height: 18px;
+    margin-left: 112px;
+    font-size: var(--text-xs);
   }
   .gap,
   .tick {
@@ -198,123 +172,97 @@ const tracks = [1, 2] as const;
     transform: translateX(-50%);
     white-space: nowrap;
   }
-  .row {
-    display: grid;
-    grid-template-columns: 76px 1fr;
-    align-items: center;
-  }
-  .row-label {
-    font-size: var(--text-sm);
-    font-weight: 500;
-  }
   .lane {
     position: relative;
-    height: 26px;
-    border: var(--hairline) solid var(--grid);
+    height: 40px;
   }
   .block {
     position: absolute;
-    z-index: 1;
-    top: 3px;
-    bottom: 3px;
+    inset-block: 6px;
     display: flex;
     align-items: center;
-    /* At the departure end, clear of the incident line. */
-    justify-content: flex-end;
-    padding-right: 4px;
+    padding-inline: 6px;
     overflow: hidden;
-    border-radius: 1px;
+    border-radius: var(--radius-info);
     color: var(--surface);
-    font-weight: 600;
-    font-stretch: 82%;
+    font-weight: 650;
     white-space: nowrap;
   }
-  .axis {
-    margin-top: 2px;
-  }
-  .tick.minor {
-    color: transparent;
-  }
-  .tick.end {
-    transform: translateX(-100%);
-  }
   .events .lane {
-    height: 22px;
-    background: none;
-    border: 0;
+    height: 34px;
+  }
+  /* As in the dashboard: a diamond where the outage starts, a line for as long as it lasts. */
+  .outage {
+    position: absolute;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--crit-signal);
+  }
+  .outage::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: -5px;
+    width: 10px;
+    height: 10px;
+    background: inherit;
+    transform: rotate(45deg);
   }
   .event {
     position: absolute;
-    z-index: 2;
-    top: 3px;
-    background: var(--surface);
-    display: inline-flex;
+    inset-block: 0;
+    right: 0;
+    display: flex;
     align-items: center;
-    gap: 4px;
-    padding-left: 4px;
+    padding-left: var(--space-2);
     color: var(--crit-text);
     font-weight: 600;
-    white-space: nowrap;
+    line-height: 16px;
+    text-wrap: balance;
   }
-  .event::before {
-    content: '';
-    position: absolute;
-    left: -0.75px;
-    bottom: 100%;
-    height: calc(2 * 26px + 2 * 6px + 3px);
-    border-left: 1.5px dashed currentColor;
-  }
-  .note-clip,
-  .note-gaps {
-    display: block;
-  }
-  .note-ts {
-    display: none;
-  }
-  .note {
-    max-width: 54ch;
-    margin: var(--space-3) 0 0;
+  .caption {
+    max-width: 72ch;
+    margin-top: var(--space-3);
     color: var(--text-muted);
+    font-size: var(--text-ui);
+    line-height: 20px;
   }
-  @media (width >= 1080px) {
-    .graph {
-      font-size: var(--text-sm);
-      line-height: 18px;
-    }
-    .row-label {
-      font-size: var(--text-ui);
-    }
+  .title {
+    display: block;
+    color: var(--text);
+    font-weight: 600;
+    text-wrap: balance;
   }
   @media (width < 700px) {
-    .graph {
-      padding-inline: var(--space-3);
+    .row {
+      grid-template-columns: 68px minmax(0, 1fr);
     }
     .axis {
-      margin-left: 64px;
+      margin-left: 68px;
     }
-    .row {
-      grid-template-columns: 64px 1fr;
+    .chart {
+      padding-inline: var(--space-4);
+      border-radius: 0;
+      font-size: var(--text-xs);
     }
+    .caption {
+      padding-inline: var(--space-4);
+    }
+    .row-label {
+      gap: 6px;
+      font-size: var(--text-sm);
+    }
+    .block {
+      padding-inline: 3px;
+    }
+    /* No room for their figures: seven headways side by side, and the train still arriving. */
     .gaps-row,
-    .note-gaps,
-    .ts {
+    .short > span {
       display: none;
     }
-    .note-ts {
-      display: block;
-    }
-    .tick.sparse {
-      color: transparent;
-    }
-  }
-  /* The incident label takes two lines where it would leave the card. */
-  @media (width < 390px) {
-    .events .lane {
-      height: 38px;
-    }
-    .event {
-      right: 0;
-      white-space: normal;
+    .gaps-row + .row {
+      border-top: 0;
     }
   }
 </style>
