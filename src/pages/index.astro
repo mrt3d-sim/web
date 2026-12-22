@@ -6,6 +6,9 @@ import AppLinks from '../components/AppLinks.astro';
 import TextSection from '../components/TextSection.astro';
 import ArchitectureDiagram from '../components/ArchitectureDiagram.astro';
 import StationFacts from '../components/StationFacts.astro';
+import { EAGER_STILL_HASH } from '../scripts/eager-still';
+
+Astro.csp?.insertScriptHash(EAGER_STILL_HASH);
 ---
 
 <Base>

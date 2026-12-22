@@ -4,13 +4,14 @@ import stillDark from '../assets/capture/hero-dark.png';
 import stillLight from '../assets/capture/hero-light.png';
 import { isLocal, readLinks, RUN_GUIDE, SOURCE } from '../config/links';
 import { t } from '../i18n/catalog';
+import { EAGER_STILL } from '../scripts/eager-still';
 import Icon from './Icon.astro';
 import OccupancyGraph from './OccupancyGraph.astro';
 import T from './T.astro';
 
 const links = readLinks(import.meta.env, import.meta.env.PROD);
 const base = import.meta.env.BASE_URL;
-// One still per theme; the inactive one is display: none and, being lazy, never fetched.
+// One still per theme; the inactive one is display: none and, being lazy, never fetched. A script makes the active one eager.
 const stills = [
   { theme: 'light', src: stillLight },
   { theme: 'dark', src: stillDark },
@@ -57,6 +58,7 @@ const stills = [
           />
         ))
       }
+      <script is:inline set:html={EAGER_STILL} />
       <!-- The script picks the clip for the theme and the width (hero-<theme>-1600 / -1080). -->
       <video class="clip" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-base={`${base}capture/`}></video>
       <span class="sim-chip"><Icon name="info" size={14} /><T k="hero.chip" /></span>

@@ -196,6 +196,7 @@ for (const [theme, width, clip] of [
     expect(await video.evaluate((v: HTMLVideoElement) => v.src)).toContain(clip);
     const still = page.locator('.hero img:visible');
     await expect(still).toHaveCount(1);
+    expect(await page.locator('.hero img').evaluateAll((all) => all.map((i) => (i as HTMLImageElement).loading))).toEqual(theme === 'light' ? ['eager', 'lazy'] : ['lazy', 'eager']);
     await expect.poll(() => still.evaluate((i: HTMLImageElement) => i.currentSrc)).toContain(`hero-${theme}`);
     expect(new Set(fetched.map((f) => f.replace(/-(1600|1080)\.mp4$/, '')))).toEqual(new Set([`hero-${theme}`]));
   });
