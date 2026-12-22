@@ -123,6 +123,14 @@ main:focus {
   }
 }
 
+/* Depth for who wants it: one sentence is always there, the rest opens. */
+.more > summary {
+  min-height: var(--target-min);
+  padding-block: 10px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
 .num {
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;

@@ -115,7 +115,7 @@ test('every station fact row has a public source and its accessed date, in both 
   }
   await expect(page.locator('#facts')).not.toContainText(/metromini|tentang stasiun/i);
   // The superseded box size may be quoted in a note, never shown as a value.
-  for (const v of await page.locator('#facts .value > span:not(.note)').allTextContents()) expect(v).not.toMatch(/300|33[.,]8/);
+  for (const v of await page.locator('#facts .value').allTextContents()) expect(v).not.toMatch(/300|33[.,]8/);
 });
 
 test('depths are shown with the finished-floor assumption', async ({ page }) => {
@@ -125,7 +125,25 @@ test('depths are shown with the finished-floor assumption', async ({ page }) => 
   ] as const) {
     const row = page.locator(`[data-fact=${fact}]`);
     await expect(row.locator('.value > [data-lang=id]')).toHaveText(value);
-    await expect(row.locator('.note')).toHaveText(/^Asumsi:.*lantai jadi/, { useInnerText: true });
+    await expect(row.locator('.value')).toHaveText(/\*/, { useInnerText: true });
+    await expect(page.locator(`[data-note=${fact}] dd [data-lang=id]`)).toHaveText(/^Asumsi:.*lantai jadi/);
+  }
+});
+
+test('the flow list and the notes open by keyboard under a sentence that always shows', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const [id, sentence, content] of [
+    ['architecture', t('id', 'architecture.flow.summary', { n: 25 }), '[data-testid=arch-flow]'],
+    ['facts', t('id', 'facts.notes'), '[data-note]'],
+  ] as const) {
+    const summary = page.locator(`#${id} summary`);
+    await expect(summary).toHaveText(sentence, { useInnerText: true });
+    expect((await summary.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const hidden = page.locator(`#${id} ${content}`).first();
+    await expect(hidden).toBeHidden();
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await expect(hidden).toBeVisible();
   }
 });
 

@@ -5,6 +5,7 @@ import { LANGS } from '../i18n/lang';
 import T from './T.astro';
 
 const sources = new Map(STATION.sources.map((s) => [s.key, s]));
+const notes = STATION.groups.flatMap((g) => g.facts).flatMap((f) => (f.note ? [{ ...f, note: f.note }] : []));
 /** Figures and the words around them, in turns: `05.06 dan 23.31` has a figure at each odd place. */
 const parts = (value: string) => value.split(/(\d(?:[\d.,:–]*\d)?)/);
 ---
@@ -36,9 +37,10 @@ const parts = (value: string) => value.split(/(\d(?:[\d.,:–]*\d)?)/);
                     </span>
                   ))}
                   {f.note && (
-                    <span class="note">
-                      <T text={f.note} />
-                    </span>
+                    <>
+                      <span aria-hidden="true" data-i18n-always>*</span>
+                      <span class="sr-only"><T k="facts.noted" /></span>
+                    </>
                   )}
                 </dd>
                 <dd class="source">
@@ -57,6 +59,21 @@ const parts = (value: string) => value.split(/(\d(?:[\d.,:–]*\d)?)/);
         </dl>
       </div>
     ))
+  }
+  {
+    notes.length > 0 && (
+      <details class="more notes">
+        <summary><T k="facts.notes" /></summary>
+        <dl>
+          {notes.map((f) => (
+            <div data-note={f.key}>
+              <dt><T text={f.label} /></dt>
+              <dd><T text={f.note} /></dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+    )
   }
 </section>
 
@@ -92,12 +109,23 @@ const parts = (value: string) => value.split(/(\d(?:[\d.,:–]*\d)?)/);
   .value {
     font-weight: 600;
   }
-  .note {
-    display: block;
-    font-weight: 400;
-    font-size: var(--text-sm);
-    line-height: 18px;
+  .notes {
+    margin-top: var(--space-5);
+  }
+  .notes dl {
+    max-width: var(--measure);
+    font-size: var(--text-ui);
+    line-height: 20px;
+  }
+  .notes dl > div {
+    padding: var(--space-2) 0;
+  }
+  .notes dd {
     color: var(--text-muted);
+  }
+  .notes dt {
+    color: var(--text);
+    font-weight: 600;
   }
   .source {
     display: flex;

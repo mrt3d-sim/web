@@ -378,6 +378,8 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
   </div>
   <div>
   <h3 class="flow-title"><T k="architecture.flow.title" /></h3>
+  <details class="more">
+  <summary><T k="architecture.flow.summary" params={{ n: ARCH_EDGES.length }} /></summary>
   <ol class="flow" data-testid="arch-flow">
     {
       ARCH_EDGES.map((e) => (
@@ -395,6 +397,7 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
       ))
     }
   </ol>
+  </details>
   </div>
   </div>
 </section>
@@ -526,10 +529,10 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
   .flow-title {
     font-size: var(--text-md);
     line-height: 24px;
-    margin: var(--space-6) 0 var(--space-2);
+    margin: var(--space-6) 0 0;
   }
   .flow {
-    margin: 0;
+    margin: var(--space-2) 0 0;
     padding-left: 2.4rem;
   }
   .flow li::marker {
