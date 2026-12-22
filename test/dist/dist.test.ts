@@ -74,10 +74,10 @@ describe('dist output (WEB-07, NFR-17)', () => {
     expect(script).toBeLessThan(firstCss);
   });
 
-  it('self-hosts Archivo and no other font', () => {
+  it('self-hosts Archivo and Sometype Mono and no other font', () => {
     const fonts = files.filter((f) => /\.(woff2?|ttf|otf)$/.test(f)).map((f) => f.split('/').pop()!);
-    expect(fonts.length).toBeGreaterThan(0);
-    for (const f of fonts) expect(f).toMatch(/^archivo-/);
+    for (const name of ['archivo-latin-', 'sometype-mono-latin-']) expect(fonts.some((f) => f.startsWith(name)), name).toBe(true);
+    for (const f of fonts) expect(f).toMatch(/^(archivo|sometype-mono)-/);
   });
 
   it('has no WebSocket, XHR, backend port or API path in any file', () => {

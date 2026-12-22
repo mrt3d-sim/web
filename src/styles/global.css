@@ -1,4 +1,5 @@
 @import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/sometype-mono';
 @import './tokens.css';
 
 html {
@@ -131,6 +132,11 @@ main:focus {
   max-width: 1200px;
   margin: 0 auto;
   padding: var(--space-6) var(--space-5);
+}
+
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
 }
 
 .sr-only {

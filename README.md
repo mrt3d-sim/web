@@ -87,13 +87,14 @@ pnpm content:pull        # fetch the latest release from CMS_URL by hand; --prev
 ## Design
 
 The site uses Astro with strict TypeScript. It has little client JavaScript: menus, splash, theme, hero video and one
-scroll reveal. `src/styles/tokens.css` is a synced copy of the shared design tokens; never edit it here. The font,
-Archivo, is self-hosted. The browser keeps the theme (light / dark / system) and the language in `localStorage`, and a
-small script in the head applies them before the first paint. Pictures and clips load only for the active theme.
+scroll reveal. `src/styles/tokens.css` is a synced copy of the shared design tokens; never edit it here. Both
+fonts are self-hosted: Archivo for words, Sometype Mono for figures. The browser keeps the theme (light / dark / system)
+and the language in `localStorage`, and a small script in the head applies them before the first paint. Pictures and clips
+load only for the active theme.
 
 ## Licence
 
 Code: MIT ([LICENSE](LICENSE)). Docs and generated media: CC BY 4.0 ([LICENSE-docs](LICENSE-docs)). Third-party
-parts keep their own licence: the Archivo font (SIL Open Font License 1.1), the icons of the footer (GitHub, Threads and
+parts keep their own licence: the fonts Archivo and Sometype Mono (SIL Open Font License 1.1), the icons of the footer (GitHub, Threads and
 Instagram from Simple Icons, CC0 1.0; LinkedIn from Bootstrap Icons, MIT, © The Bootstrap Authors) and npm dependencies
 under theirs. The names and logos of those sites are their owners' trademarks.
