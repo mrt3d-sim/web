@@ -63,7 +63,7 @@ their links to this page, leads to the page of that language. The language menu 
 unknown address answers with one page in both languages.
 
 **The address of the site** is `PUBLIC_WEB_URL` (default `http://localhost:4321`). The canonical link, the links between the
-languages (`hreflang`), `og:url` and `og:image` follow it. The build draws the link preview `og.png` from the bundle: the hero subtitle in both languages over
+languages (`hreflang`), `og:url`, `og:image`, `/sitemap.xml` and `/robots.txt` follow it. The build draws the link preview `og.png` from the bundle: the hero subtitle in both languages over
 a picture of the 3D view.
 
 **Hosting.** CI publishes the image `ghcr.io/mrt3d-sim/web` from green `main`. It takes its domain from `BASE_DOMAIN` when the

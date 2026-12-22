@@ -169,8 +169,27 @@ describe('address of the site (decision 284)', () => {
     }
   });
 
-  it('is in the links between the languages, the same on both pages (WEB-13)', () => {
-    for (const [, pages, site] of MODES()) for (const page of [pages[0]!, pages[2]!]) expect(links(page)).toEqual(alternates(site));
+  it('is in the links between the languages, the same on both pages and in the sitemap (WEB-13)', () => {
+    for (const [root, pages, site] of MODES()) {
+      for (const page of [pages[0]!, pages[2]!]) expect(links(page)).toEqual(alternates(site));
+      const sitemap = readFileSync(join(root, 'dist/sitemap.xml'), 'utf8');
+      const entries = sitemap.split('<url>').slice(1);
+      expect(entries.map((e) => /<loc>([^<]*)<\/loc>/.exec(e)![1])).toEqual([`${site}/`, `${site}/en/`]);
+      for (const entry of entries) expect(links(entry)).toEqual(alternates(site));
+      expect(sitemap).not.toContain('lastmod');
+    }
+    // busybox httpd knows no type for it.
+    expect(readFileSync(join(ROOT, 'httpd.conf'), 'utf8')).toMatch(/^\.xml:application\/xml$/m);
+  });
+
+  it('is in robots.txt, which allows everything and names the sitemap', () => {
+    for (const [root, , site] of MODES()) {
+      expect(readFileSync(join(root, 'dist/robots.txt'), 'utf8')).toBe(`User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
+    }
+  });
+
+  it('leaves no local address in a hosted build', () => {
+    for (const file of ['sitemap.xml', 'robots.txt']) expect(readFileSync(join(dir, 'dist', file), 'utf8')).not.toContain('localhost');
   });
 
   it('comes from .env too, and a wrong one stops the build with its name', () => {

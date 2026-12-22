@@ -84,7 +84,7 @@ Standalone mode (NFR-17): static build needs no backend; `pnpm preview` or any s
 | WEB-10 | Navigation, footer, app cards and story order come from the bundle; hidden entries are not rendered |
 | WEB-11 | Texts about a local computer only in local mode: an app address unset or on localhost (decision 256) |
 | WEB-12 | Link preview picture drawn by the build from the bundle, 1200×630 (decision 277); site address from the environment (decision 284) |
-| WEB-13 | A page per language, `/` and `/en/`, complete without JavaScript, with its own title, description, canonical and reciprocal `hreflang` |
+| WEB-13 | A page per language, `/` and `/en/`, complete without JavaScript, with its own title, description, canonical and reciprocal `hreflang`; `/robots.txt` and `/sitemap.xml` with both |
 
 Applicable NFRs: NFR-09 (i18n ID/EN), NFR-10 (disclaimer), NFR-12 (data
 provenance), NFR-13 (no credentials), NFR-14 (public, hosted), NFR-16 (one framework), NFR-17
