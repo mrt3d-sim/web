@@ -23,7 +23,7 @@ All repos: [github.com/mrt3d-sim](https://github.com/mrt3d-sim).
 | Light | Dark |
 |---|---|
 | ![Landing page, light theme, Indonesian: the hero with a train arriving in the 3D recording and the track-occupancy graph](docs/media/hero-light.webp) | ![Landing page, dark theme, English: the hero with a train arriving in the 3D recording and the track-occupancy graph](docs/media/hero-dark.webp) |
-| ![The "What the system does" section, light theme, Indonesian, with its section links and the card of the 3D view](docs/media/story-light.webp) | ![The "What the system does" section, dark theme, English, with its section links and the card of the 3D view](docs/media/story-dark.webp) |
+| ![The "What the system does" section, light theme, Indonesian, with its section links and the picture of the 3D view](docs/media/story-light.webp) | ![The "What the system does" section, dark theme, English, with its section links and the picture of the 3D view](docs/media/story-dark.webp) |
 
 ## Run it
 
@@ -91,6 +91,10 @@ scroll reveal. `src/styles/tokens.css` is a synced copy of the shared design tok
 fonts are self-hosted: Archivo for words, Sometype Mono for figures. The browser keeps the theme (light / dark / system)
 and the language in `localStorage`, and a small script in the head applies them before the first paint. Pictures and clips
 load only for the active theme.
+
+The look is direction B "Grafik" of the shared design: a white (or graphite) page without boxes, one grid with the title
+on the left and its content beside it, and a tinted ground only under the track-occupancy graph. On a desktop the title,
+the clip and the whole graph are the first screen.
 
 ## Licence
 
