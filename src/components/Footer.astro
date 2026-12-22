@@ -3,7 +3,7 @@ import logoDark from '../assets/brand/logo-dark.png';
 import logoLight from '../assets/brand/logo-light.png';
 import { linkAttrs, readLinks } from '../config/links';
 import { footer } from '../content/content';
-import { profileLinks } from '../content/profiles';
+import { profileGroups } from '../content/profiles';
 import { t } from '../i18n/catalog';
 import T from './T.astro';
 
@@ -12,7 +12,7 @@ const groups = footer.groups
   .filter((g) => g.visible)
   .map((g) => ({ ...g, links: g.links.filter((l) => l.visible) }))
   .filter((g) => g.links.length > 0);
-const profiles = profileLinks(footer.profiles);
+const profiles = profileGroups(footer.profiles);
 const alt = t('id', 'brand.logo.alt');
 const i18nLabel = (id: string, en: string) => ({ 'aria-label': id, 'data-i18n-attr': 'aria-label', 'data-i18n-id': id, 'data-i18n-en': en });
 ---
@@ -26,22 +26,6 @@ const i18nLabel = (id: string, en: string) => ({ 'aria-label': id, 'data-i18n-at
       </p>
       <p class="note"><T text={footer.note} /></p>
       <p class="disclaimer-note"><T text={{ id: t('id', 'disclaimer.id'), en: t('en', 'disclaimer.en') }} /></p>
-      {
-        profiles.length > 0 && (
-          <ul class="profiles" {...i18nLabel(t('id', 'footer.profiles'), t('en', 'footer.profiles'))}>
-            {profiles.map((p) => (
-              <li>
-                <a class="profile" href={p.href} rel="me noopener" {...i18nLabel(t('id', p.labelKey), t('en', p.labelKey))}>
-                  <svg width="20" height="20" viewBox={p.glyph.viewBox} fill="currentColor" aria-hidden="true">
-                    <path d={p.glyph.d} />
-                  </svg>
-                  {'textKey' in p && <T k={p.textKey} />}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )
-      }
     </div>
     <div class="columns">
       {
@@ -63,6 +47,31 @@ const i18nLabel = (id: string, en: string) => ({ 'aria-label': id, 'data-i18n-at
         ))
       }
     </div>
+    {
+      profiles.length > 0 && (
+        <div class="profiles" role="group" {...i18nLabel(t('id', 'footer.profiles'), t('en', 'footer.profiles'))}>
+          {profiles.map((g) => (
+            <div>
+              <p class="whose" id={`profiles-${g.key}`}>
+                <T k={g.titleKey} />
+              </p>
+              <ul role="list" aria-labelledby={`profiles-${g.key}`}>
+                {g.links.map((p) => (
+                  <li>
+                    <a class="profile" href={p.href} rel="me noopener" {...i18nLabel(t('id', p.labelKey), t('en', p.labelKey))}>
+                      <svg width="20" height="20" viewBox={p.glyph.viewBox} fill="currentColor" aria-hidden="true">
+                        <path d={p.glyph.d} />
+                      </svg>
+                      <span data-i18n-always>{p.network}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )
+    }
   </div>
 </footer>
 
@@ -93,11 +102,23 @@ const i18nLabel = (id: string, en: string) => ({ 'aria-label': id, 'data-i18n-at
   .disclaimer-note {
     color: var(--text-muted);
   }
+  /* A row of its own, with quiet labels: its "Proyek" is not the column of that name. */
   .profiles {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1);
-    margin: 0 0 0 calc(-1 * var(--space-3));
+    grid-column: 1 / -1;
+    gap: var(--space-4) var(--space-8);
+    padding-top: var(--space-5);
+    border-top: var(--hairline) solid var(--grid);
+  }
+  .whose {
+    margin: 0;
+    color: var(--text-muted);
+  }
+  .profiles ul {
+    display: flex;
+    gap: 0 var(--space-5);
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -107,14 +128,11 @@ const i18nLabel = (id: string, en: string) => ({ 'aria-label': id, 'data-i18n-at
     align-items: center;
     gap: var(--space-2);
     min-height: var(--target-min);
-    /* 44 px wide around the 20 px glyph */
-    padding: 0 12px;
-    border-radius: var(--radius-control);
     color: var(--text);
     text-decoration: none;
   }
   .profile:hover {
-    background: var(--surface-2);
+    text-decoration: underline;
   }
   .columns {
     display: grid;
@@ -143,6 +161,15 @@ const i18nLabel = (id: string, en: string) => ({ 'aria-label': id, 'data-i18n-at
     }
     .columns {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* The two columns of the groups above; one link per row, so a missing profile leaves no gap. */
+    .profiles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-5);
+    }
+    .profiles ul {
+      flex-direction: column;
     }
   }
   @media (pointer: coarse), (width < 600px) {

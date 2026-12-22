@@ -1,17 +1,18 @@
 import { expect, test } from '@playwright/test';
 import { footer } from '../src/content/content';
-import { profileLinks } from '../src/content/profiles';
+import { profileGroups, profileLinks } from '../src/content/profiles';
 import { t } from '../src/i18n/catalog';
 import { setLang } from './helpers';
 
 const profiles = profileLinks(footer.profiles);
+const owners = profileGroups(footer.profiles);
 const groups = footer.groups.filter((g) => g.visible && g.links.some((l) => l.visible));
 
 test.use({ viewport: { width: 390, height: 844 } });
 
 for (const lang of ['id', 'en'] as const) {
   for (const theme of ['light', 'dark'] as const) {
-    test(`footer on a phone, ${lang}, ${theme}: mark, profile icons and two columns per row`, async ({ page }) => {
+    test(`footer on a phone, ${lang}, ${theme}: mark, profile links and two columns per row`, async ({ page }) => {
       await setLang(page, lang);
       await page.addInitScript((th) => localStorage.setItem('theme', th), theme);
       await page.goto('/');
@@ -30,16 +31,19 @@ for (const lang of ['id', 'en'] as const) {
         await expect(icon).toHaveAttribute('href', p.href);
         await expect(icon).toHaveAttribute('rel', 'me noopener');
         await expect(icon).toHaveAttribute('aria-label', t(lang, p.labelKey));
-        // Two links go to GitHub: a visible text, part of the name, tells them apart.
-        const text = 'textKey' in p ? t(lang, p.textKey) : '';
-        await expect(icon).toHaveText(text, { useInnerText: true });
-        expect(t(lang, p.labelKey).toLowerCase()).toContain(text.toLowerCase());
+        // WCAG 2.5.3: the name holds the visible text.
+        await expect(icon).toHaveText(p.network, { useInnerText: true });
+        expect(t(lang, p.labelKey)).toContain(p.network);
         const box = (await icon.boundingBox())!;
         expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
         await icon.focus();
         await expect(icon).toBeFocused();
         await expect(icon).toHaveCSS('outline-style', 'solid');
       }
+
+      // Lists, not landmarks: a column of the bundle may be called "Proyek" too.
+      for (const g of owners) await expect(foot.getByRole('list', { name: t(lang, g.titleKey), exact: true }).locator('a.profile')).toHaveCount(g.links.length);
+      await expect(foot.locator('.whose')).toHaveText(owners.map((g) => t(lang, g.titleKey)), { useInnerText: true });
 
       await expect(foot.locator('nav h2')).toHaveText(groups.map((g) => g.title[lang]), { useInnerText: true });
       const tops = await foot.locator('nav').evaluateAll((navs) => navs.map((n) => Math.round(n.getBoundingClientRect().top)));
@@ -49,4 +53,39 @@ for (const lang of ['id', 'en'] as const) {
       await page.screenshot({ path: `test-results/footer-390-${lang}-${theme}.png`, fullPage: false });
     });
   }
+}
+
+for (const width of [320, 360, 390, 430, 599, 600, 720, 1280, 1440]) {
+  test(`profiles at ${width} px: one style and no row with a link left over`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const lists = page.locator('footer .profiles ul');
+    await expect(lists).toHaveCount(owners.length);
+    // Also with fewer profiles: the last link goes until one is left.
+    for (let left = Math.max(0, ...owners.map((g) => g.links.length)); left > 0; left--) {
+      const seen = await lists.evaluateAll((uls, max) =>
+        uls.map((ul) => {
+          while (ul.children.length > max) ul.lastElementChild!.remove();
+          const links = [...ul.querySelectorAll('a')];
+          const rows = Map.groupBy(links, (a) => Math.round(a.getBoundingClientRect().top));
+          return {
+            perRow: [...rows.values()].map((row) => row.length),
+            count: links.length,
+            small: links.filter((a) => a.getBoundingClientRect().width < 44 || a.getBoundingClientRect().height < 44).length,
+            styles: links.map((a) => {
+              const [icon, text] = [a.querySelector('svg')!.getBoundingClientRect(), a.querySelector('span')!.getBoundingClientRect()];
+              const { color, fontSize, fontWeight } = getComputedStyle(a);
+              const offset = Math.round(icon.top + icon.height / 2 - (text.top + text.height / 2));
+              return [icon.width, icon.height, Math.round(text.left - icon.right), offset, color, fontSize, fontWeight].join(' ');
+            }),
+          };
+        }), left);
+      for (const list of seen) {
+        expect(list.perRow).toEqual(width < 600 ? Array(list.count).fill(1) : [list.count]);
+        expect(list.small).toBe(0);
+      }
+      expect(new Set(seen.flatMap((list) => list.styles)).size).toBe(1);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  });
 }

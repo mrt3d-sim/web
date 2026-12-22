@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { footer } from '../src/content/content';
-import { profileLinks } from '../src/content/profiles';
+import { profileGroups, profileLinks } from '../src/content/profiles';
 
 const names = (profiles: Parameters<typeof profileLinks>[0]) => profileLinks(profiles).map((p) => [p.name, p.href]);
 
@@ -22,6 +22,16 @@ describe('profile links of the footer', () => {
     expect(all.map((p) => p.name)).toEqual(['github_org', 'github', 'linkedin', 'threads', 'instagram']);
     expect(all.map((p) => p.labelKey)).toEqual(all.map((p) => `footer.profile.${p.name}`));
     expect(names({ threads: 'https://www.threads.net/@x' })).toEqual([['threads', 'https://www.threads.net/@x']]);
+  });
+
+  it('stand under whose they are; a group without one is left out', () => {
+    const grouped = (profiles: Parameters<typeof profileGroups>[0]) => profileGroups(profiles).map((g) => [g.key, g.links.map((p) => p.name)]);
+    const org = { github_org: 'https://github.com/mrt3d-sim' };
+    const author = { instagram: 'https://www.instagram.com/x', github: 'https://github.com/x' };
+    expect(grouped({ ...author, ...org })).toEqual([['project', ['github_org']], ['author', ['github', 'instagram']]]);
+    expect(grouped({ ...org, github: '' })).toEqual([['project', ['github_org']]]);
+    expect(grouped(author)).toEqual([['author', ['github', 'instagram']]]);
+    expect(grouped(undefined)).toEqual([]);
   });
 
   it('never take an address that is not https', () => {

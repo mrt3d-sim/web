@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { linkAttrs, readLinks } from '../../src/config/links';
 import bundle from '../../src/content/bundle.json';
 import type { LinkTarget } from '../../src/content/content';
-import { profileLinks } from '../../src/content/profiles';
+import { profileGroups, profileLinks } from '../../src/content/profiles';
 import { t } from '../../src/i18n/catalog';
 import { ogPicture } from '../../src/og/picture';
 
@@ -81,7 +81,8 @@ const decode = (html: string) =>
 const hrefs = (html: string) => [...html.matchAll(/<a [^>]*?href="([^"]*)"/g)].map((m) => decode(m[1]!));
 const nav = (page: string) => between(page, '<nav class="app-nav"', '</nav>');
 const cards = (page: string) => between(page, '<ul class="cards"', '</ul>');
-const footer = (page: string) => between(page, '<div class="columns"', '</footer>');
+const footer = (page: string) => between(page, '<div class="columns"', '</div>');
+const owners = (page: string) => [...page.matchAll(/id="profiles-(\w+)"/g)].map((m) => m[1]);
 const profiles = (page: string) => [...page.matchAll(/<a class="profile"[^>]*>/g)].map((m) => m[0]);
 
 describe('texts about a local computer (WEB-11, decision 256)', () => {
@@ -120,11 +121,13 @@ describe('navigation, cards, footer and story follow the bundle (WEB-10)', () =>
     expect(page).not.toContain('hidden-');
   });
 
-  it('with an icon link for each profile that is set, and none for the others', () => {
+  it('with a link for each profile that is set, and no title for a group without one', () => {
     const attrs = (a: string) => ({ href: /href="([^"]*)"/.exec(a)![1], rel: /rel="([^"]*)"/.exec(a)![1], label: /aria-label="([^"]*)"/.exec(a)![1] });
     const shown = profileLinks(bundle.footer.profiles).map((p) => ({ href: p.href, rel: 'me noopener', label: t('id', p.labelKey) }));
     expect(profiles(local[0]!).map(attrs)).toEqual(shown);
     expect(profiles(hosted[0]!).map(attrs)).toEqual([{ href: 'https://www.linkedin.com/in/someone', rel: 'me noopener', label: 'LinkedIn: Dida Patria' }]);
+    expect(owners(local[0]!)).toEqual(profileGroups(bundle.footer.profiles).map((g) => g.key));
+    expect(owners(hosted[0]!)).toEqual(['author']);
   });
 
   it('with the first visible card as the only prominent one', () => {

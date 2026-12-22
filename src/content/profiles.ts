@@ -15,12 +15,11 @@ const GLYPHS = {
 };
 
 const PROFILES = [
-  // Two of one site: a text beside the glyph tells them apart.
-  { name: 'github_org', labelKey: 'footer.profile.github_org', textKey: 'footer.profile.github_org.text', glyph: GITHUB },
-  { name: 'github', labelKey: 'footer.profile.github', textKey: 'footer.profile.github.text', glyph: GITHUB },
-  { name: 'linkedin', labelKey: 'footer.profile.linkedin', glyph: GLYPHS.linkedin },
-  { name: 'threads', labelKey: 'footer.profile.threads', glyph: GLYPHS.threads },
-  { name: 'instagram', labelKey: 'footer.profile.instagram', glyph: GLYPHS.instagram },
+  { name: 'github_org', group: 'project', network: 'GitHub', labelKey: 'footer.profile.github_org', glyph: GITHUB },
+  { name: 'github', group: 'author', network: 'GitHub', labelKey: 'footer.profile.github', glyph: GITHUB },
+  { name: 'linkedin', group: 'author', network: 'LinkedIn', labelKey: 'footer.profile.linkedin', glyph: GLYPHS.linkedin },
+  { name: 'threads', group: 'author', network: 'Threads', labelKey: 'footer.profile.threads', glyph: GLYPHS.threads },
+  { name: 'instagram', group: 'author', network: 'Instagram', labelKey: 'footer.profile.instagram', glyph: GLYPHS.instagram },
 ] as const;
 
 /** The profiles of the footer that are set, in a fixed order; a missing, empty or non-https one is not shown. */
@@ -29,3 +28,12 @@ export const profileLinks = (profiles: Profiles = {}) =>
     const href = profiles[p.name];
     return href?.startsWith('https://') ? [{ ...p, href }] : [];
   });
+
+const GROUPS = [
+  { key: 'project', titleKey: 'footer.profiles.project' },
+  { key: 'author', titleKey: 'footer.profiles.author' },
+] as const;
+
+/** The same by whose they are; a group without a profile is left out, so it shows no title. */
+export const profileGroups = (profiles?: Profiles) =>
+  GROUPS.map((g) => ({ ...g, links: profileLinks(profiles).filter((p) => p.group === g.key) })).filter((g) => g.links.length > 0);
