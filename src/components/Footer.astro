@@ -66,14 +66,11 @@ const i18nLabel = (id: string, en: string) => ({ 'aria-label': id, 'data-i18n-at
 </footer>
 
 <style>
-  .footer {
-    border-top: var(--hairline) solid var(--grid);
-  }
   .inner {
     display: grid;
-    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-    gap: var(--space-5) var(--space-7);
-    padding: var(--space-6) var(--gutter);
+    grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr);
+    gap: var(--space-6) var(--space-8);
+    padding: var(--space-8) var(--gutter) var(--space-7);
     font-size: var(--text-ui);
     line-height: 20px;
   }

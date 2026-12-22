@@ -79,7 +79,7 @@ const hint = {
     gap: var(--space-3);
     height: 52px;
     padding: 0 var(--gutter);
-    background: var(--surface);
+    background: var(--page);
     border-bottom: var(--hairline) solid var(--grid);
     font-size: var(--text-ui);
     line-height: 20px;
@@ -160,9 +160,9 @@ const hint = {
     right: 0;
     display: none;
     padding: 4px 7px;
-    border-radius: 3px;
+    border-radius: var(--radius-info);
     background: var(--text);
-    color: var(--bg);
+    color: var(--page);
     font-size: var(--text-xs);
     line-height: 16px;
     font-weight: 500;
@@ -214,7 +214,7 @@ const hint = {
     flex: none;
     width: 20px;
     height: 14px;
-    border-radius: 2px;
+    border-radius: var(--radius-info);
     box-shadow: 0 0 0 var(--hairline) var(--grid);
   }
   .menu {
@@ -248,7 +248,7 @@ const hint = {
     gap: var(--space-3);
     min-height: 36px;
     padding: var(--space-2) 10px;
-    border-radius: 4px;
+    border-radius: var(--radius-info);
     white-space: nowrap;
     cursor: pointer;
   }

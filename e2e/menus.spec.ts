@@ -3,7 +3,7 @@ import { navbar } from '../src/content/content';
 import { t } from '../src/i18n/catalog';
 import { openTools, pick, skipSplash } from './helpers';
 
-const LIGHT = 'rgb(242, 244, 243)';
+const LIGHT = 'rgb(255, 255, 255)';
 const DARK = 'rgb(16, 21, 20)';
 
 test.beforeEach(async ({ page }) => {

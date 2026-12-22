@@ -11,15 +11,12 @@ interface Props {
 const { id, titleKey, bodyKey } = Astro.props;
 ---
 
-<section id={id} aria-labelledby={`${id}-title`}>
-  <h2 id={`${id}-title`} class="title"><T k={titleKey} /></h2>
+<section id={id} class="split" aria-labelledby={`${id}-title`}>
+  <h2 id={`${id}-title`}><T k={titleKey} /></h2>
   <p class="body"><T k={bodyKey} /></p>
 </section>
 
 <style>
-  .title {
-    margin-bottom: var(--space-2);
-  }
   .body {
     max-width: var(--measure);
     margin: 0;

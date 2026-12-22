@@ -25,7 +25,8 @@ if (html.classList.contains('motion')) {
         seen.unobserve(e.target);
       }
     },
-    { rootMargin: '0px 0px -12% 0px' },
+    // Past the 32 px disclaimer bar: the chart at the foot of a phone's first screen must not stand empty.
+    { rootMargin: '0px 0px -40px 0px' },
   );
   for (const el of document.querySelectorAll('[data-reveal]')) seen.observe(el);
   html.classList.add('reveal-ready');

@@ -3,10 +3,10 @@
 @import './tokens.css';
 
 html {
-  /* full-width bars line up with the 1200 px content column */
   /* 72 characters at most: an Archivo `0` is wider than its average letter */
   --measure: 47ch;
-  --gutter: max(var(--space-5), calc((100% - 1200px) / 2 + var(--space-5)));
+  /* 1200 px of content, for the sections and the full-width bars alike */
+  --gutter: max(var(--space-5), calc((100% - 1200px) / 2));
   /* sticky 52 px header + air; the 32 px disclaimer bar is pinned at the bottom */
   scroll-padding-top: 68px;
   scroll-padding-bottom: 48px;
@@ -18,51 +18,30 @@ html {
   box-sizing: border-box;
 }
 
-/* Depth: soft light pools from the accent and the two series hues, painted once with the page (no fixed layer). */
 body {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
   margin: 0;
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(60rem 36rem at 88% 0, color-mix(in srgb, var(--accent) 9%, transparent), transparent),
-    radial-gradient(50rem 40rem at 0 38%, color-mix(in srgb, var(--series-1) 6%, transparent), transparent),
-    radial-gradient(56rem 40rem at 100% 78%, color-mix(in srgb, var(--series-2) 5%, transparent), transparent);
-  background-repeat: no-repeat;
+  background: var(--page);
   color: var(--text);
   font-family: var(--font-ui);
   font-size: var(--text-md);
   line-height: 1.5;
 }
 
-/* Grain: one 128 px noise tile in the text colour at 5 %, so it darkens the light theme and lifts the dark one.
-   A fixed layer the compositor keeps; it never repaints on scroll. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--text);
-  opacity: 0.05;
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
-  mask-size: 128px;
-}
-
 h1,
 h2,
 h3 {
   margin: 0;
-  font-weight: 600;
+  font-weight: 620;
   text-wrap: balance;
 }
 
 h2 {
-  margin-bottom: var(--space-3);
-  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.875rem, 1.5rem + 1.1vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.024em;
 }
 
 a {
@@ -129,14 +108,25 @@ main:focus {
 }
 
 .section {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: var(--space-6) var(--space-5);
+  padding: clamp(var(--space-6), 5vw, 72px) var(--gutter);
+}
+
+/* The one grid of the page: a title, and its content on two thirds beside it. */
+.split {
+  display: grid;
+  gap: var(--space-3) var(--space-8);
+}
+
+@media (width >= 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
 }
 
 .num {
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .sr-only {
@@ -173,10 +163,6 @@ main:focus {
   html {
     --gutter: var(--space-4);
   }
-
-  .section {
-    padding-inline: var(--space-4);
-  }
 }
 
 /* Scroll reveal: time runs left to right, as in the occupancy graph. Set only without reduced motion (head script).
@@ -193,18 +179,18 @@ main:focus {
 }
 
 /* The graph fades in item by item in time order (--at, 0–100 % along the axis): no label or block is ever cut. */
-.motion [data-reveal='graph'] :is(.block, .gap, .event) {
+.motion [data-reveal='graph'] :is(.block, .gap, .outage, .event) {
   --at: 0;
   transition: opacity var(--dur-slow) var(--ease-enter) calc(var(--at) * 14ms);
 }
 
-.motion [data-reveal='graph']:not(.in) :is(.block, .gap, .event) {
+.motion [data-reveal='graph']:not(.in) :is(.block, .gap, .outage, .event) {
   opacity: 0;
 }
 
 /* If the script never attaches the observer, the content still shows. */
 .motion:not(.reveal-ready) [data-reveal='wipe']:not(.in),
-.motion:not(.reveal-ready) [data-reveal='graph']:not(.in) :is(.block, .gap, .event) {
+.motion:not(.reveal-ready) [data-reveal='graph']:not(.in) :is(.block, .gap, .outage, .event) {
   animation: reveal-fallback 0s linear 4s forwards;
 }
 
