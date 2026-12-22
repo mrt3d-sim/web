@@ -66,11 +66,6 @@ dd {
   outline-offset: 2px;
 }
 
-html[lang='id'] [data-lang='en'],
-html[lang='en'] [data-lang='id'] {
-  display: none;
-}
-
 /* Theme variants (as the header logo): `data-theme` when chosen, the OS otherwise. Only ever hides, never sets a display. */
 :root[data-theme='light'] .when-dark,
 :root[data-theme='dark'] .when-light {

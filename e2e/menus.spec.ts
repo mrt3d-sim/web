@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { SOURCE } from '../src/config/links';
 import { navbar } from '../src/content/content';
 import { t } from '../src/i18n/catalog';
-import { openTools, pick } from './helpers';
+import { HOME, openTools, pick } from './helpers';
 
 const LIGHT = 'rgb(255, 255, 255)';
 const DARK = 'rgb(16, 21, 20)';
@@ -17,8 +17,10 @@ test('language menu: flag only on the trigger, named and tooltipped; flag and en
   await button.click();
   const items = page.getByRole('menu', { name: 'Bahasa' }).getByRole('menuitemradio');
   await expect(items).toHaveText(['Bahasa Indonesia', 'English']);
-  for (const [i, lang] of ['id', 'en'].entries()) {
+  for (const [i, lang] of (['id', 'en'] as const).entries()) {
     await expect(items.nth(i)).toHaveAttribute('lang', lang);
+    await expect(items.nth(i)).toHaveJSProperty('pathname', HOME[lang]);
+    await expect(items.nth(i)).toHaveAttribute('aria-checked', String(lang === 'id'));
     await expect(items.nth(i).locator('svg.flag')).toHaveCount(1);
   }
 });
@@ -126,13 +128,20 @@ test('Space opens and selects; Escape closes without a change; Tab and an outsid
   await page.locator('h1').click();
   await expect(button).toHaveAttribute('aria-expanded', 'false');
 
+  // The language of this page: nothing opens.
   await button.focus();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Enter');
+  await expect(button).toBeFocused();
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+
   await page.keyboard.press('Space');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Space');
+  await page.waitForURL((url) => url.pathname === HOME.en);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   const english = page.getByRole('button', { name: 'Language: English' });
-  await expect(english).toBeFocused();
+  await english.focus();
   await expect(english.locator('.tip')).toHaveText('Language: English', { useInnerText: true });
 });
 
@@ -154,26 +163,37 @@ test('theme: light, dark and system apply, persist and follow the OS', async ({ 
   await expect(body).toHaveCSS('background-color', LIGHT);
 });
 
+test('a page kept by the browser takes a theme that was chosen on the other one', async ({ page }) => {
+  await page.goto('/');
+  // Playwright turns the back/forward cache off, so its event is made here; without a change nothing happens.
+  const back = () => page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  await page.evaluate(() => ((window as unknown as { __same: boolean }).__same = true));
+  await back();
+  expect(await page.evaluate(() => '__same' in window)).toBe(true);
+  await page.evaluate(() => localStorage.setItem('theme', 'dark'));
+  await back();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('button', { name: 'Tema: Gelap' })).toBeVisible();
+});
+
 for (const [theme, os, ground] of [
   ['dark', 'light', DARK],
   ['light', 'dark', LIGHT],
 ] as const) {
-  test(`no flash: stored ${theme} and English are set before the body exists`, async ({ page }) => {
+  test(`no flash: the stored ${theme} theme is set before the body exists`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: os });
     await page.addInitScript((t) => {
       localStorage.setItem('theme', t);
-      localStorage.setItem('lang', 'en');
       new MutationObserver((_, observer) => {
         if (!document.body) return;
-        const { lang, dataset } = document.documentElement;
-        (window as unknown as { __first: unknown }).__first = { lang, theme: dataset['theme'] };
+        (window as unknown as { __first: unknown }).__first = document.documentElement.dataset['theme'];
         observer.disconnect();
       }).observe(document, { childList: true, subtree: true });
     }, theme);
     // Without the bundles only the inline head script can have set them.
     await page.route('**/_astro/*.js', (r) => r.abort());
     await page.goto('/');
-    expect(await page.evaluate(() => (window as unknown as { __first: unknown }).__first)).toEqual({ lang: 'en', theme });
+    expect(await page.evaluate(() => (window as unknown as { __first: unknown }).__first)).toBe(theme);
     await expect(page.locator('body')).toHaveCSS('background-color', ground);
   });
 }

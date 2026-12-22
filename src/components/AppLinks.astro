@@ -1,6 +1,8 @@
 ---
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import { isLocal, linkAttrs, readLinks, RUN_GUIDE } from '../config/links';
 import { app_links } from '../content/content';
+import type { Lang } from '../i18n/lang';
 import Icon from './Icon.astro';
 import T from './T.astro';
 
@@ -23,7 +25,7 @@ const cards = app_links.filter((c) => c.visible);
     {
       cards.map((c, i) => (
         <li>
-          <a class:list={['card', { primary: i === 0 }]} {...linkAttrs(c.target, links, import.meta.env.BASE_URL)} data-testid={`link-${c.key}`}>
+          <a class:list={['card', { primary: i === 0 }]} {...linkAttrs(c.target, links, getRelativeLocaleUrl(Astro.currentLocale as Lang))} data-testid={`link-${c.key}`}>
             <span class="name">
               <T text={c.label} />
             </span>

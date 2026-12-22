@@ -1,13 +1,23 @@
 ---
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import Base from '../layouts/Base.astro';
-import T from '../components/T.astro';
+import { t } from '../i18n/catalog';
+import { LANGS } from '../i18n/lang';
+
+// The server has one page for every unknown address, below `/en/` too, so this one speaks both languages.
 ---
 
-<Base titleKey="notFound.title">
+<Base title={LANGS.map((lang) => t(lang, 'notFound.title')).join(' / ')}>
   <main id="main" class="section" tabindex="-1">
-    <h1><T k="notFound.title" /></h1>
-    <p><T k="notFound.body" /></p>
-    <a class="home" href={import.meta.env.BASE_URL}><T k="notFound.home" /></a>
+    <h1>{t('id', 'notFound.title')}</h1>
+    <p>{t('id', 'notFound.body')}</p>
+    <a class="home" href={getRelativeLocaleUrl('id')}>{t('id', 'notFound.home')}</a>
+    <div class="en" lang="en">
+      <h2>{t('en', 'notFound.title')}</h2>
+      <p>{t('en', 'notFound.body')}</p>
+      <a class="home" href={getRelativeLocaleUrl('en')}>{t('en', 'notFound.home')}</a>
+      <p class="disclaimer-note">{t('en', 'disclaimer.en')}</p>
+    </div>
   </main>
 </Base>
 
@@ -27,5 +37,13 @@ import T from '../components/T.astro';
     display: inline-flex;
     align-items: center;
     min-height: var(--target-min);
+  }
+  .en {
+    margin-top: var(--space-6);
+  }
+  .disclaimer-note {
+    margin-bottom: 0;
+    color: var(--text-muted);
+    font-size: var(--text-ui);
   }
 </style>

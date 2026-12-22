@@ -4,7 +4,7 @@ import { app_links, footer, type LinkTarget, navbar, story_order } from '../src/
 import { STATION } from '../src/data/station-facts';
 import { t } from '../src/i18n/catalog';
 import type { Lang } from '../src/i18n/lang';
-import { openTools, pick, setLang } from './helpers';
+import { DISCLAIMER_EN, DISCLAIMER_ID, HOME, openTools, pick } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -21,7 +21,7 @@ const apps = readLinks({});
 const shown = <T extends { visible: boolean }>(list: readonly T[]) => list.filter((l) => l.visible);
 /** Decision 144: an app link carries the current theme and language. */
 const expectedHref = (target: LinkTarget, lang: Lang) =>
-  'app' in target ? carryPrefs(apps[target.app], 'system', lang) : linkAttrs(target, apps, '/').href;
+  'app' in target ? carryPrefs(apps[target.app], 'system', lang) : linkAttrs(target, apps, HOME[lang]).href;
 
 test('app cards are the visible ones of the bundle, in its order, and open in the same tab', async ({ page }) => {
   const cards = page.locator('#links .card');
@@ -65,10 +65,11 @@ test('architecture diagram has 15 nodes, a labelled role and a flow list', async
   const diagram = page.getByTestId('arch-diagram');
   await expect(diagram).toHaveAttribute('role', 'img');
   await expect(diagram).toHaveAttribute('aria-label', /Diagram arsitektur: .*Layanan masuk \(auth\).*Pintu masuk \(Caddy\)/);
-  await expect(diagram).toHaveAttribute('data-i18n-en', /Sign-in service \(auth\)/);
   await expect(page.getByTestId('arch-diagram').getByTestId('arch-node')).toHaveCount(15);
   await expect(page.getByTestId('arch-diagram-tall').getByTestId('arch-node')).toHaveCount(15);
   await expect(page.getByTestId('arch-flow').locator('li')).toHaveCount(25);
+  await page.goto(HOME.en);
+  await expect(diagram).toHaveAttribute('aria-label', /Architecture diagram: .*Sign-in service \(auth\)/);
 });
 
 test('the data flow list names the arrows of both diagrams, in their order', async ({ page }) => {
@@ -124,9 +125,9 @@ test('depths are shown with the finished-floor assumption', async ({ page }) => 
     ['platform-depth', /18 m/],
   ] as const) {
     const row = page.locator(`[data-fact=${fact}]`);
-    await expect(row.locator('.value > [data-lang=id]')).toHaveText(value);
+    await expect(row.locator('.value')).toHaveText(value);
     await expect(row.locator('.value')).toHaveText(/\*/, { useInnerText: true });
-    await expect(page.locator(`[data-note=${fact}] dd [data-lang=id]`)).toHaveText(/^Asumsi:.*lantai jadi/);
+    await expect(page.locator(`[data-note=${fact}] dd`)).toHaveText(/^Asumsi:.*lantai jadi/);
   }
 });
 
@@ -248,16 +249,19 @@ for (const viewport of [
   for (const lang of ['id', 'en'] as const) {
     test(`first screen holds title, actions, clip and chart ${viewport.width}x${viewport.height} ${lang}`, async ({ page }) => {
       await page.setViewportSize(viewport);
-      await setLang(page, lang);
-      await page.goto('/');
+      await page.goto(HOME[lang]);
       // As hosted, without the paragraph about a local computer; and with texts of our own, so a publish cannot turn this red.
       await page.locator('.hero').evaluate((hero) => {
         hero.querySelector('.local')?.remove();
-        for (const el of hero.querySelectorAll('h1 [data-lang]')) el.textContent = 'Stasiun Bundaran\u00a0HI, disimulasikan dalam 3D';
-        for (const el of hero.querySelectorAll('.lede [data-lang]')) el.textContent = 'Satu simulasi menggerakkan kereta dan penumpang. '.repeat(3);
+        hero.querySelector('h1')!.textContent = 'Stasiun Bundaran\u00a0HI, disimulasikan dalam 3D';
+        hero.querySelector('.lede')!.textContent = 'Satu simulasi menggerakkan kereta dan penumpang. '.repeat(3);
       });
       await page.evaluate(() => document.fonts.ready);
-      const lines = await page.locator(`.hero h1 [data-lang=${lang}]`).evaluate((el) => new Set([...el.getClientRects()].map((r) => Math.round(r.top))).size);
+      const lines = await page.locator('.hero h1').evaluate((el) => {
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        return new Set([...text.getClientRects()].map((r) => Math.round(r.top))).size;
+      });
       expect(lines).toBeLessThanOrEqual(2);
       const bar = (await page.getByTestId('disclaimer').boundingBox())!;
       const chart = (await page.locator('.graph .chart').boundingBox())!;
@@ -301,8 +305,7 @@ for (const width of [1280, 768, 390, 320]) {
 // Around every header breakpoint (600, 1080, 1400), plus widths where the Indonesian row used to overflow.
 for (const lang of ['id', 'en'] as const) {
   test(`header controls stay whole and apart at the critical widths, ${lang}`, async ({ page }) => {
-    await setLang(page, lang);
-    await page.goto('/');
+    await page.goto(HOME[lang]);
     for (const width of [599, 600, 604, 605, 639, 640, 900, 916, 917, 959, 960, 1079, 1080, 1199, 1399, 1400]) {
       await page.setViewportSize({ width, height: 800 });
       const problems = await page.evaluate(() => {
@@ -320,10 +323,14 @@ test('the row leaves Indonesian labels 25 % to grow at its narrowest', async ({ 
   await page.setViewportSize({ width: 1080, height: 800 });
   const { gap, labels } = await page.evaluate(() => {
     const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
-    const visible = [...document.querySelectorAll('.app-nav a > span, .lang-button .current')];
+    const width = (el: Element) => {
+      const text = document.createRange();
+      text.selectNodeContents(el);
+      return text.getBoundingClientRect().width;
+    };
     return {
       gap: box('.header-tools-wrap').left - box('.brand').right,
-      labels: visible.map((el) => el.getBoundingClientRect().width).filter((w) => w > 1),
+      labels: [...document.querySelectorAll('.app-nav a, .lang-button .current')].map(width).filter((w) => w > 1),
     };
   });
   expect(labels).toHaveLength(shown(navbar).length + 1);
@@ -332,8 +339,7 @@ test('the row leaves Indonesian labels 25 % to grow at its narrowest', async ({ 
 
 for (const lang of ['id', 'en'] as const) {
   test(`text lines hold at most 72 characters, ${lang}`, async ({ page }) => {
-    await setLang(page, lang);
-    for (const path of ['/', '/no-such-page']) {
+    for (const path of [HOME[lang], '/no-such-page']) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       const long = await page.evaluate(() =>
@@ -357,16 +363,26 @@ for (const lang of ['id', 'en'] as const) {
   });
 }
 
-test('404 page: header, disclaimer, both languages and a way home', async ({ page }) => {
-  const response = await page.goto('/no-such-page');
-  expect(response!.status()).toBe(404);
-  await expect(page).toHaveTitle(t('id', 'notFound.title'));
-  await expect(page.getByTestId('disclaimer')).toBeInViewport({ ratio: 1 });
-  await pick(page, 'lang', 'English');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(t('en', 'notFound.title'), { useInnerText: true });
-  await page.locator('main').getByRole('link', { name: t('en', 'notFound.home') }).click();
-  await expect(page.locator('#facts')).toBeVisible();
-});
+for (const path of ['/no-such-page', '/en/no-such-page']) {
+  test(`404 page at ${path}: both languages at once, both disclaimers without scrolling, and a way home in each`, async ({ page }) => {
+    for (const viewport of [{ width: 1280, height: 800 }, { width: 360, height: 740 }]) {
+      await page.setViewportSize(viewport);
+      const response = await page.goto(path);
+      expect(response!.status()).toBe(404);
+      await expect(page).toHaveTitle(`${t('id', 'notFound.title')} / ${t('en', 'notFound.title')}`);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(t('id', 'notFound.title'));
+      await expect(page.locator('main [lang=en]').getByRole('heading', { level: 2 })).toHaveText(t('en', 'notFound.title'));
+      await expect(page.getByTestId('disclaimer').getByText(DISCLAIMER_ID)).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('main').getByText(DISCLAIMER_EN)).toBeInViewport({ ratio: 1 });
+    }
+    for (const lang of ['id', 'en'] as const) {
+      await page.goto(path);
+      await page.locator('main').getByRole('link', { name: t(lang, 'notFound.home') }).click();
+      await page.waitForURL((url) => url.pathname === HOME[lang]);
+      await expect(page.locator('#facts')).toBeVisible();
+    }
+  });
+}
 
 test('phone targets are at least 44 px', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -390,8 +406,7 @@ for (const viewport of [
       test.use({ viewport });
 
       test.beforeEach(async ({ page }) => {
-        await page.addInitScript((l) => localStorage.setItem('lang', l), lang);
-        await page.goto('/');
+        await page.goto(HOME[lang]);
       });
 
       test('text renders at 12 px or larger and labels do not collide', async ({ page }) => {
@@ -499,8 +514,7 @@ for (const viewport of [
       test.use({ viewport });
 
       test('no label or block leaves its plot box or is cut, while and after it reveals', async ({ page }) => {
-        await setLang(page, lang);
-        await page.goto('/');
+        await page.goto(HOME[lang]);
         const graph = page.locator('.graph');
         await graph.scrollIntoViewIfNeeded();
         const cut = () =>
@@ -577,17 +591,13 @@ for (const viewport of [
         const m = /\/(incident|dashboard)(-phone)?-(light|dark)-(id|en)\./.exec(r.url());
         if (m) fetched.push(m.slice(1).join(''));
       });
-      await page.addInitScript(([t, l]) => {
-        localStorage.setItem('theme', t);
-        localStorage.setItem('lang', l);
-      }, [theme, lang]);
-      await page.goto('/');
+      await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+      await page.goto(HOME[lang]);
       for (const shot of ['incident', 'dashboard']) {
         const figure = page.getByTestId(`shot-${shot}`);
         await figure.scrollIntoViewIfNeeded();
         const img = figure.locator('img:visible');
         await expect(img).toHaveCount(1);
-        await expect(img).toHaveAttribute('lang', lang);
         await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
         expect(await img.evaluate((i: HTMLImageElement) => i.currentSrc)).toContain(`${shot}${viewport.crop}-${theme}-${lang}`);
       }
@@ -599,9 +609,9 @@ for (const viewport of [
 test('dashboard pictures follow a theme and language change', async ({ page }) => {
   const img = page.getByTestId('shot-incident').locator('img:visible');
   await page.getByTestId('shot-incident').scrollIntoViewIfNeeded();
-  await expect(img).toHaveAttribute('lang', 'id');
+  await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.currentSrc)).toContain('incident-light-id');
   await pick(page, 'theme', 'Gelap');
   await pick(page, 'lang', 'English');
-  await expect(img).toHaveAttribute('lang', 'en');
+  await page.getByTestId('shot-incident').scrollIntoViewIfNeeded();
   await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.currentSrc)).toContain('incident-dark-en');
 });

@@ -51,10 +51,10 @@ export function isLocal(links: AppLinks): boolean {
   return Object.values(links).some((url) => LOCAL_HOSTS.includes(new URL(url).hostname));
 }
 
-/** Where a link of the bundle goes; `base` is the site's base path. */
-export function linkAttrs(target: LinkTarget, links: AppLinks, base: string): { href: string; 'data-app-link'?: string } {
+/** Where a link of the bundle goes; a place on the landing page (`/`, `/#facts`) is one on `home`, the page in the language of the link (WEB-13). */
+export function linkAttrs(target: LinkTarget, links: AppLinks, home: string): { href: string; 'data-app-link'?: string } {
   if ('app' in target) return { href: links[target.app], 'data-app-link': links[target.app] };
-  return { href: target.href.startsWith('/') ? base.replace(/\/$/, '') + target.href : target.href };
+  return { href: target.href.replace(/^\/(?=[#?]|$)/, home) };
 }
 
 /** Decision 144: a link to another app carries the current theme and language, which that app stores and strips. */

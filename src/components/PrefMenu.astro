@@ -1,22 +1,22 @@
 ---
-import { t, type MessageKey } from '../i18n/catalog';
-import { LANGS } from '../i18n/lang';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { t } from '../i18n/catalog';
+import { LANGS, type Lang } from '../i18n/lang';
 import Flag from './Flag.astro';
 import Icon from './Icon.astro';
-import T from './T.astro';
 
 interface Props {
   pref: 'lang' | 'theme';
 }
 
 const { pref } = Astro.props;
-const label: MessageKey = `${pref}.menu`;
+const lang = Astro.currentLocale as Lang;
+const label = t(lang, `${pref}.menu`);
 const THEMES = [
   { id: 'light', icon: 'sun' },
   { id: 'dark', icon: 'moon' },
   { id: 'system', icon: 'monitor' },
 ] as const;
-const title = { 'data-i18n-id': t('id', label), 'data-i18n-en': t('en', label) };
 ---
 
 <div class="menu-root" data-menu={pref}>
@@ -27,59 +27,49 @@ const title = { 'data-i18n-id': t('id', label), 'data-i18n-en': t('en', label) }
     aria-expanded="false"
     aria-controls={`menu-${pref}`}
   >
-    <span class="control-label">{LANGS.map((l) => <span data-lang={l} lang={l}>{t(l, label)}:{' '}</span>)}</span>
+    <span class="control-label">{label}:{' '}</span>
     {
-      pref === 'lang'
-        ? LANGS.map((l) => (
-            <span class="current" data-lang={l} lang={l}>
-              <Flag lang={l} scope="trigger" />
-              <span class="tool-label">{t(l, `lang.${l}`)}</span>
-            </span>
-          ))
-        : THEMES.map((o) => (
-            <span class="current" data-for={o.id}>
-              <Icon name={o.icon} size={18} />
-              <span class="tool-label">
-                <T k={`theme.${o.id}`} />
-              </span>
-            </span>
-          ))
+      pref === 'lang' ? (
+        <span class="current">
+          <Flag lang={lang} scope="trigger" />
+          <span class="tool-label">{t(lang, `lang.${lang}`)}</span>
+        </span>
+      ) : (
+        THEMES.map((o) => (
+          <span class="current" data-for={o.id}>
+            <Icon name={o.icon} size={18} />
+            <span class="tool-label">{t(lang, `theme.${o.id}`)}</span>
+          </span>
+        ))
+      )
     }
     <Icon name="chevron" class="menu-chevron" />
     {/* Decisions 143, 156: an app-drawn tooltip names the choice on hover and keyboard focus (`title` never shows on focus). */}
     <span class="tip" aria-hidden="true">
-      {
-        LANGS.map((l) => (
-          <span data-lang={l} lang={l}>
-            {t(l, label)}:{' '}
-            {pref === 'lang' ? t(l, `lang.${l}`) : THEMES.map((o) => <span data-for={o.id}>{t(l, `theme.${o.id}`)}</span>)}
-          </span>
-        ))
-      }
+      {label}:{' '}
+      {pref === 'lang' ? t(lang, `lang.${lang}`) : THEMES.map((o) => <span data-for={o.id}>{t(lang, `theme.${o.id}`)}</span>)}
     </span>
   </button>
   <div class="menu" data-open="false">
-    <div role="menu" id={`menu-${pref}`} aria-label={t('id', label)} data-i18n-attr="aria-label" {...title}>
+    <div role="menu" id={`menu-${pref}`} aria-label={label}>
       {
         pref === 'lang'
           ? LANGS.map((l) => (
-              <div role="menuitemradio" class="menu-item" tabindex="-1" aria-checked={l === 'id'} data-value={l} lang={l} data-i18n-always>
+              <a role="menuitemradio" class="menu-item" aria-checked={l === lang} href={getRelativeLocaleUrl(l)} hreflang={l} lang={l}>
                 <Flag lang={l} scope="item" />
                 {t(l, `lang.${l}`)}
                 <Icon name="check" class="menu-check" />
-              </div>
+              </a>
             ))
           : THEMES.map((o) => (
               <div role="menuitemradio" class="menu-item" tabindex="-1" aria-checked={o.id === 'system'} data-value={o.id}>
                 <Icon name={o.icon} />
-                <span>
-                  <T k={`theme.${o.id}`} />
-                </span>
+                <span>{t(lang, `theme.${o.id}`)}</span>
                 <Icon name="check" class="menu-check" />
               </div>
             ))
       }
     </div>
-    <p class="menu-hint"><T k="pref.saved" /></p>
+    {pref === 'theme' && <p class="menu-hint">{t(lang, 'pref.saved')}</p>}
   </div>
 </div>

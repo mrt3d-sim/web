@@ -1,42 +1,33 @@
 ---
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import logoDark from '../assets/brand/logo-dark.png';
 import logoLight from '../assets/brand/logo-light.png';
 import { isLocal, linkAttrs, readLinks, RUN_GUIDE, SOURCE } from '../config/links';
 import { navbar } from '../content/content';
 import { GITHUB } from '../content/profiles';
 import { t } from '../i18n/catalog';
+import type { Lang } from '../i18n/lang';
 import Icon from './Icon.astro';
 import PrefMenu from './PrefMenu.astro';
 import T from './T.astro';
 
+const lang = Astro.currentLocale as Lang;
+const home = getRelativeLocaleUrl(lang);
 const links = readLinks(import.meta.env, import.meta.env.PROD);
 const local = isLocal(links);
-const alt = t('id', 'brand.logo.alt');
-const hint = {
-  title: t('id', 'links.localHint'),
-  'data-i18n-attr': 'title',
-  'data-i18n-id': t('id', 'links.localHint'),
-  'data-i18n-en': t('en', 'links.localHint'),
-};
+const alt = t(lang, 'brand.logo.alt');
 ---
 
 <header class="head">
   <div class="header">
-    <a class="brand" href={import.meta.env.BASE_URL}>
+    <a class="brand" href={home}>
       <img class="logo-light" src={logoLight.src} width={logoLight.width} height={logoLight.height} alt={alt} />
       <img class="logo-dark" src={logoDark.src} width={logoDark.width} height={logoDark.height} alt={alt} />
     </a>
     <div class="header-tools-wrap">
-      <a
-        class="header-control github"
-        href={SOURCE}
-        aria-label={t('id', 'footer.profile.github_org')}
-        data-i18n-attr="aria-label"
-        data-i18n-id={t('id', 'footer.profile.github_org')}
-        data-i18n-en={t('en', 'footer.profile.github_org')}
-      >
+      <a class="header-control github" href={SOURCE} aria-label={t(lang, 'footer.profile.github_org')}>
         <svg width="18" height="18" viewBox={GITHUB.viewBox} fill="currentColor" aria-hidden="true"><path d={GITHUB.d} /></svg>
-        <span data-i18n-always>GitHub</span>
+        <span>GitHub</span>
       </a>
       <button type="button" class="header-control header-toggle" aria-expanded="false" aria-controls="header-tools">
         <span class="sr-only"><T k="header.menu" /></span>
@@ -44,18 +35,12 @@ const hint = {
         <Icon name="close" size={20} class="icon-close" />
       </button>
       <div class="header-tools" id="header-tools" data-open="false">
-        <nav
-          class="app-nav"
-          aria-label={t('id', 'links.title')}
-          data-i18n-attr="aria-label"
-          data-i18n-id={t('id', 'links.title')}
-          data-i18n-en={t('en', 'links.title')}
-        >
+        <nav class="app-nav" aria-label={t(lang, 'links.title')}>
           {
             navbar
               .filter((l) => l.visible)
               .map((l) => (
-                <a class="header-control" {...linkAttrs(l.target, links, import.meta.env.BASE_URL)} {...(local && 'app' in l.target && hint)}>
+                <a class="header-control" {...linkAttrs(l.target, links, home)} title={local && 'app' in l.target ? t(lang, 'links.localHint') : undefined}>
                   <T text={l.label} />
                 </a>
               ))
@@ -64,7 +49,7 @@ const hint = {
         {
           local && (
             <p class="panel-hint">
-              <T k="links.localHint" /><span data-i18n-always>: </span><a href={RUN_GUIDE}><T k="links.howToRun" /></a>
+              <T k="links.localHint" />: <a href={RUN_GUIDE}><T k="links.howToRun" /></a>
             </p>
           )
         }
@@ -262,6 +247,8 @@ const hint = {
     min-height: 36px;
     padding: var(--space-2) 10px;
     border-radius: var(--radius-info);
+    color: inherit;
+    text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
   }

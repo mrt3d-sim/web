@@ -8,17 +8,18 @@ import clockNoon from '../assets/capture/clock-noon.jpg';
 import view from '../assets/capture/view.jpg';
 import { story_order } from '../content/content';
 import { t, type MessageKey } from '../i18n/catalog';
-import { LANGS } from '../i18n/lang';
+import type { Lang } from '../i18n/lang';
 import Icon from './Icon.astro';
 import { readLinks } from '../config/links';
 import T from './T.astro';
 
-// Dashboard pictures exist per theme and language (decision 140): `<shot>-<theme>-<lang>.png`. CSS shows the active one;
-// the others stay `display: none` and, being lazy, are never fetched.
+const lang = Astro.currentLocale as Lang;
+// Dashboard pictures exist per theme and language (decision 140): `<shot>-<theme>-<lang>.png`. CSS shows the one of the
+// theme; the other stays `display: none` and, being lazy, is never fetched.
 const dash = import.meta.glob<{ default: ImageMetadata }>('../assets/capture/dash/*.png', { eager: true });
 const THEMES = ['light', 'dark'] as const;
 const variants = (shot: string) =>
-  THEMES.flatMap((theme) => LANGS.map((lang) => ({ theme, lang, src: dash[`../assets/capture/dash/${shot}-${theme}-${lang}.png`]!.default })));
+  THEMES.map((theme) => ({ theme, src: dash[`../assets/capture/dash/${shot}-${theme}-${lang}.png`]!.default }));
 
 // phone: a phone-size screen of the live dashboard (decision 151).
 const MEDIA: Record<(typeof story_order)[number], { image?: ImageMetadata; dash?: boolean }> = {
@@ -43,13 +44,7 @@ const daylight = [
     <h2 id="what-title"><T k="what.title" /></h2>
     <div>
       <p class="story-intro"><T k="what.body" /></p>
-      <nav
-        class="jump"
-        aria-label={t('id', 'jump.label')}
-        data-i18n-attr="aria-label"
-        data-i18n-id={t('id', 'jump.label')}
-        data-i18n-en={t('en', 'jump.label')}
-      >
+      <nav class="jump" aria-label={t(lang, 'jump.label')}>
         <a href="#why"><T k="jump.about" /></a>
         <a href="#architecture"><T k="architecture.title" /></a>
         <a href="#facts"><T k="jump.facts" /></a>
@@ -75,10 +70,7 @@ const daylight = [
               formats={['avif', 'webp']}
               widths={[480, 800, 1200]}
               sizes="(width >= 1248px) 757px, (width >= 900px) 64vw, calc(100vw - 32px)"
-              alt={t('id', key(c.id, 'alt'))}
-              data-i18n-attr="alt"
-              data-i18n-id={t('id', key(c.id, 'alt'))}
-              data-i18n-en={t('en', key(c.id, 'alt'))}
+              alt={t(lang, key(c.id, 'alt'))}
               loading="lazy"
               decoding="async"
             />
@@ -98,11 +90,10 @@ const daylight = [
                 formats={['avif', 'webp']}
                 widths={[480, 800, 1168, 2336]}
                 sizes="(width >= 1248px) 1200px, calc(100vw - 32px)"
-                alt={t(v.lang, key(c.id, 'alt'))}
-                lang={v.lang}
+                alt={t(lang, key(c.id, 'alt'))}
                 loading="lazy"
                 decoding="async"
-                pictureAttributes={{ class: `wide when-${v.theme}`, 'data-lang': v.lang }}
+                pictureAttributes={{ class: `wide when-${v.theme}` }}
               />
             ))}
             {variants(`${c.id}-phone`).map((v) => (
@@ -111,11 +102,10 @@ const daylight = [
                 formats={['avif', 'webp']}
                 widths={[384, v.src.width]}
                 sizes="calc(100vw - 32px)"
-                alt={t(v.lang, key(c.id, 'altPhone'))}
-                lang={v.lang}
+                alt={t(lang, key(c.id, 'altPhone'))}
                 loading="lazy"
                 decoding="async"
-                pictureAttributes={{ class: `narrow when-${v.theme}`, 'data-lang': v.lang }}
+                pictureAttributes={{ class: `narrow when-${v.theme}` }}
               />
             ))}
             <figcaption class="shot-caption">
@@ -131,7 +121,7 @@ const daylight = [
             <p class="clock-caption clock-live">
               <T k="story.clock.now" />
             </p>
-            <p class="clock clock-live" data-wib-clock data-i18n-always>
+            <p class="clock clock-live" data-wib-clock>
               <time class="num">--.--.--</time> <span class="zone">WIB</span>
             </p>
             <p class="clock-caption">

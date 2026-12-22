@@ -14,7 +14,7 @@ MRT3D Sim simulates one underground MRT station, Bundaran HI in Jakarta: trains,
 such as an escalator out of service. A server runs the simulation. A 3D viewer and an operations dashboard show
 the same state live.
 
-This repo is the front door: one page, in Bahasa Indonesia with an English toggle. It says what the project is, how
+This repo is the front door: one page, in Bahasa Indonesia at `/` and in English at `/en/`. It says what the project is, how
 the parts fit together and where the station facts come from. It links to the viewer, the dashboard, the API docs and
 the content admin. The page is static: it has no server and calls no API.
 
@@ -56,8 +56,14 @@ graph.
 (see `.env.example`). `pnpm dev` falls back to the local ports; `pnpm build` fails unless all four are set. If one of
 them points to this machine (`localhost`, `127.0.0.1`, `[::1]`), the page also says that you must start the apps first.
 
-**The address of the site** is `PUBLIC_WEB_URL` (default `http://localhost:4321`). The canonical link, `og:url` and
-`og:image` follow it. The build draws the link preview `og.png` from the bundle: the hero subtitle in both languages over
+**Two languages, two pages.** `/` is Indonesian and `/en/` English; each is complete without JavaScript and holds only its
+own language. The address decides, for everybody: nobody is sent to the other page because of the browser's language or an
+earlier choice, so a shared link and a search result show what they promise. Only `?lang=id|en`, which the other apps put in
+their links to this page, leads to the page of that language. The language menu consists of links that keep the section. An
+unknown address answers with one page in both languages.
+
+**The address of the site** is `PUBLIC_WEB_URL` (default `http://localhost:4321`). The canonical link, the links between the
+languages (`hreflang`), `og:url` and `og:image` follow it. The build draws the link preview `og.png` from the bundle: the hero subtitle in both languages over
 a picture of the 3D view.
 
 **Hosting.** CI publishes the image `ghcr.io/mrt3d-sim/web` from green `main`. It takes its domain from `BASE_DOMAIN` when the
@@ -89,8 +95,8 @@ pnpm content:pull        # fetch the latest release from CMS_URL by hand; --prev
 The site uses Astro with strict TypeScript. It has little client JavaScript: menus, theme, hero video and one
 scroll reveal. `src/styles/tokens.css` is a synced copy of the shared design tokens; never edit it here. Both
 fonts are self-hosted: Archivo for words, Sometype Mono for figures. The browser keeps the theme (light / dark / system)
-and the language in `localStorage`, and a small script in the head applies them before the first paint. Pictures and clips
-load only for the active theme.
+in `localStorage`, and a small script in the head applies it before the first paint. Pictures and clips load only for the
+active theme.
 
 The look is direction B "Grafik" of the shared design: a white (or graphite) page without boxes, one grid with the title
 on the left and its content beside it, and a tinted ground only under the track-occupancy graph. On a desktop the title,

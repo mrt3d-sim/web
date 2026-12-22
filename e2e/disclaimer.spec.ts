@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { t } from '../src/i18n/catalog';
-import { DISCLAIMER_EN, DISCLAIMER_ID, openTools, pick, setLang, VIEWPORTS } from './helpers';
+import { DISCLAIMER_EN, DISCLAIMER_ID, HOME, openTools, VIEWPORTS } from './helpers';
 
 for (const viewport of VIEWPORTS) {
   for (const lang of ['id', 'en'] as const) {
@@ -8,8 +7,7 @@ for (const viewport of VIEWPORTS) {
       test.use({ viewport });
 
       test.beforeEach(async ({ page }) => {
-        await setLang(page, lang);
-        await page.goto('/');
+        await page.goto(HOME[lang]);
       });
 
       test('disclaimer bar is fully visible at the bottom, unoccluded, on its own ground', async ({ page }) => {
@@ -21,25 +19,20 @@ for (const viewport of VIEWPORTS) {
         expect(Math.abs(box.y + box.height - viewport.height)).toBeLessThanOrEqual(1);
         // Decision 142: one 32 px line in the active language only, never wrapped or cut (360 px and up).
         expect(box.height).toBe(32);
-        const [shown, other] = lang === 'id' ? [DISCLAIMER_ID, DISCLAIMER_EN] : [DISCLAIMER_EN, DISCLAIMER_ID];
+        const shown = lang === 'id' ? DISCLAIMER_ID : DISCLAIMER_EN;
         const line = bar.getByText(shown, { exact: true });
         await expect(line).toBeInViewport({ ratio: 1 });
-        await expect(line).toHaveAttribute('lang', lang);
-        await expect(bar.getByText(other, { exact: true })).toBeHidden();
+        await expect(bar).toHaveText(shown);
         const fit = await line.evaluate((el) => ({
           rects: el.getClientRects().length,
           clipped: el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > el.parentElement!.getBoundingClientRect().right,
         }));
         expect(fit).toEqual({ rects: 1, clipped: false });
         const occluded = await bar.evaluate((node) => {
-          const texts = [...node.querySelectorAll<HTMLElement>('[data-lang], [data-i18n-always]')].filter(
-            (el) => el.offsetParent !== null,
-          );
-          return texts.some((el) => {
-            const r = el.getBoundingClientRect();
-            const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-            return !(top && el.contains(top));
-          });
+          const el = node.querySelector('span')!;
+          const r = el.getBoundingClientRect();
+          const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !(top && el.contains(top));
         });
         expect(occluded).toBe(false);
         await page.screenshot({
@@ -100,8 +93,7 @@ for (const viewport of [...VIEWPORTS, { width: 1680, height: 1050 }]) {
 for (const lang of ['id', 'en'] as const) {
   test(`disclaimer at 320 px may wrap but stays whole, ${lang}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 });
-    await setLang(page, lang);
-    await page.goto('/');
+    await page.goto(HOME[lang]);
     const bar = page.getByTestId('disclaimer');
     await expect(bar).toHaveCSS('white-space', 'normal');
     const box = (await bar.boundingBox())!;
@@ -141,16 +133,6 @@ test('focus ring is 2 px in the focus colour with a 2 px offset', async ({ page 
   await expect(focused).toHaveCSS('outline-color', 'rgb(8, 106, 113)');
   await expect(focused).toHaveCSS('outline-width', '2px');
   await expect(focused).toHaveCSS('outline-offset', '2px');
-});
-
-test('meta description follows the language menu', async ({ page }) => {
-  await page.goto('/');
-  const meta = page.locator('meta[name=description]');
-  await expect(meta).toHaveAttribute('content', t('id', 'meta.description'));
-  await pick(page, 'lang', 'English');
-  await expect(meta).toHaveAttribute('content', t('en', 'meta.description'));
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(meta).toHaveAttribute('content', t('en', 'meta.description'));
 });
 
 test('skip link is the first tab stop and moves focus past the header', async ({ page }) => {

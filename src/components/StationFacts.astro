@@ -1,9 +1,10 @@
 ---
 import { formatAccessed, STATION } from '../data/station-facts';
 import { t } from '../i18n/catalog';
-import { LANGS } from '../i18n/lang';
+import type { Lang } from '../i18n/lang';
 import T from './T.astro';
 
+const lang = Astro.currentLocale as Lang;
 const sources = new Map(STATION.sources.map((s) => [s.key, s]));
 const notes = STATION.groups.flatMap((g) => g.facts).flatMap((f) => (f.note ? [{ ...f, note: f.note }] : []));
 /** Figures and the words around them, in turns: `05.06 dan 23.31` has a figure at each odd place. */
@@ -23,7 +24,6 @@ const parts = (value: string) => value.split(/(\d(?:[\d.,:–]*\d)?)/);
         </h3>
         <dl aria-labelledby={`facts-${group.key}`}>
           {group.facts.map((f) => {
-            const v = f.value;
             const source = sources.get(f.source)!;
             return (
               <div class="row" data-testid="fact-row" data-fact={f.key}>
@@ -31,14 +31,10 @@ const parts = (value: string) => value.split(/(\d(?:[\d.,:–]*\d)?)/);
                   <T text={f.label} />
                 </dt>
                 <dd class="value">
-                  {(v.id === v.en ? [undefined] : LANGS).map((lang) => (
-                    <span data-lang={lang} lang={lang} data-i18n-always={!lang}>
-                      {parts(v[lang ?? 'id']).map((part, i) => (i % 2 ? <span class="num">{part}</span> : part))}
-                    </span>
-                  ))}
+                  {parts(f.value[lang]).map((part, i) => (i % 2 ? <span class="num">{part}</span> : part))}
                   {f.note && (
                     <>
-                      <span aria-hidden="true" data-i18n-always>*</span>
+                      <span aria-hidden="true">*</span>
                       <span class="sr-only"><T k="facts.noted" /></span>
                     </>
                   )}
@@ -47,11 +43,7 @@ const parts = (value: string) => value.split(/(\d(?:[\d.,:–]*\d)?)/);
                   <a href={source.url}>
                     <T text={source.label} />
                   </a>
-                  {LANGS.map((lang) => (
-                    <span data-lang={lang} lang={lang}>
-                      {t(lang, 'facts.accessed', { date: formatAccessed(source.accessed, lang) })}
-                    </span>
-                  ))}
+                  <span>{t(lang, 'facts.accessed', { date: formatAccessed(source.accessed, lang) })}</span>
                 </dd>
               </div>
             );

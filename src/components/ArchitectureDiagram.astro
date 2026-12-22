@@ -1,8 +1,10 @@
 ---
 import { ARCH_EDGES, ARCH_NODES, type ArchNodeId } from '../data/architecture';
 import { t } from '../i18n/catalog';
-import type { Lang } from '../i18n/lang';
+import { LANGS, type Lang } from '../i18n/lang';
 import T from './T.astro';
+
+const lang = Astro.currentLocale as Lang;
 
 type Point = readonly [number, number];
 /**
@@ -109,7 +111,6 @@ const TALL: Layout = {
     'cms>postgresql': { points: [[159, 654], [125, 654]], badge: [142, 640] },
   },
 };
-const LANGS: readonly Lang[] = ['id', 'en'];
 const LINE_EM = 1.2;
 const FONT = 12;
 /** Average Archivo advance at 12 px, 500 weight (measured on the catalog labels). */
@@ -160,6 +161,7 @@ function layoutEdges(L: Layout) {
     const room = Math.abs(uy) < 0.1 ? Math.floor((Math.abs(x2 - x1) - 8) / CHAR) : 22;
     const route = L.routes?.[`${e.from}>${e.to}`];
     const lines = (lang: Lang) => wrapLabel(t(lang, e.labelKey), route?.wrap ?? Math.min(22, room));
+    // Both languages, so the drawing is the same on both pages.
     const halfH = (Math.max(...LANGS.map((l) => lines(l).length)) * LINE_EM * FONT) / 2;
     const halfW = (Math.max(...LANGS.flatMap((l) => lines(l).map((x) => x.length))) * CHAR) / 2;
     // Far enough along the normal that the label's box clears its own line (and, for a pair, the other one).
@@ -190,12 +192,15 @@ function layoutEdges(L: Layout) {
   });
 }
 const views = [
-  { id: 'wide', layout: WIDE, edges: layoutEdges(WIDE) },
-  { id: 'tall', layout: TALL, edges: layoutEdges(TALL) },
-] as const;
+  { id: 'wide', layout: WIDE },
+  { id: 'tall', layout: TALL },
+].map((view) => {
+  const { x, y, w, h, ly } = view.layout.band;
+  return { ...view, edges: layoutEdges(view.layout), vertical: h > w, cx: x + w / 2, cy: ly ?? y + h / 2 };
+});
 
-const nodeLabel = (id: ArchNodeId, lang: Lang) => t(lang, ARCH_NODES.find((n) => n.id === id)!.labelKey);
-const altText = (lang: Lang) => t(lang, 'architecture.diagram.label', { nodes: ARCH_NODES.map((n) => t(lang, n.labelKey)).join(', ') });
+const nodeLabel = (id: ArchNodeId) => t(lang, ARCH_NODES.find((n) => n.id === id)!.labelKey);
+const altText = t(lang, 'architecture.diagram.label', { nodes: ARCH_NODES.map((n) => t(lang, n.labelKey)).join(', ') });
 const boxes = ARCH_NODES.filter((n) => n.kind !== 'entry');
 const caddy = ARCH_NODES.find((n) => n.kind === 'entry')!;
 /** The top of a cylinder: how far its ellipse reaches. */
@@ -211,16 +216,13 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
   <div class="body">
   <div>
   {
-    views.map(({ id, layout: L, edges }) => (
+    views.map(({ id, layout: L, edges, vertical, cx, cy }) => (
       <svg
         class:list={['diagram', id]}
         data-testid={id === 'wide' ? 'arch-diagram' : 'arch-diagram-tall'}
         viewBox={`0 0 ${L.width} ${L.height}`}
         role="img"
-        aria-label={altText('id')}
-        data-i18n-attr="aria-label"
-        data-i18n-id={altText('id')}
-        data-i18n-en={altText('en')}
+        aria-label={altText}
       >
         <defs>
           <marker
@@ -237,31 +239,22 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
         </defs>
         <g class="band" data-testid="arch-node" data-node="caddy">
           <rect x={L.band.x} y={L.band.y} width={L.band.w} height={L.band.h} rx="4" />
-          {LANGS.map((lang) => {
-            const vertical = L.band.h > L.band.w;
-            const cx = L.band.x + L.band.w / 2;
-            const cy = L.band.ly ?? L.band.y + L.band.h / 2;
-            return (
-              <text
-                data-lang={lang}
-                lang={lang}
-                x={vertical ? cx : L.band.x + 6}
-                y={cy}
-                text-anchor={vertical ? 'middle' : 'start'}
-                dominant-baseline="central"
-                transform={vertical ? `rotate(-90 ${cx} ${cy})` : undefined}
-              >
-                {vertical ? (
-                  <>
-                    <tspan x={cx} dy="-0.6em">{t(lang, caddy.labelKey)}</tspan>
-                    <tspan x={cx} dy="1.2em">{t(lang, caddy.techKey)}</tspan>
-                  </>
-                ) : (
-                  'Caddy'
-                )}
-              </text>
-            );
-          })}
+          <text
+            x={vertical ? cx : L.band.x + 6}
+            y={cy}
+            text-anchor={vertical ? 'middle' : 'start'}
+            dominant-baseline="central"
+            transform={vertical ? `rotate(-90 ${cx} ${cy})` : undefined}
+          >
+            {vertical ? (
+              <>
+                <tspan x={cx} dy="-0.6em">{t(lang, caddy.labelKey)}</tspan>
+                <tspan x={cx} dy="1.2em">{t(lang, caddy.techKey)}</tspan>
+              </>
+            ) : (
+              'Caddy'
+            )}
+          </text>
         </g>
         {edges.map((e) => (
           <g class="edge" data-testid="arch-edge" data-from={e.from} data-to={e.to}>
@@ -272,23 +265,22 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
               marker-start={e.undirected ? `url(#arrow-${id})` : undefined}
             />
             {id === 'tall' ? (
-              <g class="badge" data-i18n-always>
+              <g class="badge">
                 <circle cx={e.badge.x} cy={e.badge.y} r="8" />
                 <text x={e.badge.x} y={e.badge.y} text-anchor="middle" dominant-baseline="central">
                   {e.n}
                 </text>
               </g>
             ) : (
-              e.labelled &&
-              LANGS.map((lang) => (
-                <text class="edge-label" data-lang={lang} lang={lang} x={e.lx} y={e.ly} text-anchor="middle" dominant-baseline="middle">
+              e.labelled && (
+                <text class="edge-label" x={e.lx} y={e.ly} text-anchor="middle" dominant-baseline="middle">
                   {e.lines(lang).map((line, i, lines) => (
                     <tspan x={e.lx} dy={i === 0 ? `${-(lines.length - 1) * 0.6}em` : '1.2em'}>
                       {line}
                     </tspan>
                   ))}
                 </text>
-              ))
+              )
             )}
           </g>
         ))}
@@ -297,6 +289,10 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
           const { w, h } = L;
           // App and cylinder lose a strip at the top to their bar or rim, so their text moves down by half of it.
           const dy = n.kind === 'app' || n.kind === 'database' ? 4 : 0;
+          const name = t(lang, n.labelKey);
+          // On phones a name with a part in brackets takes two lines, so the boxes stay narrow.
+          const lines = id === 'tall' && name.includes(' (') ? name.replace(' (', '\n(').split('\n') : [name];
+          const top = y + h / 2 + dy - (lines.length === 1 ? 5 : 13);
           return (
             <g class:list={['node', n.kind]} data-testid="arch-node" data-node={n.id}>
               {n.kind === 'database' ? (
@@ -313,26 +309,16 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
                 <rect class="box" x={x} y={y} width={w} height={h} rx={n.kind === 'app' ? 4 : 2} />
               )}
               {n.kind === 'app' && <line class="bar" x1={x} x2={x + w} y1={y + 9} y2={y + 9} />}
-              {LANGS.map((lang) => {
-                const name = t(lang, n.labelKey);
-                // On phones a name with a part in brackets takes two lines, so the boxes stay narrow.
-                const lines = id === 'tall' && name.includes(' (') ? name.replace(' (', '\n(').split('\n') : [name];
-                const top = y + h / 2 + dy - (lines.length === 1 ? 5 : 13);
-                return (
-                  <>
-                    <text class="node-name" data-lang={lang} lang={lang} x={x + w / 2} y={top} text-anchor="middle">
-                      {lines.map((line, i) => (
-                        <tspan x={x + w / 2} dy={i === 0 ? 0 : 15}>
-                          {line}
-                        </tspan>
-                      ))}
-                    </text>
-                    <text class="node-tech" data-lang={lang} lang={lang} x={x + w / 2} y={top + 18 + (lines.length - 1) * 15} text-anchor="middle">
-                      {t(lang, n.techKey)}
-                    </text>
-                  </>
-                );
-              })}
+              <text class="node-name" x={x + w / 2} y={top} text-anchor="middle">
+                {lines.map((line, i) => (
+                  <tspan x={x + w / 2} dy={i === 0 ? 0 : 15}>
+                    {line}
+                  </tspan>
+                ))}
+              </text>
+              <text class="node-tech" x={x + w / 2} y={top + 18 + (lines.length - 1) * 15} text-anchor="middle">
+                {t(lang, n.techKey)}
+              </text>
             </g>
           );
         })}
@@ -384,15 +370,7 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
     {
       ARCH_EDGES.map((e) => (
         <li data-from={e.from} data-to={e.to}>
-          {LANGS.map((lang) => (
-            <span data-lang={lang} lang={lang}>
-              {t(lang, 'arch.flow.item', {
-                from: nodeLabel(e.from, lang),
-                to: nodeLabel(e.to, lang),
-                label: t(lang, e.labelKey),
-              }).replace('→', e.undirected ? '↔' : '→')}
-            </span>
-          ))}
+          {t(lang, 'arch.flow.item', { from: nodeLabel(e.from), to: nodeLabel(e.to), label: t(lang, e.labelKey) }).replace('→', e.undirected ? '↔' : '→')}
         </li>
       ))
     }

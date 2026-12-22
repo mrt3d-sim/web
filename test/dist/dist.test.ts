@@ -2,6 +2,10 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import bundle from '../../src/content/bundle.json';
+import { messages, t } from '../../src/i18n/catalog';
+import { LANGS } from '../../src/i18n/lang';
+import { decode, meta } from './html';
 
 const DIST = join(import.meta.dirname, '..', '..', 'dist');
 const DISCLAIMER_ID = 'Konsep/demo — bukan produk resmi MRT Jakarta; data disimulasikan.';
@@ -19,11 +23,13 @@ const js = files.filter((f) => ['.js', '.mjs'].includes(extname(f)));
 const css = files.filter((f) => extname(f) === '.css');
 const own = [...html, ...css, ...js];
 const read = (f: string) => readFileSync(f, 'utf8');
-const index = existsSync(join(DIST, 'index.html')) ? read(join(DIST, 'index.html')) : '';
+const home = (file: string) => (existsSync(join(DIST, file)) ? read(join(DIST, file)) : '');
+const PAGES = { id: home('index.html'), en: home('en/index.html') };
+const index = PAGES.id;
 
 describe('dist output (WEB-07, NFR-17)', () => {
-  it('has index.html and healthz', () => {
-    expect(existsSync(join(DIST, 'index.html'))).toBe(true);
+  it('has a page per language and healthz', () => {
+    for (const file of ['index.html', 'en/index.html']) expect(existsSync(join(DIST, file)), file).toBe(true);
     expect(read(join(DIST, 'healthz')).trim()).toBe('ok');
   });
 
@@ -58,19 +64,18 @@ describe('dist output (WEB-07, NFR-17)', () => {
     expect(read(join(DIST, '..', 'httpd.conf'))).toMatch(/^E404:\/www\/404\.html$/m);
   });
 
-  it('is Indonesian by default with disclaimers in raw HTML', () => {
-    expect(index).toContain('<html lang="id"');
-    expect(index).toContain(DISCLAIMER_ID);
-    expect(index).toContain(DISCLAIMER_EN);
-  });
-
-  it('sets theme and language in the head before any stylesheet (no flash)', () => {
-    const script = index.indexOf("localStorage.getItem('theme')");
-    expect(script).toBeGreaterThan(-1);
-    expect(index.indexOf("localStorage.getItem('lang')")).toBeGreaterThan(-1);
-    const firstCss = index.search(/<link[^>]+rel="?stylesheet|<style(?![^>]*>\.header-tools-wrap)/);
-    expect(firstCss).toBeGreaterThan(-1);
-    expect(script).toBeLessThan(firstCss);
+  it('sets the theme and follows ?lang= in the head before any stylesheet (no flash)', () => {
+    for (const page of Object.values(PAGES)) {
+      const rest = page.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
+      const firstCss = rest.search(/<link[^>]+rel="?stylesheet|<style/);
+      expect(firstCss).toBeGreaterThan(-1);
+      for (const code of ["localStorage.getItem('theme')", 'location.replace(']) {
+        expect(rest).toContain(code);
+        expect(rest.indexOf(code)).toBeLessThan(firstCss);
+      }
+      // A stored language would send a visitor away from the address of a shared link or a search result.
+      expect(page).not.toMatch(/localStorage\.\w+\('lang'|navigator\.language/);
+    }
   });
 
   it('self-hosts Archivo and Sometype Mono and no other font', () => {
@@ -99,10 +104,12 @@ describe('dist output (WEB-07, NFR-17)', () => {
   });
 
   it('loads no resource from another origin', () => {
-    expect(index).not.toMatch(/<script[^>]+src=["']?(https?:)?\/\//i);
-    // A canonical link is an address, not a resource.
-    expect(index).not.toMatch(/<link(?! rel="canonical")[^>]+href=["']?(https?:)?\/\//i);
-    expect(index).not.toMatch(/<img[^>]+src=["']?(https?:)?\/\//i);
+    for (const page of Object.values(PAGES)) {
+      expect(page).not.toMatch(/<script[^>]+src=["']?(https?:)?\/\//i);
+      // A canonical link and one to the other language are addresses, not resources.
+      expect(page).not.toMatch(/<link(?! rel="(?:canonical|alternate)")[^>]+href=["']?(https?:)?\/\//i);
+      expect(page).not.toMatch(/<img[^>]+src=["']?(https?:)?\/\//i);
+    }
     for (const f of [...html, ...css, ...js]) {
       const text = read(f);
       expect(text, f).not.toContain('fonts.googleapis');
@@ -118,4 +125,47 @@ describe('dist output (WEB-07, NFR-17)', () => {
     }
     for (const f of [...css, ...js]) expect(read(f), f).not.toContain('jakartamrt.co.id');
   });
+});
+
+describe('a page per language, complete without a script (WEB-13)', () => {
+  type Pair = Record<(typeof LANGS)[number], string>;
+  const pairs = (value: unknown): Pair[] => {
+    if (typeof value !== 'object' || value === null) return [];
+    if ('id' in value && 'en' in value) return [value as Pair];
+    return Object.values(value).flatMap(pairs);
+  };
+  const ALL = [...pairs(bundle), ...Object.keys(messages.id).map((key) => ({ id: messages.id[key]!, en: messages.en[key]! }))];
+  const DISCLAIMER = { id: DISCLAIMER_ID, en: DISCLAIMER_EN };
+  const LOCALE = { id: 'id_ID', en: 'en_GB' };
+
+  for (const lang of LANGS) {
+    const other = lang === 'id' ? 'en' : 'id';
+    const page = PAGES[lang];
+    const body = page.slice(page.indexOf('<body')).replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/g, '');
+
+    it(`${lang}: language, one h1, title, description and link preview`, () => {
+      expect(page).toMatch(new RegExp(`^<!DOCTYPE html><html lang="${lang}"`));
+      expect(page.match(/<h1\b/g)).toHaveLength(1);
+      expect(decode(/<title>([^<]*)<\/title>/.exec(page)![1]!)).toBe(t(lang, 'meta.title'));
+      expect(meta(page, 'description')).toBe(t(lang, 'meta.description'));
+      expect(meta(page, 'og:title')).toBe(t(lang, 'meta.title'));
+      expect(meta(page, 'og:description')).toBe(t(lang, 'meta.description'));
+      expect(meta(page, 'og:image:alt')).toBe(t(lang, 'meta.ogAlt'));
+      expect([meta(page, 'og:locale'), meta(page, 'og:locale:alternate')]).toEqual([LOCALE[lang], LOCALE[other]]);
+      expect(body).toContain(DISCLAIMER[lang]);
+    });
+
+    it(`${lang}: no text of the other language, only its name in the menu`, () => {
+      const own = new Set(ALL.map((pair) => pair[lang]));
+      const foreign = ALL.map((pair) => pair[other]).filter((text) => !own.has(text));
+      expect(foreign.length).toBeGreaterThan(200);
+      const whole = decode([page.slice(0, page.indexOf('<body')), body].join('').replace(/<[^>]+>/g, ''));
+      const parts = new Set(
+        [...page.matchAll(/ (?:alt|aria-label|title|content)="([^"]*)"/g), ...body.matchAll(/>([^<]+)</g)].map((m) => decode(m[1]!).trim()),
+      );
+      // A short word may be in both languages by chance, a sentence not; a figure in a text stands in an element of its own.
+      expect(foreign.filter((text) => parts.has(text) || (text.length > 25 && whole.includes(text)))).toEqual([]);
+      expect(body).not.toContain(DISCLAIMER[other]);
+    });
+  }
 });

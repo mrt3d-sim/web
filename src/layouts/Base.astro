@@ -1,87 +1,121 @@
 ---
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import '../styles/global.css';
-import { t, type MessageKey } from '../i18n/catalog';
+import { ALTERNATES } from '../i18n/addresses';
+import { t } from '../i18n/catalog';
+import type { Lang } from '../i18n/lang';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import T from '../components/T.astro';
 import DisclaimerBar from '../components/DisclaimerBar.astro';
 
 interface Props {
-  titleKey?: MessageKey;
+  title?: string;
 }
 
-const { titleKey = 'meta.title' } = Astro.props;
-const titleId = t('id', titleKey);
-const titleEn = t('en', titleKey);
+const lang = Astro.currentLocale as Lang;
+const { title = t(lang, 'meta.title') } = Astro.props;
+const description = t(lang, 'meta.description');
 const base = import.meta.env.BASE_URL;
-const home = new URL(base, Astro.site).href;
+const other = lang === 'id' ? 'en' : 'id';
+/** Its own address; the 404 page answers for any address, so it names none. */
+const address = Astro.url.pathname === getRelativeLocaleUrl(lang) && new URL(Astro.url.pathname, Astro.site).href;
+const LOCALES = { id: 'id_ID', en: 'en_GB' };
 ---
 
-<html lang="id" data-title-id={titleId} data-title-en={titleEn}>
+<html lang={lang} data-other={address && getRelativeLocaleUrl(other)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{titleId}</title>
-    <meta
-      name="description"
-      content={t('id', 'meta.description')}
-      data-i18n-attr="content"
-      data-i18n-id={t('id', 'meta.description')}
-      data-i18n-en={t('en', 'meta.description')}
-    />
+    <title>{title}</title>
+    <meta name="description" content={description} />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="icon" href={`${base}favicon-32.png`} type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
-    {/* The 404 page answers for any address, so it names none. */}
-    {Astro.url.pathname === base && (
+    {address && (
       <>
-        <link rel="canonical" href={home} />
-        <meta property="og:url" content={home} />
+        <link rel="canonical" href={address} />
+        {ALTERNATES.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+        <meta property="og:url" content={address} />
       </>
     )}
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={titleId} />
-    <meta property="og:description" content={t('id', 'meta.description')} />
-    <meta property="og:image" content={new URL('og.png', home).href} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(`${base}og.png`, Astro.site).href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={t('id', 'meta.ogAlt')} />
-    <meta property="og:locale" content="id_ID" />
-    <meta property="og:locale:alternate" content="en_GB" />
+    <meta property="og:image:alt" content={t(lang, 'meta.ogAlt')} />
+    <meta property="og:locale" content={LOCALES[lang]} />
+    <meta property="og:locale:alternate" content={LOCALES[other]} />
     <meta name="twitter:card" content="summary_large_image" />
-    <noscript><style>.header-tools-wrap,.clock-live{display:none!important}</style></noscript>
+    <noscript>
+      {/* The menus need the script: without it the other language stands in the header as the plain link it is. */}
+      <style is:inline>
+        .clock-live,
+        .header-toggle,
+        .lang-button,
+        [data-menu='theme'],
+        [data-menu='lang'] [aria-checked='true'] {
+          display: none !important;
+        }
+        .header-tools,
+        [data-menu='lang'] .menu {
+          display: flex !important;
+          position: static !important;
+          width: auto !important;
+          min-width: 0 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          border: 0 !important;
+          background: none !important;
+          box-shadow: none !important;
+          animation: none !important;
+        }
+        @media (width < 1080px) {
+          .app-nav,
+          .panel-hint {
+            display: none !important;
+          }
+        }
+        @media (width < 600px) {
+          .github {
+            display: none !important;
+          }
+        }
+      </style>
+    </noscript>
     <script is:inline>
       if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
         document.documentElement.classList.add('motion');
       }
-      // Decision 144: `?theme=&lang=` from another app win over storage, are stored, and leave the address bar;
-      // other parameters stay. Unknown values are ignored.
+      // Decision 144: `?theme=&lang=` from another app leave the address bar; other parameters stay. Unknown values are
+      // ignored. The theme wins over storage and is stored. A language is an address (WEB-13): only `?lang=` leads to the
+      // other one, never a stored choice or the language of the browser.
       (() => {
         const d = document.documentElement;
         const q = new URLSearchParams(location.search);
+        const without = (path, ...names) => {
+          for (const name of names) q.delete(name);
+          const rest = q.toString();
+          return path + (rest ? '?' + rest : '') + location.hash;
+        };
+        const lang = q.get('lang');
+        if (d.dataset.other && lang !== d.lang && (lang === 'id' || lang === 'en')) {
+          // Not painted on the way; the theme goes along, for that page to store.
+          d.style.visibility = 'hidden';
+          location.replace(without(d.dataset.other, 'lang'));
+          return;
+        }
         let theme = q.get('theme');
-        let lang = q.get('lang');
         try {
           if (['light', 'dark', 'system'].includes(theme)) localStorage.setItem('theme', theme);
           else theme = localStorage.getItem('theme');
-          if (lang === 'id' || lang === 'en') localStorage.setItem('lang', lang);
-          else lang = localStorage.getItem('lang');
         } catch {
-          /* storage unavailable: the parameters still apply to this page, else the defaults */
+          /* storage unavailable: the parameter still applies to this page, else the default */
         }
         if (theme === 'light' || theme === 'dark') d.dataset.theme = theme;
-        const l = lang === 'en' ? 'en' : 'id';
-        d.lang = l;
-        document.title = l === 'en' ? d.dataset.titleEn : d.dataset.titleId;
-        const m = document.querySelector('meta[name=description]');
-        const c = m && m.getAttribute('data-i18n-' + l);
-        if (c) m.setAttribute('content', c);
-        if (q.has('theme') || q.has('lang')) {
-          q.delete('theme');
-          q.delete('lang');
-          const rest = q.toString();
-          history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
-        }
+        if (q.has('theme') || q.has('lang')) history.replaceState(history.state, '', without(location.pathname, 'theme', 'lang'));
       })();
     </script>
   </head>

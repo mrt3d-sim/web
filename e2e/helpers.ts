@@ -10,9 +10,8 @@ export const VIEWPORTS = [
   { width: 360, height: 740 },
 ] as const;
 
-export async function setLang(page: Page, lang: 'id' | 'en'): Promise<void> {
-  await page.addInitScript((l) => localStorage.setItem('lang', l), lang);
-}
+/** Each language is a page of its own (WEB-13). */
+export const HOME = { id: '/', en: '/en/' } as const;
 
 /** Below 1080 px the menus sit in a panel behind the header's menu button. */
 export async function openTools(page: Page): Promise<void> {
@@ -20,9 +19,11 @@ export async function openTools(page: Page): Promise<void> {
   if ((await toggle.isVisible()) && (await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
 }
 
+/** A language is a link: its page is open when this returns. */
 export async function pick(page: Page, menu: 'lang' | 'theme', item: string): Promise<void> {
   await openTools(page);
   await page.locator(`.${menu}-button`).click();
   await page.getByRole('menuitemradio', { name: item, exact: true }).click();
+  if (menu === 'lang') await page.waitForURL((url) => url.pathname === (item === 'English' ? HOME.en : HOME.id));
   await expect(page.locator(`.${menu}-button`)).toHaveAttribute('aria-expanded', 'false');
 }

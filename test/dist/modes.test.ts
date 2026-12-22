@@ -10,6 +10,7 @@ import type { LinkTarget } from '../../src/content/content';
 import { profileGroups, profileLinks } from '../../src/content/profiles';
 import { t } from '../../src/i18n/catalog';
 import { ogPicture } from '../../src/og/picture';
+import { decode, meta } from './html';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const APPS = {
@@ -67,7 +68,7 @@ beforeAll(() => {
     PUBLIC_CMS_URL: APPS.cms,
     PUBLIC_WEB_URL: SITE,
   });
-  const pages = (dist: string) => ['index.html', '404.html'].map((f) => readFileSync(join(dist, f), 'utf8'));
+  const pages = (dist: string) => ['index.html', '404.html', 'en/index.html'].map((f) => readFileSync(join(dist, f), 'utf8'));
   local = pages(join(ROOT, 'dist'));
   hosted = pages(join(dir, 'dist'));
 }, 120_000);
@@ -75,9 +76,6 @@ beforeAll(() => {
 afterAll(() => rmSync(dir, { recursive: true }));
 
 const between = (page: string, start: string, end: string) => page.slice(page.indexOf(start), page.indexOf(end, page.indexOf(start)));
-/** Texts as a visitor reads them: Astro escapes `&`, quotes and `<`. */
-const decode = (html: string) =>
-  html.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code))).replace(/&(quot|lt|gt|amp);/g, (_, name: string) => ({ quot: '"', lt: '<', gt: '>', amp: '&' })[name]!);
 const hrefs = (html: string) => [...html.matchAll(/<a [^>]*?href="([^"]*)"/g)].map((m) => decode(m[1]!));
 const nav = (page: string) => between(page, '<nav class="app-nav"', '</nav>');
 const cards = (page: string) => between(page, '<ul class="cards"', '</ul>');
@@ -87,7 +85,7 @@ const profiles = (page: string) => [...page.matchAll(/<a class="profile"[^>]*>/g
 
 describe('texts about a local computer (WEB-11, decision 256)', () => {
   it('are in the page in local mode', () => {
-    for (const key of LOCAL_ONLY) for (const lang of ['id', 'en'] as const) expect(decode(local[0]!), key).toContain(bundle.texts[key][lang]);
+    for (const key of LOCAL_ONLY) for (const [lang, page] of [['id', local[0]!], ['en', local[2]!]] as const) expect(decode(page), key).toContain(bundle.texts[key][lang]);
   });
 
   it('are not in any page in hosted mode, nor is their link', () => {
@@ -121,6 +119,15 @@ describe('navigation, cards, footer and story follow the bundle (WEB-10)', () =>
     expect(page).not.toContain('hidden-');
   });
 
+  it('on the English page too, with its own places', () => {
+    const page = hosted[2]!;
+    expect(hrefs(nav(page))).toEqual([APPS.cms, '/en/#facts', APPS.dashboard]);
+    expect(hrefs(footer(page))).toEqual([APPS.cms, '/en/#why']);
+    expect(chapters(page)).toEqual(edited.story_order);
+    expect(nav(page)).toMatch(/>a en</);
+    expect(page).not.toContain('hidden-');
+  });
+
   it('with a link for each profile that is set, and no title for a group without one', () => {
     const attrs = (a: string) => ({ href: /href="([^"]*)"/.exec(a)![1], rel: /rel="([^"]*)"/.exec(a)![1], label: /aria-label="([^"]*)"/.exec(a)![1] });
     const shown = profileLinks(bundle.footer.profiles).map((p) => ({ href: p.href, rel: 'me noopener', label: t('id', p.labelKey) }));
@@ -146,13 +153,24 @@ it('draws the link preview from the subtitle of the bundle (WEB-12)', async () =
 });
 
 describe('address of the site (decision 284)', () => {
+  const MODES = () => [[ROOT, local, 'http://localhost:4321'], [dir, hosted, SITE]] as const;
+  const links = (text: string) => [...text.matchAll(/hreflang="([^"]*)" href="(https?:[^"]*)"/g)].map((m) => [m[1], m[2]]);
+  const alternates = (site: string) => [['id', `${site}/`], ['en', `${site}/en/`], ['x-default', `${site}/`]];
+
   it('is the one of PUBLIC_WEB_URL in the canonical link, og:url and og:image', () => {
-    for (const [pages, site] of [[local, 'http://localhost:4321'], [hosted, SITE]] as const) {
-      expect(pages[0]).toContain(`<link rel="canonical" href="${site}/">`);
-      expect(pages[0]).toContain(`<meta property="og:url" content="${site}/">`);
-      for (const page of pages) expect(page).toContain(`<meta property="og:image" content="${site}/og.png">`);
-      expect(pages[1]).not.toMatch(/rel="canonical"|og:url/);
+    for (const [, pages, site] of MODES()) {
+      for (const [page, address] of [[pages[0]!, `${site}/`], [pages[2]!, `${site}/en/`]] as const) {
+        expect(page.match(/<link rel="canonical"/g)).toHaveLength(1);
+        expect(page).toContain(`<link rel="canonical" href="${address}">`);
+        expect(meta(page, 'og:url')).toBe(address);
+      }
+      for (const page of pages) expect(meta(page, 'og:image')).toBe(`${site}/og.png`);
+      expect(pages[1]).not.toMatch(/rel="canonical"|og:url|rel="alternate"/);
     }
+  });
+
+  it('is in the links between the languages, the same on both pages (WEB-13)', () => {
+    for (const [, pages, site] of MODES()) for (const page of [pages[0]!, pages[2]!]) expect(links(page)).toEqual(alternates(site));
   });
 
   it('comes from .env too, and a wrong one stops the build with its name', () => {
@@ -160,7 +178,7 @@ describe('address of the site (decision 284)', () => {
     const env = { ...process.env };
     delete env['PUBLIC_WEB_URL'];
     expect(() => build(env)).toThrow(/PUBLIC_WEB_URL must be/);
-  });
+  }, 120_000);
 });
 
 it('lets only its own scripts run: every inline one after the policy has its hash in it, in both modes', () => {

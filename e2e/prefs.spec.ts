@@ -3,17 +3,43 @@ import { app_links, footer, navbar } from '../src/content/content';
 import { pick } from './helpers';
 
 // Decision 144: theme and language travel between the apps as `?theme=&lang=`.
-test('parameters apply before first paint, are stored and leave the address bar; others stay', async ({ page }) => {
-  await page.goto('/?focus=esc-2&theme=dark&lang=en#facts');
+test('parameters lead to the page of the language, the theme is stored, and both leave the address bar; others stay', async ({ page }) => {
   const html = page.locator('html');
-  await expect(html).toHaveAttribute('data-theme', 'dark');
-  await expect(html).toHaveAttribute('lang', 'en');
-  expect(new URL(page.url()).search).toBe('?focus=esc-2');
-  expect(new URL(page.url()).hash).toBe('#facts');
-  expect(await page.evaluate(() => [localStorage.getItem('theme'), localStorage.getItem('lang')])).toEqual(['dark', 'en']);
-  await page.goto('/');
-  await expect(html).toHaveAttribute('data-theme', 'dark');
-  await expect(html).toHaveAttribute('lang', 'en');
+  for (const [from, theme, to] of [
+    ['/?focus=esc-2&theme=dark&lang=en#facts', 'dark', '/en/?focus=esc-2#facts'],
+    ['/en/?theme=light&lang=id&focus=esc-2#facts', 'light', '/?focus=esc-2#facts'],
+    ['/?theme=dark&lang=id#facts', 'dark', '/#facts'],
+    ['/en/?theme=light&lang=en', 'light', '/en/'],
+    ['/?lang=en', 'light', '/en/'],
+  ] as const) {
+    await page.goto(from);
+    await page.waitForURL((url) => url.pathname + url.search + url.hash === to);
+    await expect(html).toHaveAttribute('lang', to.startsWith('/en/') ? 'en' : 'id');
+    await expect(html).toHaveAttribute('data-theme', theme);
+    expect(await page.evaluate(() => [localStorage.getItem('theme'), localStorage.getItem('lang')])).toEqual([theme, null]);
+  }
+});
+
+test('the way to the other language shows nothing of the first page and leaves no step back to it', async ({ page }) => {
+  await page.goto('/en/');
+  await page.addInitScript(() => {
+    if (!location.search.includes('lang=')) return;
+    new MutationObserver(() => {
+      if (document.body) sessionStorage.setItem('first', getComputedStyle(document.body).visibility);
+    }).observe(document, { childList: true, subtree: true });
+  });
+  // Slow, so the first page is there while the other one is on its way.
+  await page.route(/\/\?theme=dark$/, async (route) => {
+    await new Promise((done) => setTimeout(done, 500));
+    await route.continue();
+  });
+  await page.goto('/en/?theme=dark&lang=id').catch(() => undefined);
+  await page.waitForURL((url) => url.pathname === '/');
+  // Chromium does not even make a body for it; another browser may.
+  expect([null, 'hidden']).toContain(await page.evaluate(() => sessionStorage.getItem('first')));
+  await expect(page.locator('html')).toHaveCSS('visibility', 'visible');
+  await page.goBack();
+  await expect(page).toHaveURL(/\/en\/$/);
 });
 
 test('system from a parameter replaces a stored theme', async ({ page }) => {
@@ -45,8 +71,9 @@ test('links to the other apps carry the current theme and language', async ({ pa
     links.evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).searchParams.toString()));
   expect(new Set(await params())).toEqual(new Set(['theme=system&lang=id']));
   await pick(page, 'theme', 'Gelap');
+  expect(new Set(await params())).toEqual(new Set(['theme=dark&lang=id']));
   await pick(page, 'lang', 'English');
-  expect(new Set(await params())).toEqual(new Set(['theme=dark&lang=en']));
+  await expect.poll(async () => [...new Set(await params())]).toEqual(['theme=dark&lang=en']);
   await expect(page.getByTestId('hero-viewer')).toHaveAttribute('href', /^http:\/\/localhost:5174\/\?theme=dark&lang=en$/);
 });
 

@@ -1,9 +1,10 @@
 ---
 import { chartDuration, DEPARTURES, DWELL_S, headways, INCIDENT, LAST_ARRIVAL, percent, RECORDING, seconds } from '../data/recording';
-import { LANGS, type Lang } from '../i18n/lang';
+import type { Lang } from '../i18n/lang';
 import T from './T.astro';
 
-const clock = (s: number, lang: Lang) => {
+const lang = Astro.currentLocale as Lang;
+const clock = (s: number) => {
   const hh = String(Math.floor(s / 3600)).padStart(2, '0');
   const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
   return lang === 'id' ? `${hh}.${mm}` : `${hh}:${mm}`;
@@ -31,7 +32,7 @@ const tracks = [1, 2] as const;
 ---
 
 <figure class="graph" data-reveal="graph" aria-labelledby="graph-title">
-  <div class="chart" data-i18n-always role="img" aria-labelledby="graph-title" aria-describedby="graph-table">
+  <div class="chart" role="img" aria-labelledby="graph-title" aria-describedby="graph-table">
     <div class="row gaps-row" aria-hidden="true">
       <span class="row-label"><T k="graph.gapsLabel" /></span>
       <span class="gaps num">
@@ -70,11 +71,7 @@ const tracks = [1, 2] as const;
     <div class="axis num" aria-hidden="true">
       {
         ticks.map((s) => (
-          <span class="tick" style={`left:${percent(s)}%`}>
-            {LANGS.map((lang) => (
-              <span data-lang={lang}>{clock(s, lang)}</span>
-            ))}
-          </span>
+          <span class="tick" style={`left:${percent(s)}%`}>{clock(s)}</span>
         ))
       }
     </div>
@@ -92,17 +89,13 @@ const tracks = [1, 2] as const;
         <th scope="col"><T k="graph.col.departs" /></th>
       </tr>
     </thead>
-    <tbody data-i18n-always>
+    <tbody>
       {
         DEPARTURES.map((b) => (
           <tr>
             <td>{b.train}</td>
             <td>{b.track}</td>
-            <td>
-              {LANGS.map((lang) => (
-                <span data-lang={lang}>{clock(seconds(b.departs), lang)}</span>
-              ))}
-            </td>
+            <td>{clock(seconds(b.departs))}</td>
           </tr>
         ))
       }

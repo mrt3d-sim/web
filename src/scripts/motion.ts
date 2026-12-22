@@ -4,12 +4,9 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // One clock (decision 111): the device clock shown in WIB, whatever the device's own time zone.
 const clocks = document.querySelectorAll<HTMLElement>('[data-wib-clock] time');
 if (clocks.length > 0) {
-  const formats = {
-    id: new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }),
-    en: new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }),
-  };
+  const format = new Intl.DateTimeFormat(html.lang === 'en' ? 'en-GB' : 'id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
   const tick = () => {
-    const text = formats[html.lang === 'en' ? 'en' : 'id'].format(new Date());
+    const text = format.format(new Date());
     for (const el of clocks) el.textContent = text;
   };
   tick();

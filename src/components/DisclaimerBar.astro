@@ -1,17 +1,18 @@
 ---
 import { t } from '../i18n/catalog';
+import type { Lang } from '../i18n/lang';
 import Icon from './Icon.astro';
+
+const lang = Astro.currentLocale as Lang;
 ---
 
 <div class="disclaimer" role="note" data-testid="disclaimer">
   <Icon name="info" class="disclaimer-icon" />
-  <span data-lang="id" lang="id">{t('id', 'disclaimer.id')}</span><span data-lang="en" lang="en"
-    >{t('en', 'disclaimer.en')}</span
-  >
+  <span>{t(lang, `disclaimer.${lang}`)}</span>
 </div>
 
 <style>
-  /* Decision 142: one line in the active language, 32 px down to 360 px; never truncates.
+  /* Decision 142: one line, 32 px down to 360 px; never truncates.
      Sticks to the bottom of the viewport (decision 131); last in the page flow, so it never covers the footer. */
   .disclaimer {
     position: sticky;

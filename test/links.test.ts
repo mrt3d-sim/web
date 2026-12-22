@@ -86,13 +86,18 @@ describe('linkAttrs', () => {
     expect(linkAttrs({ app: 'cms' }, defaults, '/')).toEqual({ href: 'http://localhost:8082', 'data-app-link': 'http://localhost:8082' });
   });
 
-  it('puts a path under the base of the site, with or without its final slash', () => {
+  it('leads to a place on the landing page in the language of the link (WEB-13)', () => {
     expect(linkAttrs({ href: '/#why' }, defaults, '/')).toEqual({ href: '/#why' });
-    for (const base of ['/sim', '/sim/']) expect(linkAttrs({ href: '/#why' }, defaults, base)).toEqual({ href: '/sim/#why' });
+    expect(linkAttrs({ href: '/#why' }, defaults, '/en/')).toEqual({ href: '/en/#why' });
+    expect(linkAttrs({ href: '/' }, defaults, '/en/')).toEqual({ href: '/en/' });
+  });
+
+  it('keeps the path of a file or of a page that names its language', () => {
+    for (const href of ['/og.png', '/en/#why']) expect(linkAttrs({ href }, defaults, '/en/')).toEqual({ href });
   });
 
   it('keeps an https address', () => {
-    expect(linkAttrs({ href: 'https://example.test/a' }, defaults, '/sim')).toEqual({ href: 'https://example.test/a' });
+    expect(linkAttrs({ href: 'https://example.test/a' }, defaults, '/en/')).toEqual({ href: 'https://example.test/a' });
   });
 });
 

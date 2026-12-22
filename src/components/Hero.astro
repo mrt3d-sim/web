@@ -4,6 +4,7 @@ import stillDark from '../assets/capture/hero-dark.png';
 import stillLight from '../assets/capture/hero-light.png';
 import { isLocal, readLinks, RUN_GUIDE, SOURCE } from '../config/links';
 import { t } from '../i18n/catalog';
+import type { Lang } from '../i18n/lang';
 import { EAGER_STILL } from '../scripts/eager-still';
 import Icon from './Icon.astro';
 import OccupancyGraph from './OccupancyGraph.astro';
@@ -47,10 +48,7 @@ const stills = [
             formats={['avif', 'webp']}
             widths={[640, 960, 1280, 1920]}
             sizes="(width >= 1248px) 1200px, (width >= 600px) calc(100vw - 48px), 100vw"
-            alt={t('id', 'hero.still.alt')}
-            data-i18n-attr="alt"
-            data-i18n-id={t('id', 'hero.still.alt')}
-            data-i18n-en={t('en', 'hero.still.alt')}
+            alt={t(Astro.currentLocale as Lang, 'hero.still.alt')}
             loading="lazy"
             fetchpriority="high"
             class="still"

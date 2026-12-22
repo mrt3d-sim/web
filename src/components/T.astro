@@ -1,10 +1,11 @@
 ---
 import { t, type MessageKey } from '../i18n/catalog';
+import type { Lang } from '../i18n/lang';
 
-type Props = { k: MessageKey; params?: Record<string, string | number> } | { text: { id: string; en: string } };
+type Props = { k: MessageKey; params?: Record<string, string | number> } | { text: Record<Lang, string> };
 
 const props = Astro.props;
-const text = 'text' in props ? props.text : { id: t('id', props.k, props.params), en: t('en', props.k, props.params) };
+const lang = Astro.currentLocale as Lang;
 ---
 
-<span data-lang="id" lang="id">{text.id}</span><span data-lang="en" lang="en">{text.en}</span>
+{'text' in props ? props.text[lang] : t(lang, props.k, props.params)}
