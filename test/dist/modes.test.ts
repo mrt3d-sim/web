@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -157,6 +158,21 @@ describe('address of the site (decision 284)', () => {
     delete env['PUBLIC_WEB_URL'];
     expect(() => build(env)).toThrow(/PUBLIC_WEB_URL must be/);
   });
+});
+
+it('lets only its own scripts run: every inline one after the policy has its hash in it, in both modes', () => {
+  for (const page of [...local, ...hosted]) {
+    const policy = /<meta http-equiv="content-security-policy" content="([^"]*)">/.exec(page)!;
+    const script = /script-src ([^;]*);/.exec(policy[1]!)![1]!;
+    expect(script).not.toContain('unsafe');
+    const inline = [...page.slice(policy.index).matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]!);
+    expect(inline.length).toBeGreaterThan(0);
+    for (const code of inline) {
+      expect(script).toContain(`'sha256-${createHash('sha256').update(code).digest('base64')}'`);
+      // start.sh puts the real domain in after the build, which would break the hash.
+      expect(code).not.toContain('example.test');
+    }
+  }
 });
 
 it('has no sign-in control on any page (decision 251)', () => {

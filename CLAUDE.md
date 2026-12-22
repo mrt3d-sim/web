@@ -16,6 +16,7 @@ Disclaimer on every page, without scrolling: "Concept/demo — not an official M
 - i18n: Bahasa Indonesia default, language menu; content from the cms bundle, interface texts from message catalogs (ADR 0009). Theme menu: light / dark / system.
 - Fonts: Archivo, and Sometype Mono for figures, self-hosted (`@fontsource-variable`). Tokens: verbatim copy of `../platform/design/tokens.css`.
 - Link preview: the build draws `/og.png` from the bundle (`src/og/picture.ts`, WEB-12); text becomes outlines of the Archivo file, so no machine font is used.
+- Content policy: Astro writes the hashes of its scripts into a meta tag of each page (`security.csp`). It does not hash an `is:inline` script: one after that tag needs `Astro.csp.insertScriptHash`; `pnpm test:dist` finds a missing one.
 - Package manager: pnpm. Node 24 or newer; `.nvmrc` pins 26. Dev port 4321.
 - Go in `simulator` and `api`; Rust in `cms` and `auth`; neither in this repo. No second framework, no UI framework islands unless the owner decides otherwise.
 
