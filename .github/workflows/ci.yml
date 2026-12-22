@@ -9,12 +9,35 @@ permissions:
   contents: read
 
 jobs:
+  # Documents change no image: with nothing else since the last green main, no browser test runs and nothing is published.
+  # Compared with that and not with the commit before, so a red commit stays unproven until its code passes. When in doubt: code.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          green="repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1"
+          base=${BASE:-$(gh api "$green" --jq '.workflow_runs[0].head_sha')} || base=none
+          files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$base...$HEAD" --jq '.files[] | .filename, (.previous_filename // empty)') || files=unknown
+          code=false
+          if [ "$(wc -l <<<"$files")" -ge 300 ] || grep -qvE '^([^/]+\.md|LICENSE[^/]*|docs/.*|\.claude/.*)$' <<<"$files"; then code=true; fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
   check:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: web
-    env:
+    env: &addresses
       PUBLIC_DASHBOARD_URL: http://localhost:5173
       PUBLIC_VIEWER_URL: http://localhost:5174
       PUBLIC_API_DOCS_URL: http://localhost:4322
@@ -49,27 +72,54 @@ jobs:
       - run: bash ../platform/scripts/check-secrets.sh .
         env:
           CHECK_SECRETS_EXTRA: ${{ secrets.CHECK_SECRETS_EXTRA }}
-      - run: pnpm test:dist
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm e2e
-      # A cms release commits only content, so every check above must hold for other lists, order and texts too.
-      - name: The checks hold for a content-only change of the bundle
-        run: |
-          node test/vary-bundle.ts
-          pnpm test
-          pnpm test:dist
-          pnpm e2e
 
-  publish:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: check
+  # A cms release commits only content, so the checks must hold for other lists, order and texts too: once with the content
+  # of the repo, once with a changed bundle.
+  e2e:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    concurrency:
-      group: publish
-      cancel-in-progress: false
-    permissions:
-      contents: read
-      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        content: [as committed, changed]
+    defaults:
+      run:
+        working-directory: web
+    env: *addresses
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: web
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: mrt3d-sim/platform
+          path: platform
+          persist-credentials: false
+          token: ${{ secrets.PLATFORM_READ_TOKEN }}
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with:
+          version: 11.9.0
+          package_json_file: web/package.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 26.13.1
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.content == 'changed'
+        run: node test/vary-bundle.ts && pnpm test
+      - run: pnpm test:dist
+      # The runner has the libraries that the browser needs; installing them with apt took 20 s, and up to six minutes on a bad day.
+      - run: pnpm exec playwright install --only-shell chromium
+      - run: pnpm e2e
+
+  # Beside the other checks, so that nobody waits for it at the end. `publish` sends this very image, when all is green.
+  image:
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -109,6 +159,28 @@ jobs:
         env:
           IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
         run: bash scripts/live-check.sh "$IMAGE"
+      - run: docker save "ghcr.io/$GITHUB_REPOSITORY:$GITHUB_SHA" "ghcr.io/$GITHUB_REPOSITORY:main" -o "$RUNNER_TEMP/web.tar"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-web
+          path: ${{ runner.temp }}/web.tar
+          retention-days: 1
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, e2e, image]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: publish
+      cancel-in-progress: false
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image-web
+          path: ${{ runner.temp }}
+      - run: docker load -i "$RUNNER_TEMP/web.tar"
       # Not the login action: check-secrets refuses the name of its input. The machine is thrown away after the job.
       - name: docker login
         env:
