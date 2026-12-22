@@ -204,10 +204,12 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
 ---
 
 <section id="architecture" class="section" aria-labelledby="architecture-title">
-  <h2 id="architecture-title"><T k="architecture.title" /></h2>
-  <p class="intro"><T k="architecture.intro" /></p>
+  <div class="split">
+    <h2 id="architecture-title"><T k="architecture.title" /></h2>
+    <p class="intro"><T k="architecture.intro" /></p>
+  </div>
   <div class="body">
-  <div class="frame">
+  <div>
   {
     views.map(({ id, layout: L, edges }) => (
       <svg
@@ -308,7 +310,7 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
               ) : n.kind === 'queue' ? (
                 <rect class="box" x={x} y={y} width={w} height={h} rx={h / 2} />
               ) : (
-                <rect class="box" x={x} y={y} width={w} height={h} rx={n.kind === 'app' ? 6 : 2} />
+                <rect class="box" x={x} y={y} width={w} height={h} rx={n.kind === 'app' ? 4 : 2} />
               )}
               {n.kind === 'app' && <line class="bar" x1={x} x2={x + w} y1={y + 9} y2={y + 9} />}
               {LANGS.map((lang) => {
@@ -400,20 +402,10 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
 <style>
   .intro {
     max-width: var(--measure);
-    margin: 0 0 var(--space-4);
+    margin: 0;
   }
-  .frame {
-    padding: var(--space-5) var(--space-4) var(--space-4);
-  }
-  @media (width < 600px) {
-    .frame {
-      padding-inline: var(--space-2);
-    }
-  }
-  .frame {
-    background: var(--surface);
-    border: var(--hairline) solid var(--grid);
-    border-radius: var(--radius-info);
+  .body {
+    margin-top: var(--space-7);
   }
   .diagram {
     display: block;
@@ -488,18 +480,18 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
     }
   }
   .badge circle {
-    fill: var(--surface);
+    fill: var(--page);
     stroke: var(--text-muted);
     stroke-width: 1.25;
   }
   .badge text {
     fill: var(--text);
     font-size: var(--text-xs);
+    font-family: var(--font-num);
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
   }
   .box {
-    fill: var(--surface);
+    fill: var(--page);
     stroke: var(--border-control);
     stroke-width: 1.5;
   }
@@ -528,17 +520,21 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
     font-size: var(--text-xs);
     font-weight: 500;
     paint-order: stroke;
-    stroke: var(--surface);
+    stroke: var(--page);
     stroke-width: 4px;
   }
   .flow-title {
     font-size: var(--text-md);
     line-height: 24px;
-    margin: var(--space-5) 0 var(--space-2);
+    margin: var(--space-6) 0 var(--space-2);
   }
   .flow {
     margin: 0;
-    padding-left: var(--space-5);
+    padding-left: 2.4rem;
+  }
+  .flow li::marker {
+    color: var(--text-muted);
+    font-family: var(--font-num);
   }
   @media (width >= 1200px) {
     .flow {

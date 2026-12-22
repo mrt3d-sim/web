@@ -22,7 +22,7 @@ const link = (key: string, target: object, visible = true) => ({ key, label: { i
 const card = (...args: Parameters<typeof link>) => ({ ...link(...args), description: { id: 'Keterangan', en: 'Description' } });
 const group = (key: string, links: object[], visible = true) => ({ key, title: { id: `${key} id`, en: `${key} en` }, links, visible });
 
-const LOCAL_ONLY = ['hero.local', 'links.note', 'links.howToRun', 'links.localHint'] as const;
+const LOCAL_ONLY = ['hero.local', 'hero.runGuide', 'links.note', 'links.howToRun', 'links.localHint'] as const;
 
 /** The released texts and facts with a subtitle and lists of our own, so a publish cannot change what is tested. */
 const edited = {
@@ -97,7 +97,7 @@ describe('texts about a local computer (WEB-11, decision 256)', () => {
 });
 
 describe('navigation, cards, footer and story follow the bundle (WEB-10)', () => {
-  const chapters = (page: string) => [...page.matchAll(/class="chapter chapter-(\w+)"/g)].map((m) => m[1]);
+  const chapters = (page: string) => [...page.matchAll(/class="chapter chapter-(\w+)\b/g)].map((m) => m[1]);
 
   it('as released', () => {
     const links = readLinks({});

@@ -39,23 +39,27 @@ const daylight = [
 ---
 
 <section id="what" class="story section" aria-labelledby="what-title">
-  <h2 id="what-title"><T k="what.title" /></h2>
-  <p class="story-intro"><T k="what.body" /></p>
-  <nav
-    class="jump"
-    aria-label={t('id', 'jump.label')}
-    data-i18n-attr="aria-label"
-    data-i18n-id={t('id', 'jump.label')}
-    data-i18n-en={t('en', 'jump.label')}
-  >
-    <a href="#why"><T k="jump.about" /></a>
-    <a href="#architecture"><T k="architecture.title" /></a>
-    <a href="#facts"><T k="jump.facts" /></a>
-    <a href="#links"><T k="jump.links" /></a>
-  </nav>
+  <div class="split">
+    <h2 id="what-title"><T k="what.title" /></h2>
+    <div>
+      <p class="story-intro"><T k="what.body" /></p>
+      <nav
+        class="jump"
+        aria-label={t('id', 'jump.label')}
+        data-i18n-attr="aria-label"
+        data-i18n-id={t('id', 'jump.label')}
+        data-i18n-en={t('en', 'jump.label')}
+      >
+        <a href="#why"><T k="jump.about" /></a>
+        <a href="#architecture"><T k="architecture.title" /></a>
+        <a href="#facts"><T k="jump.facts" /></a>
+        <a href="#links"><T k="jump.links" /></a>
+      </nav>
+    </div>
+  </div>
   {
     chapters.map((c) => (
-      <article class:list={['chapter', `chapter-${c.id}`]} aria-labelledby={`story-${c.id}`}>
+      <article class:list={['chapter', `chapter-${c.id}`, 'split']} aria-labelledby={`story-${c.id}`}>
         <div class="text">
           <h3 id={`story-${c.id}`}>
             <T k={key(c.id, 'title')} />
@@ -66,19 +70,11 @@ const daylight = [
         </div>
         {c.image ? (
           <figure class="shot dim-dark" data-reveal="wipe">
-            <span class="shot-chip">
-              <Icon name="info" size={14} />
-              <T k="story.shot.view" />
-              <a class="shot-open" href={links.viewer} data-app-link={links.viewer}>
-                <T k="hero.primary" />
-                <Icon name="arrow" size={14} />
-              </a>
-            </span>
             <Picture
               src={c.image}
               formats={['avif', 'webp']}
               widths={[480, 800, 1200]}
-              sizes="(width >= 900px) 760px, calc(100vw - 32px)"
+              sizes="(width >= 1248px) 757px, (width >= 900px) 64vw, calc(100vw - 32px)"
               alt={t('id', key(c.id, 'alt'))}
               data-i18n-attr="alt"
               data-i18n-id={t('id', key(c.id, 'alt'))}
@@ -86,23 +82,22 @@ const daylight = [
               loading="lazy"
               decoding="async"
             />
-          </figure>
-        ) : c.dash ? (
-          <figure class="shot" data-reveal="wipe" data-testid={`shot-${c.id}`}>
-            <span class="shot-chip">
-              <Icon name="info" size={14} />
-              <T k="story.shot.dash" />
-              <a class="shot-open" href={links.dashboard} data-app-link={links.dashboard}>
-                <T k="hero.secondary" />
+            <figcaption class="shot-caption">
+              <T k="story.shot.view" />
+              <a class="shot-open" href={links.viewer} data-app-link={links.viewer}>
+                <T k="hero.primary" />
                 <Icon name="arrow" size={14} />
               </a>
-            </span>
+            </figcaption>
+          </figure>
+        ) : c.dash ? (
+          <figure class="shot screen" data-reveal="wipe" data-testid={`shot-${c.id}`}>
             {variants(c.id).map((v) => (
               <Picture
                 src={v.src}
                 formats={['avif', 'webp']}
                 widths={[480, 800, 1168, 2336]}
-                sizes="(width >= 1200px) 1168px, calc(100vw - 32px)"
+                sizes="(width >= 1248px) 1200px, calc(100vw - 32px)"
                 alt={t(v.lang, key(c.id, 'alt'))}
                 lang={v.lang}
                 loading="lazy"
@@ -123,14 +118,21 @@ const daylight = [
                 pictureAttributes={{ class: `narrow when-${v.theme}`, 'data-lang': v.lang }}
               />
             ))}
+            <figcaption class="shot-caption">
+              <T k="story.shot.dash" />
+              <a class="shot-open" href={links.dashboard} data-app-link={links.dashboard}>
+                <T k="hero.secondary" />
+                <Icon name="arrow" size={14} />
+              </a>
+            </figcaption>
           </figure>
         ) : (
-          <div class="clock-card">
+          <div>
             <p class="clock-caption clock-live">
               <T k="story.clock.now" />
             </p>
             <p class="clock clock-live" data-wib-clock data-i18n-always>
-              <time class="clock-time">--.--.--</time> <span class="zone">WIB</span>
+              <time class="num">--.--.--</time> <span class="zone">WIB</span>
             </p>
             <p class="clock-caption">
               <T k="story.clock.modes" />
@@ -178,19 +180,15 @@ const daylight = [
 </section>
 
 <style>
-  .story {
-    padding-top: var(--space-8);
-  }
   .story-intro {
     max-width: var(--measure);
     margin: 0;
-    color: var(--text-muted);
   }
   .jump {
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--space-5);
-    margin: var(--space-2) 0 var(--space-7);
+    margin-top: var(--space-1);
   }
   .jump a {
     display: inline-flex;
@@ -199,15 +197,15 @@ const daylight = [
     font-size: var(--text-ui);
   }
   .chapter {
-    display: grid;
-    gap: var(--space-4) var(--space-7);
-    padding: var(--space-6) 0 var(--space-7);
-    border-top: var(--hairline) solid var(--border-control);
+    row-gap: var(--space-5);
+    margin-top: clamp(var(--space-7), 6vw, 80px);
+    align-items: start;
   }
   .text h3 {
-    font-size: var(--text-lg);
-    line-height: 26px;
     margin-bottom: var(--space-2);
+    font-size: var(--text-xl);
+    line-height: 34px;
+    letter-spacing: -0.015em;
   }
   .text p {
     max-width: 40ch;
@@ -215,40 +213,40 @@ const daylight = [
   }
   .shot {
     margin: 0;
-    overflow: hidden;
-    border: var(--hairline) solid var(--grid);
-    border-radius: var(--radius-info);
-    background: var(--surface-2);
-  }
-  .shot-chip {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px var(--space-3);
-    border-bottom: var(--hairline) solid var(--grid);
-    background: var(--surface);
-    color: var(--text-muted);
-    font-size: var(--text-sm);
-    line-height: 18px;
-    font-weight: 600;
-  }
-  .shot-open {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: auto;
-  }
-  @media (pointer: coarse), (width < 600px) {
-    /* 44 px touch target without growing the bar */
-    .shot-open {
-      margin-block: -13px;
-      padding-block: 13px;
-    }
   }
   .shot :global(img) {
     display: block;
     width: 100%;
     height: auto;
+    border-radius: var(--radius-sheet);
+    background: var(--surface-2);
+  }
+  /* A page on a page of the same colour: the line is the edge of the picture. */
+  .screen :global(img) {
+    border: var(--hairline) solid var(--grid);
+  }
+  .shot-caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-5);
+    padding-top: var(--space-2);
+    color: var(--text-muted);
+    font-size: var(--text-ui);
+    line-height: 20px;
+  }
+  .shot-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+  }
+  @media (pointer: coarse), (width < 600px) {
+    /* 44 px touch target without growing the line */
+    .shot-open {
+      margin-block: -12px;
+      padding-block: 12px;
+    }
   }
   @media (width >= 600px) {
     .shot :global(.narrow) {
@@ -260,34 +258,26 @@ const daylight = [
       display: none;
     }
   }
-  .clock-card {
-    padding: var(--space-6);
-    background: var(--surface);
-    border: var(--hairline) solid var(--grid);
-    border-radius: var(--radius-info);
-  }
   .clock {
     display: flex;
     align-items: baseline;
     gap: var(--space-3);
     margin: var(--space-1) 0 var(--space-6);
-    font-size: clamp(3rem, 2rem + 4vw, 5.5rem);
+    font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5.5rem);
     line-height: 1;
     font-weight: 500;
-    font-stretch: 82%;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
   }
   .zone {
-    font-size: var(--text-clock);
     color: var(--text-muted);
+    font-size: var(--text-clock);
     letter-spacing: 0;
   }
   .clock-caption {
     margin: 0;
     color: var(--text-muted);
-    font-size: var(--text-sm);
-    line-height: 18px;
+    font-size: var(--text-ui);
+    line-height: 20px;
   }
   .chips {
     display: flex;
@@ -297,6 +287,7 @@ const daylight = [
     padding: 0;
     list-style: none;
   }
+  /* Specimens of the viewer's chips, not controls: information radius, default cursor, the action in plain text. */
   .chip {
     display: inline-flex;
     align-items: center;
@@ -309,15 +300,12 @@ const daylight = [
     font-size: var(--text-sm);
     font-weight: 500;
     white-space: nowrap;
+    cursor: default;
   }
   .chip.dashed {
     border-color: var(--border-control);
     border-style: dashed;
     background: none;
-  }
-  /* Specimens of the viewer's chips, not controls: information radius, default cursor, the action in plain text. */
-  .chip {
-    cursor: default;
   }
   .dot {
     width: 8px;
@@ -341,8 +329,8 @@ const daylight = [
     margin: var(--space-2) 0 0;
     padding: 0;
     list-style: none;
-    font-size: var(--text-sm);
-    line-height: 18px;
+    font-size: var(--text-ui);
+    line-height: 20px;
     color: var(--text-muted);
   }
   .daylight :global(img) {
@@ -350,7 +338,7 @@ const daylight = [
     width: 100%;
     height: auto;
     margin-bottom: var(--space-1);
-    border-radius: var(--radius-info);
+    border-radius: var(--radius-control);
   }
   @media (width >= 700px) {
     .daylight {
@@ -358,36 +346,28 @@ const daylight = [
     }
   }
   @media (width >= 900px) {
-    .chapter {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-      align-items: start;
-    }
     .text {
       position: sticky;
-      top: 92px;
-      padding-top: var(--space-1);
+      top: 76px;
     }
-    /* The dashboard captures are dense; at full content width their text stays readable. */
-    :is(.chapter-incident, .chapter-dashboard) {
-      grid-template-columns: minmax(0, 1fr);
+    /* The dashboard pictures are dense; at full content width their text stays readable. */
+    :is(.chapter-incident, .chapter-dashboard) > * {
+      grid-column: 1 / -1;
     }
     :is(.chapter-incident, .chapter-dashboard) .text {
       position: static;
+      display: grid;
+      grid-template-columns: subgrid;
+    }
+    :is(.chapter-incident, .chapter-dashboard) .text p {
+      max-width: var(--measure);
+      padding-top: 6px;
     }
   }
   @media (width < 600px) {
     .jump {
       display: grid;
       grid-template-columns: repeat(2, max-content);
-    }
-    .story {
-      padding-top: var(--space-7);
-    }
-    .chapter {
-      padding: var(--space-5) 0 var(--space-6);
-    }
-    .clock-card {
-      padding: var(--space-4);
     }
   }
 </style>
