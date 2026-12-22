@@ -15,7 +15,7 @@ for (const viewport of VIEWPORTS) {
 
       test('disclaimer bar is fully visible at the bottom, unoccluded, on its own ground', async ({ page }) => {
         const bar = page.getByTestId('disclaimer');
-        await expect(bar).toHaveCSS('background-color', 'rgb(22, 28, 27)');
+        await expect(bar).toHaveCSS('background-color', 'rgb(230, 235, 233)');
         await expect(bar).toHaveAttribute('role', 'note');
         // Decision 131: at the bottom of the viewport, never between the header and the content.
         const box = (await bar.boundingBox())!;

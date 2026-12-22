@@ -75,7 +75,8 @@ function line(text: string, x: number, baseline: number, size: number): string {
 
 /** The link preview (decision 277): project mark with its name, subtitle in both languages and the disclaimer over the hero still. */
 export async function ogPicture(subtitle: Record<Lang, string>): Promise<Buffer> {
-  const ground = token('disclaimer-bg');
+  // Light letters on graphite over the picture, whatever the disclaimer bar of the page looks like.
+  const ground = token('text');
   const size = Math.min(...LANGS.map((lang) => fit(subtitle[lang], COLUMNS[lang])));
   const column = (lang: Lang) => {
     const { x, y, width } = COLUMNS[lang];
@@ -89,7 +90,7 @@ export async function ogPicture(subtitle: Record<Lang, string>): Promise<Buffer>
     </linearGradient>
     <rect width="100%" height="100%" fill="url(#scrim)"/>
     <rect y="${HEIGHT - BAR}" width="100%" height="${BAR}" fill="${ground}"/>
-    <g fill="${token('disclaimer-text')}">
+    <g fill="${token('plot')}">
       ${column('id')}${column('en')}
       ${line(t('id', 'disclaimer.id'), COLUMNS.id.x, HEIGHT - BAR / 2 + 6, 16)}
       ${line(t('en', 'disclaimer.en'), COLUMNS.en.x, HEIGHT - BAR / 2 + 6, 16)}
