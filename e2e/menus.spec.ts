@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { SOURCE } from '../src/config/links';
 import { navbar } from '../src/content/content';
 import { t } from '../src/i18n/catalog';
 import { openTools, pick } from './helpers';
@@ -67,6 +68,20 @@ test('header controls are 44 px below 600 px, without tooltips in the panel', as
     await expect(button.locator('.tip')).toBeHidden();
   }
 });
+
+for (const width of [1440, 1080, 390, 360, 320]) {
+  test(`the source code is one press away in the header at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto('/');
+    const link = page.locator('header').getByRole('link', { name: t('id', 'footer.profile.github_org') });
+    await expect(link).toBeInViewport({ ratio: 1 });
+    await expect(link).toHaveAttribute('href', SOURCE);
+    await expect(link).toHaveText('GitHub');
+    await pick(page, 'lang', 'English');
+    await expect(link).toHaveCount(0);
+    await expect(page.locator('header').getByRole('link', { name: t('en', 'footer.profile.github_org') })).toBeVisible();
+  });
+}
 
 test('keyboard: ↓ opens on the checked item, arrows wrap, Home/End jump, Enter selects', async ({ page }) => {
   await page.goto('/');

@@ -1,8 +1,9 @@
 ---
 import logoDark from '../assets/brand/logo-dark.png';
 import logoLight from '../assets/brand/logo-light.png';
-import { isLocal, linkAttrs, readLinks, RUN_GUIDE } from '../config/links';
+import { isLocal, linkAttrs, readLinks, RUN_GUIDE, SOURCE } from '../config/links';
 import { navbar } from '../content/content';
+import { GITHUB } from '../content/profiles';
 import { t } from '../i18n/catalog';
 import Icon from './Icon.astro';
 import PrefMenu from './PrefMenu.astro';
@@ -26,6 +27,17 @@ const hint = {
       <img class="logo-dark" src={logoDark.src} width={logoDark.width} height={logoDark.height} alt={alt} />
     </a>
     <div class="header-tools-wrap">
+      <a
+        class="header-control github"
+        href={SOURCE}
+        aria-label={t('id', 'footer.profile.github_org')}
+        data-i18n-attr="aria-label"
+        data-i18n-id={t('id', 'footer.profile.github_org')}
+        data-i18n-en={t('en', 'footer.profile.github_org')}
+      >
+        <svg width="18" height="18" viewBox={GITHUB.viewBox} fill="currentColor" aria-hidden="true"><path d={GITHUB.d} /></svg>
+        <span data-i18n-always>GitHub</span>
+      </a>
       <button type="button" class="header-control header-toggle" aria-expanded="false" aria-controls="header-tools">
         <span class="sr-only"><T k="header.menu" /></span>
         <Icon name="menu" size={20} class="icon-open" />
@@ -115,6 +127,7 @@ const hint = {
   .header-tools-wrap {
     margin-left: auto;
   }
+  .header-tools-wrap,
   .header-tools,
   .app-nav {
     display: flex;
