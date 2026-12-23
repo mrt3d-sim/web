@@ -155,6 +155,7 @@ function follow(back: boolean): void {
 addEventListener('pageshow', (e) => e.persisted && follow(true));
 // An `/en/` page opened by its address speaks for itself until somebody chooses.
 addEventListener('focus', () => follow(document.cookie !== linked));
+for (const { dataset } of document.querySelectorAll<HTMLElement>('.a11y-form [data-device]')) matchMedia(dataset.device!).addEventListener('change', () => follow(false));
 // Before the phone panel, so Escape closes an inner menu first.
 for (const root of document.querySelectorAll<HTMLElement>('[data-menu]')) initMenu(root);
 const panel = document.querySelector<HTMLElement>('.header-tools')!;

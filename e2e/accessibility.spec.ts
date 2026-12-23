@@ -96,10 +96,9 @@ test('what the device asks for is on, cannot be switched off and is not kept as 
   await panel(page).getByRole('button', { name: t('id', 'a11y.reset') }).click();
   expect(await shown(page)).toEqual({ contrast: 'more', motion: 'less' });
 
-  // Switched off there while the page is open: nobody chose it here.
+  // Switched off there while the page is open and keeps the focus: nobody chose it here.
   await page.emulateMedia({ reducedMotion: 'no-preference', contrast: 'no-preference' });
-  await focusTab(page);
-  expect(await shown(page)).toEqual({});
+  await expect.poll(() => shown(page)).toEqual({});
   await expect(panel(page).getByRole('checkbox', { name: t('id', 'a11y.motion'), exact: true })).toBeEnabled();
 });
 
