@@ -355,7 +355,7 @@ test('the language menu takes the report along, though it left the address bar, 
   await expect(page.locator('#along')).toBeHidden();
 });
 
-test('a report link that somebody made up changes nothing: no value of its own, no markup', async ({ page }) => {
+test('a report link that somebody made up changes nothing: no value of its own, no markup', async ({ page, baseURL }) => {
   await serve(page);
   await page.goto('/masukan/?kind=spam&app=%3Cb%3E&floor=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E&camera=1,2&sim_time=soon&version=a%20b&website=x&message=hi');
   const { form, app, message } = ui(page);
@@ -365,8 +365,9 @@ test('a report link that somebody made up changes nothing: no value of its own, 
   await expect(message).toHaveValue('');
   await expect(page.locator('#along')).toBeHidden();
   await expect(page.locator('main img')).toHaveCount(0);
-  // A floor that this page does not know yet shows by its id; what is missing has no row.
-  await page.goto('/masukan/?floor=mezzanine');
+  // A floor that this page does not know yet shows by its id; what is missing has no row. Two slashes are one for the server, but a
+  // bare path that starts with them names another host.
+  await page.goto(`${baseURL}//masukan/?floor=mezzanine`);
   await expect(page.locator('#along dd:visible')).toHaveText(['mezzanine']);
 });
 
