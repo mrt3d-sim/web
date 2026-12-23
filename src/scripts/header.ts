@@ -20,8 +20,10 @@ function applyTheme(theme: string): void {
   else document.startViewTransition(() => setTheme(theme));
 }
 
+let linked: string;
 /** Links to the other apps carry the current theme and language (decision 144). */
 function updateAppLinks(): void {
+  linked = document.cookie;
   for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-app-link]')) {
     a.href = carryPrefs(a.dataset.appLink!, themePref, html.dataset.lang ?? html.lang);
   }
@@ -113,14 +115,16 @@ function initMenu(root: HTMLElement): void {
 }
 
 updateAppLinks();
-// Back may show this page as it was left, before a choice elsewhere. No reload: Firefox would take that for opened from outside,
-// and lead from `/` to `/en/` (decision 581).
-addEventListener('pageshow', (e) => {
-  if (!e.persisted) return;
-  takePrefs(true);
+// Another tab may have chosen something since, and Back may show this page as it was left. No reload: Firefox would take that for
+// opened from outside, and lead from `/` to `/en/` (decision 581).
+function follow(back: boolean): void {
+  takePrefs(back);
   themePref = html.dataset.theme ?? 'system';
   updateAppLinks();
-});
+}
+addEventListener('pageshow', (e) => e.persisted && follow(true));
+// An `/en/` page opened by its address speaks for itself until somebody chooses.
+addEventListener('focus', () => follow(document.cookie !== linked));
 // Before the phone panel, so Escape closes an inner menu first.
 for (const root of document.querySelectorAll<HTMLElement>('[data-menu]')) initMenu(root);
 

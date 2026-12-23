@@ -155,14 +155,19 @@ test('a page that shows another language than the last choice does not undo it: 
     await expect(page.locator('html')).toHaveAttribute('lang', shown);
     expect(await carried(page), `Back to ${path}`).toEqual([`theme=system&lang=${chosen}`]);
   }
-  // Opened by its address, `/en/` is a choice of its own.
+  // Opened by its address, `/en/` is a choice of its own, until somebody chooses in another tab.
   await page.goto('/en/');
+  const focus = () => page.evaluate(() => dispatchEvent(new Event('focus')));
+  await focus();
   expect(await carried(page)).toEqual(['theme=system&lang=en']);
+  await setPrefs(page, 'theme=dark&lang=id');
+  await focus();
+  expect(await carried(page)).toEqual(['theme=dark&lang=id']);
   await setPrefs(page, 'lang=en');
   await page.goto('/no-such-page');
   await page.locator('.brand').click();
   await page.waitForURL((url) => url.pathname === '/');
-  expect(await carried(page), 'a link inside the site').toEqual(['theme=system&lang=en']);
+  expect(await carried(page), 'a link inside the site').toEqual(['theme=dark&lang=en']);
 });
 
 test('the 404 page speaks both languages: it never leads away, and its links carry the language of the visitor', async ({ page }) => {

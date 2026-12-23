@@ -165,20 +165,20 @@ test('theme: light, dark and system apply, persist and follow the OS', async ({ 
   await expect(body).toHaveCSS('background-color', LIGHT);
 });
 
-test('a page kept by the browser takes what was chosen elsewhere since: the theme in place, the language for its links', async ({ page }) => {
+test('a page that comes to the front again, or back, takes what was chosen elsewhere since: the theme in place, the language for its links', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => ((window as unknown as { __same: boolean }).__same = true));
-  for (const [cookie, own, theme, lang] of [
-    ['theme=dark&lang=en', 'light', 'dark', 'en'],
-    ['theme=system&lang=en', 'light', 'system', 'en'],
+  for (const [event, cookie, own, theme, lang] of [
+    ['focus', 'theme=dark&lang=en', 'light', 'dark', 'en'],
+    ['pageshow', 'theme=system&lang=en', 'light', 'system', 'en'],
     // A browser that keeps no cookie has the own copy.
-    ['', 'dark', 'dark', 'id'],
+    ['pageshow', '', 'dark', 'dark', 'id'],
   ] as const) {
     if (cookie) await setPrefs(page, cookie);
     else await page.context().clearCookies();
     await page.evaluate((t) => localStorage.setItem('theme', t), own);
-    // Playwright turns the back/forward cache off, so its event is made here.
-    await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    // Playwright turns the back/forward cache off and gives every tab the focus, so both events are made here.
+    await page.evaluate((type) => dispatchEvent(new PageTransitionEvent(type, { persisted: true })), event);
     expect(await page.evaluate(() => ['__same' in window, location.pathname, document.documentElement.dataset['theme'] ?? 'system'])).toEqual([true, '/', theme]);
     await expect(page.getByTestId('hero-viewer')).toHaveAttribute('href', `http://localhost:5174/?theme=${theme}&lang=${lang}`);
     await page.locator('.theme-button').click();
