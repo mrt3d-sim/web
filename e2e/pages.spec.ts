@@ -1,0 +1,120 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { DISCUSSIONS } from '../src/config/links';
+import { BUILT, PAGES } from '../src/i18n/addresses';
+import { t } from '../src/i18n/catalog';
+import { LANGS } from '../src/i18n/lang';
+import { openTools, prefs, setPrefs } from './helpers';
+
+// What every page of text beside the landing page has to keep.
+for (const key of BUILT.filter((page) => page !== 'home')) {
+  for (const lang of LANGS) {
+    const address = PAGES[key][lang];
+
+    test(`${address}: one h1, headings in order, every section named by its heading`, async ({ page }) => {
+      await page.goto(address);
+      const levels = await page.locator('main').evaluate((main) => [...main.querySelectorAll('h1, h2, h3, h4')].filter((h) => h.checkVisibility()).map((h) => Number(h.tagName[1])));
+      expect(levels[0]).toBe(1);
+      expect(levels.filter((level) => level === 1)).toHaveLength(1);
+      expect(levels.filter((level, i) => i > 0 && level > levels[i - 1]! + 1)).toEqual([]);
+      const nameless = await page.locator('main section').evaluateAll((sections) => sections.filter((s) => !s.querySelector(`h2#${s.getAttribute('aria-labelledby')}`)).map((s) => s.id));
+      expect(nameless).toEqual([]);
+    });
+
+    test(`${address}: from 320 to 1440 px and with larger text nothing is cut off, and a line has at most 75 characters`, async ({ page }) => {
+      for (const text of ['', 'larger']) {
+        await setPrefs(page, `text=${text}&lang=${lang}`);
+        await page.goto(address);
+        for (const width of [320, 390, 640, 900, 1280, 1440]) {
+          await page.setViewportSize({ width, height: 800 });
+          const found = await page.evaluate(() => {
+            const long: string[] = [];
+            const wide: string[] = [];
+            for (const el of document.querySelectorAll('main p, main li, main h1, main h2, main dd, main dt')) {
+              if (!el.checkVisibility() || el.closest('.sr-only')) continue;
+              const range = document.createRange();
+              range.selectNodeContents(el);
+              const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.bottom)));
+              if (/^(P|LI|DD)$/.test(el.tagName) && lines.size > 1 && el.textContent!.trim().length / lines.size > 75) long.push(el.textContent!.trim());
+              if (range.getBoundingClientRect().right > document.documentElement.clientWidth) wide.push(el.textContent!.trim());
+            }
+            return { page: document.documentElement.scrollWidth - innerWidth, long, wide };
+          });
+          expect(found, `${width} px, text=${text}`).toEqual({ page: 0, long: [], wide: [] });
+        }
+      }
+    });
+
+    for (const cookie of ['theme=light', 'theme=dark', 'theme=light&contrast=more', 'theme=dark&contrast=more']) {
+      test(`axe finds no WCAG A/AA violations on ${address}: ${cookie}`, async ({ page }) => {
+        await setPrefs(page, `${cookie}&lang=${lang}`);
+        await page.goto(address);
+        const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+        expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+      });
+    }
+  }
+}
+
+// The form of the feedback page has its own test.
+for (const key of BUILT.filter((page) => page !== 'home' && page !== 'feedback')) {
+  test(`${PAGES[key].id}: Tab reaches every control in order, between the header and the disclaimer`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await setPrefs(page, 'text=larger&focus=strong');
+    await page.goto(PAGES[key].id);
+    const controls = page.locator('main a:visible, main button:visible, main input:enabled:visible:not([type=radio]:not(:checked))');
+    await page.locator('main').focus();
+    for (const control of await controls.all()) {
+      await page.keyboard.press('Tab');
+      await expect(control).toBeFocused();
+      const [box, header, bar] = [(await control.boundingBox())!, (await page.locator('.head').boundingBox())!, (await page.getByTestId('disclaimer').boundingBox())!];
+      expect(box.y).toBeGreaterThanOrEqual(header.y + header.height);
+      expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+    }
+    expect(await controls.count()).toBeGreaterThan(1);
+  });
+}
+
+for (const lang of LANGS) {
+  test(`accessibility page: the panel leads to it, and its open form and the panel show the same choices, ${lang}`, async ({ page }) => {
+    await page.goto(PAGES.feedback[lang]);
+    await openTools(page);
+    await page.locator('.a11y-button').click();
+    await page.getByRole('link', { name: t(lang, 'a11y.more') }).click();
+    await expect(page).toHaveURL(PAGES.accessibility[lang]);
+    await expect(page.getByRole('heading', { level: 1, name: t(lang, 'a11y.title') })).toBeVisible();
+
+    const form = page.getByRole('region', { name: t(lang, 'accessibility.panel') });
+    await form.getByRole('radio', { name: t(lang, 'a11y.text.larger') }).check();
+    await form.getByRole('checkbox', { name: t(lang, 'a11y.links') }).check();
+    expect(await prefs(page)).toEqual({ text: 'larger', links: 'underline' });
+    await expect(page.locator('html')).toHaveAttribute('data-text', 'larger');
+
+    await openTools(page);
+    await page.locator('.a11y-button').click();
+    const panel = page.getByRole('group', { name: t(lang, 'a11y.title') });
+    await expect(panel.getByRole('radio', { name: t(lang, 'a11y.text.larger') })).toBeChecked();
+    await expect(panel.getByRole('checkbox', { name: t(lang, 'a11y.links') })).toBeChecked();
+    await panel.getByRole('button', { name: t(lang, 'a11y.reset') }).click();
+    await expect(form.getByRole('checkbox', { name: t(lang, 'a11y.links') })).not.toBeChecked();
+    expect(await prefs(page)).toEqual({});
+  });
+
+  test(`accessibility page: a problem goes to the feedback form as a fault, or to GitHub, ${lang}`, async ({ page }) => {
+    await page.goto(PAGES.accessibility[lang]);
+    const report = page.getByRole('region', { name: t(lang, 'accessibility.report') });
+    expect(await report.getByRole('link').evaluateAll((links) => links.map((a) => a.getAttribute('href')))).toEqual([`${PAGES.feedback[lang]}?kind=bug&app=other`, DISCUSSIONS]);
+  });
+}
+
+test.describe('without a script', () => {
+  test.use({ javaScriptEnabled: false });
+  test('the accessibility page says that the panel needs one, instead of showing choices that do nothing', async ({ page }) => {
+    await page.goto(PAGES.accessibility.id);
+    // By its element: the search for a text leaves out what stands in <noscript>.
+    const note = page.locator('main noscript p');
+    await expect(note).toBeVisible();
+    await expect(note).toHaveText(t('id', 'accessibility.panel.noscript'));
+    await expect(page.locator('input:visible, button:visible')).toHaveCount(0);
+  });
+});

@@ -112,7 +112,7 @@ main.section {
   padding-block: var(--space-7);
 }
 
-main.section > h1 {
+main.section h1 {
   font-size: var(--text-display);
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -120,6 +120,16 @@ main.section > h1 {
 
 main.section p {
   max-width: var(--measure);
+}
+
+main.section ul {
+  max-width: var(--measure);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+main.section li + li {
+  margin-top: var(--space-2);
 }
 
 /* The one grid of the page: a title, and its content on two thirds beside it. */

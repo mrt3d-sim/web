@@ -1,0 +1,64 @@
+---
+import AccessibilityForm from '../components/AccessibilityForm.astro';
+import T from '../components/T.astro';
+import TextSection from '../components/TextSection.astro';
+import { DISCUSSIONS } from '../config/links';
+import { PAGES, staticPaths } from '../i18n/addresses';
+import { keysOf, t } from '../i18n/catalog';
+import type { Lang } from '../i18n/lang';
+import Base from '../layouts/Base.astro';
+
+export const getStaticPaths = () => staticPaths('accessibility');
+
+const lang = Astro.currentLocale as Lang;
+---
+
+<Base title={t(lang, 'accessibility.meta.title')} description={t(lang, 'accessibility.meta.description')}>
+  <main id="main" class="section" tabindex="-1">
+    <div>
+      <h1><T k="a11y.title" /></h1>
+      <p><T k="accessibility.intro" /></p>
+    </div>
+    <TextSection id="panel" titleKey="accessibility.panel">
+      <p><T k="accessibility.panel.body" /></p>
+      <noscript><p><T k="accessibility.panel.noscript" /></p></noscript>
+      <AccessibilityForm />
+    </TextSection>
+    <TextSection id="works" titleKey="accessibility.works">
+      <ul>{keysOf('accessibility.works.').map((key) => <li><T k={key} /></li>)}</ul>
+    </TextSection>
+    <TextSection id="missing" titleKey="accessibility.missing">
+      <ul>{keysOf('accessibility.missing.').map((key) => <li><T k={key} /></li>)}</ul>
+    </TextSection>
+    <TextSection id="aim" titleKey="accessibility.aim">
+      <p><T k="accessibility.aim.body" /></p>
+      <p><T k="accessibility.aim.checked" /></p>
+    </TextSection>
+    <TextSection id="report" titleKey="accessibility.report">
+      <p><T k="accessibility.report.body" /></p>
+      <ul>
+        <li><a href={`${PAGES.feedback[lang]}?kind=bug&app=other`}><T k="accessibility.report.form" /></a></li>
+        <li><a href={DISCUSSIONS}><T k="accessibility.report.github" /></a></li>
+      </ul>
+    </TextSection>
+  </main>
+</Base>
+
+<style>
+  main {
+    display: grid;
+    align-content: start;
+    gap: var(--space-7);
+  }
+  /* One long word: with the largest text it would be wider than a screen of 320 px. */
+  main h1 {
+    font-size: min(var(--text-display), 14vw);
+  }
+  main :global(.a11y-form) {
+    max-width: 24rem;
+    padding: var(--space-4);
+    border: var(--hairline) solid var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+  }
+</style>

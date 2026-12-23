@@ -113,6 +113,7 @@ clips load only for the active theme.
 
 The accessibility panel in the header offers larger text, high contrast, less motion, underlined links, a strong focus ring
 and the 3D view as text. Its choices stand in the same cookie, and it follows what the device already asks for.
+`/aksesibilitas/` and `/en/accessibility/` say what works and what is still missing.
 
 The look is direction B "Grafik" of the shared design: a white (or graphite) page without boxes, one grid with the title
 on the left and its content beside it, and a tinted ground only under the track-occupancy graph. On a desktop the title,
