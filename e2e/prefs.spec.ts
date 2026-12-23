@@ -192,6 +192,23 @@ test('the 404 page speaks both languages: it never leads away, and its links car
   expect(await carried(page)).toEqual(['theme=system&lang=id']);
 });
 
+test('a browser that keeps nothing keeps what was chosen on this page when its tab comes back to the front', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(document, 'cookie', { get: () => '', set: () => {} });
+    Object.defineProperty(window, 'localStorage', {
+      get: () => {
+        throw new DOMException('blocked', 'SecurityError');
+      },
+    });
+  });
+  await page.goto('/');
+  await pick(page, 'theme', 'Gelap');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.evaluate(() => dispatchEvent(new Event('focus')));
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await carried(page)).toEqual(['theme=dark&lang=id']);
+});
+
 for (const motion of ['no-preference', 'reduce'] as const) {
   test(`a theme choice ${motion === 'reduce' ? 'switches at once under reduced motion' : 'cross-fades'}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: motion });

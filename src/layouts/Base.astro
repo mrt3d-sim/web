@@ -135,7 +135,8 @@ const LOCALES = { id: 'id_ID', en: 'en_GB' };
             if (theme) localStorage.setItem('theme', theme);
             else theme = localStorage.getItem('theme');
           } catch {
-            /* storage unavailable: the parameter or the cookie still applies, else the default */
+            // Storage unavailable: the parameter or the cookie still applies, else what this page shows.
+            theme ??= d.dataset.theme;
           }
           if (theme === 'light' || theme === 'dark') d.dataset.theme = theme;
           else delete d.dataset.theme;
