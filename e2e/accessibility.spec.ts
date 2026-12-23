@@ -196,14 +196,24 @@ for (const text of ['large', 'larger'] as const) {
             header: header.scrollWidth - header.clientWidth,
             controls: boxes.filter((b, i) => b.right > end || (i > 0 && b.left < boxes[i - 1]!.right)).length,
             disclaimer: said.right > bar.right || said.top < bar.top || said.bottom > bar.bottom || Math.abs(bar.bottom - window.innerHeight) > 1,
+            // Not by scrollWidth: a number may use the padding of its block.
+            trains: [...document.querySelectorAll('.graph .block > span')].filter((el) => el.getBoundingClientRect().right > el.parentElement!.getBoundingClientRect().right).map((el) => el.textContent),
           };
         });
-        expect(problems, `${width} px`).toEqual({ page: 0, header: 0, controls: 0, disclaimer: false });
+        expect(problems, `${width} px`).toEqual({ page: 0, header: 0, controls: 0, disclaimer: false, trains: [] });
         await expect(line).toBeInViewport({ ratio: 1 });
       }
     });
   }
 }
+
+test('at the normal text size every train that has left keeps its number in the graph, from 320 px on', async ({ page }) => {
+  await page.goto('/');
+  for (const width of [320, 390, 720, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.locator('.graph .block:not(.short) > span').evaluateAll((all) => all.filter((el) => !el.checkVisibility()).map((el) => el.textContent)), `${width} px`).toEqual([]);
+  }
+});
 
 for (const viewport of [{ width: 320, height: 640 }, { width: 1280, height: 800 }]) {
   test(`the strong focus ring is whole on every control, ${viewport.width}x${viewport.height}`, async ({ page }) => {
