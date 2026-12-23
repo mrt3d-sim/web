@@ -1,7 +1,7 @@
 import { carryPrefs } from '../config/links';
 
-// From the head script (decision 580): the first keeps a choice for all apps, the second applies what counts now.
-declare function sharePref(name: 'theme' | 'lang', value: string): void;
+// From the head script (decision 580): the first keeps a choice for all apps, or drops it without a value; the second applies what counts now.
+declare function sharePref(name: string, value: string): void;
 declare function takePrefs(back: boolean): void;
 
 const html = document.documentElement;
@@ -13,10 +13,10 @@ function setTheme(theme: string): void {
 }
 
 let themePref = html.dataset.theme ?? 'system';
-/** Decision 144: a chosen theme cross-fades over 200 ms (global.css); at once under reduced motion. First paint never comes here. */
+/** Decision 144: a chosen theme cross-fades over 200 ms (global.css); at once with less motion. First paint never comes here. */
 function applyTheme(theme: string): void {
   themePref = theme;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.startViewTransition) setTheme(theme);
+  if (html.dataset.motion || !document.startViewTransition) setTheme(theme);
   else document.startViewTransition(() => setTheme(theme));
 }
 
@@ -114,20 +114,58 @@ function initMenu(root: HTMLElement): void {
   });
 }
 
+const forms = document.querySelectorAll<HTMLFormElement>('.a11y-form');
+/** The panel shows what counts on this page; what the device asks for is on and stays on (decision 635). */
+function showChoices(): void {
+  for (const form of forms) {
+    for (const input of form.querySelectorAll('input')) {
+      input.checked = input.value === (html.dataset[input.name] ?? '');
+      input.disabled = !!input.dataset.device && matchMedia(input.dataset.device).matches;
+    }
+  }
+}
+for (const form of forms) {
+  const done = form.querySelector<HTMLElement>('[role=status]')!;
+  form.addEventListener('change', (e) => {
+    const input = e.target as HTMLInputElement;
+    sharePref(input.name, input.checked ? input.value : '');
+    done.textContent = '';
+    follow(false);
+    // Larger text may have moved it out of sight.
+    input.scrollIntoView({ block: 'nearest' });
+  });
+  form.addEventListener('reset', (e) => {
+    e.preventDefault();
+    for (const { name } of form.querySelectorAll('input')) sharePref(name, '');
+    follow(false);
+    done.textContent = done.dataset.text!;
+  });
+}
+
 updateAppLinks();
+showChoices();
 // Another tab may have chosen something since, and Back may show this page as it was left. No reload: Firefox would take that for
 // opened from outside, and lead from `/` to `/en/` (decision 581).
 function follow(back: boolean): void {
   takePrefs(back);
   themePref = html.dataset.theme ?? 'system';
   updateAppLinks();
+  showChoices();
 }
 addEventListener('pageshow', (e) => e.persisted && follow(true));
 // An `/en/` page opened by its address speaks for itself until somebody chooses.
 addEventListener('focus', () => follow(document.cookie !== linked));
 // Before the phone panel, so Escape closes an inner menu first.
 for (const root of document.querySelectorAll<HTMLElement>('[data-menu]')) initMenu(root);
+const panel = document.querySelector<HTMLElement>('.header-tools')!;
+const a11yButton = document.querySelector<HTMLElement>('.a11y-button')!;
+const a11y = popup(a11yButton, document.querySelector<HTMLElement>('.a11y-menu')!, a11yButton.parentElement!);
+a11yButton.addEventListener('click', () => {
+  a11y.setOpen(!a11y.isOpen());
+  // Below the last row of the phone panel, so out of sight without this; 8 px is the padding of that panel.
+  panel.scrollTop = a11yButton.parentElement!.offsetTop - 8;
+});
 
 const toggle = document.querySelector<HTMLElement>('.header-toggle')!;
-const tools = popup(toggle, document.querySelector<HTMLElement>('.header-tools')!, toggle.parentElement!);
+const tools = popup(toggle, panel, toggle.parentElement!);
 toggle.addEventListener('click', () => tools.setOpen(!tools.isOpen()));

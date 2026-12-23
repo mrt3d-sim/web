@@ -1,5 +1,4 @@
 const html = document.documentElement;
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 // One clock (decision 111): the device clock shown in WIB, whatever the device's own time zone.
 const clocks = document.querySelectorAll<HTMLElement>('[data-wib-clock] time');
@@ -32,7 +31,7 @@ if (html.classList.contains('motion')) {
 const video = document.querySelector<HTMLVideoElement>('.media video');
 const toggle = document.querySelector<HTMLButtonElement>('.clip-toggle');
 if (video && toggle) {
-  let wanted = !reduced.matches;
+  let wanted = !html.dataset.motion;
   let inView = false;
   const dark = matchMedia('(prefers-color-scheme: dark)');
   const narrow = matchMedia('(width < 700px)');
@@ -65,11 +64,18 @@ if (video && toggle) {
     update();
   });
   sync();
-  // Plays only while on screen; under reduced motion only after a press (the still stays).
+  // Plays only while on screen; with less motion only after a press (the still stays).
   new IntersectionObserver(([e]) => {
     inView = !!e?.isIntersecting;
     update();
   }).observe(video);
+  // Less motion chosen while it plays: it stops, and only a press starts it again.
+  new MutationObserver(([change]) => {
+    if (change!.oldValue || !html.dataset.motion) return;
+    wanted = false;
+    sync();
+    update();
+  }).observe(html, { attributeFilter: ['data-motion'], attributeOldValue: true });
   // Theme or width changed: a playing clip switches in place; a paused one is dropped so the matching still shows.
   const swap = () => {
     if (!video.src) return;
