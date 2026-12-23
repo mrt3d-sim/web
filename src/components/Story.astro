@@ -199,7 +199,7 @@ const daylight = [
   .text h3 {
     margin-bottom: var(--space-2);
     font-size: var(--text-xl);
-    line-height: 34px;
+    line-height: 2.125rem;
     letter-spacing: -0.015em;
   }
   .text p {
@@ -228,7 +228,7 @@ const daylight = [
     padding-top: var(--space-2);
     color: var(--text-muted);
     font-size: var(--text-ui);
-    line-height: 20px;
+    line-height: 1.25rem;
   }
   .shot-open {
     display: inline-flex;
@@ -256,8 +256,9 @@ const daylight = [
   }
   .clock {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--space-3);
+    gap: 0 var(--space-3);
     margin: var(--space-1) 0 var(--space-6);
     font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5.5rem);
     line-height: 1;
@@ -273,7 +274,7 @@ const daylight = [
     margin: 0;
     color: var(--text-muted);
     font-size: var(--text-ui);
-    line-height: 20px;
+    line-height: 1.25rem;
   }
   .chips {
     display: flex;
@@ -326,7 +327,7 @@ const daylight = [
     padding: 0;
     list-style: none;
     font-size: var(--text-ui);
-    line-height: 20px;
+    line-height: 1.25rem;
     color: var(--text-muted);
   }
   .daylight :global(img) {
@@ -370,7 +371,7 @@ const daylight = [
   @media (width < 600px) {
     .jump {
       display: grid;
-      grid-template-columns: repeat(2, max-content);
+      grid-template-columns: repeat(2, minmax(0, max-content));
     }
   }
 </style>
