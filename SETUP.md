@@ -33,4 +33,10 @@ Verify everything: `pnpm lint && pnpm check && pnpm test && pnpm test:dist && pn
 
 Content changes: a cms release may change any list, order or text of the bundle, so tests derive what they expect from `src/content/bundle.json` and never pin its values (only the facts that `pinned_facts` of the content rules names). CI runs every test a second time after `node test/vary-bundle.ts`, which makes a content-only change of the bundle; to do the same by hand, run it, the tests, then `git checkout src/content/bundle.json`.
 
-Live links: the test that follows the app links of a running stack is skipped unless `LIVE_LINKS=1` is set, and then it stops unless every address is given: `LIVE_WEB_URL`, `LIVE_DASHBOARD_URL`, `LIVE_API_DOCS_URL`, `LIVE_VIEWER_URL` and `LIVE_CMS_URL`. None has a default, so a run reaches no stack that you did not name. Run it with `pnpm exec playwright test e2e/live-links.spec.ts`.
+Live links: the tests that follow the app links of a running stack, and check that a choice of theme and language holds in every app (decision 580), are skipped unless `LIVE_LINKS=1` is set, and then they stop unless every address is given: `LIVE_WEB_URL`, `LIVE_DASHBOARD_URL`, `LIVE_API_DOCS_URL`, `LIVE_VIEWER_URL` and `LIVE_CMS_URL`. None has a default, so a run reaches no stack that you did not name. They only open pages and sign nobody in, so they may also run against the live site after a deploy, one at a time:
+
+```sh
+D=mrt3d.didapatria.com
+pnpm build && LIVE_LINKS=1 LIVE_WEB_URL=https://$D LIVE_DASHBOARD_URL=https://dash.$D LIVE_API_DOCS_URL=https://docs.$D \
+  LIVE_VIEWER_URL=https://3d.$D LIVE_CMS_URL=https://cms.$D pnpm exec playwright test e2e/live-links.spec.ts --workers=1
+```
