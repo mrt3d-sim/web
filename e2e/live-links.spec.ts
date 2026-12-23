@@ -109,6 +109,22 @@ test.describe('one choice of language and theme for every app (LIVE_LINKS=1, dec
     await shows(page, 'en dark', 'sign-in from the dashboard');
   });
 
+  test('chosen in an app, then Back to the landing page: the next app by its link, and the first one again', async ({ page }) => {
+    const [dashboard, , viewer] = TARGETS;
+    await open(page, WEB);
+    await page.getByTestId(dashboard!.testId).click();
+    await page.waitForURL((url) => url.origin === new URL(dashboard!.app).origin, { waitUntil: 'domcontentloaded' });
+    await englishAndDark(page);
+    await page.goBack({ waitUntil: 'domcontentloaded' });
+    // Back keeps the address, and here a language is an address.
+    await shows(page, 'id dark', 'Back');
+    await page.getByTestId(viewer!.testId).click();
+    await page.waitForURL((url) => url.origin === new URL(viewer!.app).origin, { waitUntil: 'domcontentloaded' });
+    await shows(page, 'en dark', viewer!.testId);
+    await open(page, dashboard!.app);
+    await shows(page, 'en dark', 'the dashboard again');
+  });
+
   // Behind the link to the cms this is the sign-in page.
   for (const { testId, app } of TARGETS) {
     test(`chosen behind ${testId}: the landing page by the mark and by its address, and the other apps`, async ({ page }) => {

@@ -116,18 +116,20 @@ const LOCALES = { id: 'id_ID', en: 'en_GB' };
         // A language is an address (WEB-13): a parameter leads to it. The cookie does so only from `/` to `/en/`, and only when the
         // page is opened from outside the site (decision 581): a link inside it and Back keep their address.
         const lang = choice('lang');
-        const outside =
-          performance.getEntriesByType('navigation')[0]?.type !== 'back_forward' && !document.referrer.startsWith(location.origin + '/');
+        const back = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+        const outside = !back && !document.referrer.startsWith(location.origin + '/');
         if (d.dataset.other && lang && lang !== d.lang && (lang === q.get('lang') || (lang === 'en' && outside))) {
-          // Not painted on the way; the theme goes along, for that page to store.
+          // Not painted on the way, and WebKit shows its empty window in the right colour; the theme goes along, for that page to store.
           d.style.visibility = 'hidden';
+          d.style.colorScheme = { light: 'light', dark: 'dark' }[choice('theme')] ?? 'light dark';
           location.replace(without(d.dataset.other, 'lang'));
           return;
         }
 
-        window.takePrefs = () => {
-          // The 404 page speaks both languages; its links to the apps carry the one of the visitor.
-          if (!d.dataset.other) d.dataset.lang = choice('lang') ?? d.lang;
+        window.takePrefs = (back) => {
+          // The links to the apps carry the last choice, also where the page has another language: after Back, on `/` by a link inside
+          // the site, and on the 404 page, which speaks both. `/en/` opened by its address speaks for itself.
+          if (back || d.lang === 'id') d.dataset.lang = choice('lang') ?? d.lang;
           let theme = choice('theme');
           try {
             if (theme) localStorage.setItem('theme', theme);
@@ -138,7 +140,7 @@ const LOCALES = { id: 'id_ID', en: 'en_GB' };
           if (theme === 'light' || theme === 'dark') d.dataset.theme = theme;
           else delete d.dataset.theme;
         };
-        takePrefs();
+        takePrefs(back);
         if (q.has('theme') || q.has('lang')) history.replaceState(history.state, '', without(location.pathname, 'theme', 'lang'));
       })();
     </script>

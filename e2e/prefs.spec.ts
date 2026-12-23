@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { app_links, footer, navbar } from '../src/content/content';
 import { openTools, pick, prefs, setPrefs } from './helpers';
 
@@ -33,7 +33,9 @@ for (const [by, cookie, from, to] of [
       if (location.pathname + location.search !== first) return;
       new MutationObserver(() => {
         if (document.body) sessionStorage.setItem('first', getComputedStyle(document.body).visibility);
-      }).observe(document, { childList: true, subtree: true });
+        // WebKit shows an empty window in this colour until the other page is there.
+        sessionStorage.setItem('ground', document.documentElement.style.colorScheme);
+      }).observe(document, { attributes: true, childList: true, subtree: true });
     }, from);
     // Slow, so the first page is there while the other one is on its way.
     await page.route((url) => url.pathname + url.search === `${to}?theme=dark`, async (route) => {
@@ -44,6 +46,7 @@ for (const [by, cookie, from, to] of [
     await page.waitForURL((url) => url.pathname + url.search === to);
     // Chromium does not even make a body for it; another browser may.
     expect([null, 'hidden']).toContain(await page.evaluate(() => sessionStorage.getItem('first')));
+    expect(await page.evaluate(() => sessionStorage.getItem('ground'))).toBe('dark');
     await expect(page.locator('html')).toHaveCSS('visibility', 'visible');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.goBack();
@@ -135,9 +138,34 @@ test('a choice in a menu goes into the cookie, and links to the other apps carry
   await expect(page.getByTestId('hero-viewer')).toHaveAttribute('href', /^http:\/\/localhost:5174\/\?theme=dark&lang=en$/);
 });
 
+/** What the links to the other apps carry; the same for all, so one entry. */
+const carried = (page: Page) =>
+  page.locator('a[data-app-link]').evaluateAll((as) => [...new Set(as.map((a) => new URL((a as HTMLAnchorElement).href).searchParams.toString()))]);
+
+test('a page that shows another language than the last choice does not undo it: its links carry the choice', async ({ page }) => {
+  for (const [path, shown, chosen] of [
+    ['/', 'id', 'en'],
+    ['/en/', 'en', 'id'],
+  ] as const) {
+    await page.goto(path);
+    await page.goto('/no-such-page');
+    // In another app, before Back.
+    await setPrefs(page, `lang=${chosen}`);
+    await page.goBack();
+    await expect(page.locator('html')).toHaveAttribute('lang', shown);
+    expect(await carried(page), `Back to ${path}`).toEqual([`theme=system&lang=${chosen}`]);
+  }
+  // Opened by its address, `/en/` is a choice of its own.
+  await page.goto('/en/');
+  expect(await carried(page)).toEqual(['theme=system&lang=en']);
+  await setPrefs(page, 'lang=en');
+  await page.goto('/no-such-page');
+  await page.locator('.brand').click();
+  await page.waitForURL((url) => url.pathname === '/');
+  expect(await carried(page), 'a link inside the site').toEqual(['theme=system&lang=en']);
+});
+
 test('the 404 page speaks both languages: it never leads away, and its links carry the language of the visitor', async ({ page }) => {
-  const carried = () =>
-    page.locator('a[data-app-link]').evaluateAll((as) => [...new Set(as.map((a) => new URL((a as HTMLAnchorElement).href).searchParams.toString()))]);
   for (const [path, lang] of [
     ['/no-such-page', 'id'],
     ['/no-such-page?lang=en', 'en'],
@@ -146,17 +174,17 @@ test('the 404 page speaks both languages: it never leads away, and its links car
   ] as const) {
     await page.goto(path);
     expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(path.replace(/\?.*/, ''));
-    expect(await carried(), path).toEqual([`theme=system&lang=${lang}`]);
+    expect(await carried(page), path).toEqual([`theme=system&lang=${lang}`]);
   }
   // Chosen in another app, then Back.
   await setPrefs(page, 'lang=en');
   await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
-  expect(await carried()).toEqual(['theme=system&lang=en']);
+  expect(await carried(page)).toEqual(['theme=system&lang=en']);
   // The language that its menu shows as chosen.
   await openTools(page);
   await page.locator('.lang-button').click();
   await page.getByRole('menuitemradio', { name: 'Bahasa Indonesia' }).click();
-  expect(await carried()).toEqual(['theme=system&lang=id']);
+  expect(await carried(page)).toEqual(['theme=system&lang=id']);
 });
 
 for (const motion of ['no-preference', 'reduce'] as const) {

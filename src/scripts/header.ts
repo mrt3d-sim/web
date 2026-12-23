@@ -2,7 +2,7 @@ import { carryPrefs } from '../config/links';
 
 // From the head script (decision 580): the first keeps a choice for all apps, the second applies what counts now.
 declare function sharePref(name: 'theme' | 'lang', value: string): void;
-declare function takePrefs(): void;
+declare function takePrefs(back: boolean): void;
 
 const html = document.documentElement;
 
@@ -90,7 +90,7 @@ function initMenu(root: HTMLElement): void {
         sharePref('lang', item.lang);
         if (checked(item)) {
           e.preventDefault();
-          // Set only on the 404 page, whose links carried the language chosen before.
+          // The links carried the last choice, which may have been the other language.
           delete html.dataset.lang;
           updateAppLinks();
         }
@@ -117,7 +117,7 @@ updateAppLinks();
 // and lead from `/` to `/en/` (decision 581).
 addEventListener('pageshow', (e) => {
   if (!e.persisted) return;
-  takePrefs();
+  takePrefs(true);
   themePref = html.dataset.theme ?? 'system';
   updateAppLinks();
 });
