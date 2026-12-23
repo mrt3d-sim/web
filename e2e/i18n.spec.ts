@@ -53,8 +53,9 @@ test('/ leads to /en/ when the cookie says English and the page is opened from o
 });
 
 // The report link of the 3D view brings what the form is filled in with.
+const report = 'kind=looks_wrong&app=viewer&floor=concourse&camera=12.5%2C3.2%2C-40%2C12.5%2C1.4%2C-52&sim_time=1766363700&version=a5b3975';
+
 test('the other pages follow the same rule: an Indonesian one opened from outside leads to its English one, with everything but the language', async ({ page }) => {
-  const report = 'kind=looks_wrong&app=viewer&floor=concourse&camera=12.5%2C3.2%2C-40%2C12.5%2C1.4%2C-52&sim_time=1766363700&version=a5b3975';
   await page.goto(`/masukan/?${report}`);
   expect(await at(page)).toEqual([`/masukan/?${report}`, 'id', 'visible']);
   await page.goto(`/masukan/?${report}&theme=dark&lang=en#main`);
@@ -74,12 +75,12 @@ test('the other pages follow the same rule: an Indonesian one opened from outsid
 });
 
 test('the language menu of another page opens that page in the other language, and its header leads home', async ({ page }) => {
-  await page.goto('/masukan/');
+  await page.goto(`/masukan/?${report}`);
   await pick(page, 'lang', 'English');
-  expect(await at(page)).toEqual(['/en/feedback/', 'en', 'visible']);
+  expect(await at(page)).toEqual([`/en/feedback/?${report}`, 'en', 'visible']);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(t('en', 'feedback.title'));
   await pick(page, 'lang', 'Bahasa Indonesia');
-  expect(await at(page)).toEqual(['/masukan/', 'id', 'visible']);
+  expect(await at(page)).toEqual([`/masukan/?${report}`, 'id', 'visible']);
   await page.locator('.brand').click();
   await page.waitForURL((url) => url.pathname === '/');
 });
