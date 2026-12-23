@@ -77,6 +77,13 @@ test('links to the other apps carry the current theme and language', async ({ pa
   await expect(page.getByTestId('hero-viewer')).toHaveAttribute('href', /^http:\/\/localhost:5174\/\?theme=dark&lang=en$/);
 });
 
+test('the 404 page speaks both languages: it never leads away', async ({ page }) => {
+  for (const path of ['/no-such-page?lang=en', '/en/no-such-page?lang=id']) {
+    await page.goto(path);
+    expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(path.replace(/\?.*/, ''));
+  }
+});
+
 for (const motion of ['no-preference', 'reduce'] as const) {
   test(`a theme choice ${motion === 'reduce' ? 'switches at once under reduced motion' : 'cross-fades'}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: motion });

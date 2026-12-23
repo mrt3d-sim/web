@@ -23,7 +23,7 @@ const address = Astro.url.pathname === getRelativeLocaleUrl(lang) && new URL(Ast
 const LOCALES = { id: 'id_ID', en: 'en_GB' };
 ---
 
-<html lang={lang} data-other={address && getRelativeLocaleUrl(other)}>
+<html lang={lang} data-other={address ? getRelativeLocaleUrl(other) : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
