@@ -4,7 +4,8 @@
 
 Landing page for a 3D simulation of an MRT Jakarta station: what, why, how; architecture overview;
 Bundaran HI station facts with public sources; links to dashboard, viewer, API docs and CMS. Static
-build, no server runtime, no REST call from the page (facts baked in at build time). With `CMS_URL` the container
+build, no server runtime, no REST call from the page (facts baked in at build time); only the feedback page
+calls a service, `cms` (decision 630). With `CMS_URL` the container
 builds the site again when cms has a new release (`start.sh`, ADR 0016).
 
 Disclaimer on every page, without scrolling: "Concept/demo — not an official MRT Jakarta product; data simulated."
@@ -18,7 +19,7 @@ Disclaimer on every page, without scrolling: "Concept/demo — not an official M
 - Theme menu: light / dark / system. Theme and language stand in one cookie for all apps, `mrt3d_prefs` (decision 580; format and order in [DESIGN](../platform/docs/DESIGN.md) "Theme"); only `sharePref` in the head script of `src/layouts/Base.astro` writes it.
 - Fonts: Archivo, and Sometype Mono for figures, self-hosted (`@fontsource-variable`). Tokens: verbatim copy of `../platform/design/tokens.css`.
 - Link preview: the build draws `/og.png` from the bundle (`src/og/picture.ts`, WEB-12); text becomes outlines of the Archivo file, so no machine font is used.
-- Content policy: Astro writes the hashes of its scripts into a meta tag of each page (`security.csp`). It does not hash an `is:inline` script: one after that tag needs `Astro.csp.insertScriptHash`; `pnpm test:dist` finds a missing one.
+- Content policy: Astro writes the hashes of its scripts into a meta tag of each page (`security.csp`). It does not hash an `is:inline` script: one after that tag needs `Astro.csp.insertScriptHash`; `pnpm test:dist` finds a missing one. Only the feedback page lets another origin in (Cloudflare, with `Astro.csp` in its own file).
 - Package manager: pnpm. Node 24 or newer; `.nvmrc` pins 26. Dev port 4321.
 - Go in `simulator` and `api`; Rust in `cms` and `auth`; neither in this repo. No second framework, no UI framework islands unless the owner decides otherwise.
 
@@ -32,7 +33,7 @@ pnpm check                # astro check (types)
 pnpm test                 # unit tests: content rules, pinned facts, i18n keys, links, link preview, tokens
 pnpm build                # static output in dist/
 pnpm preview              # serve dist/ on :4321 (standalone mode)
-pnpm test:dist            # build, then guard dist/ (no fetch/WebSocket/backend, local assets)
+pnpm test:dist            # build, then guard dist/ (no fetch/WebSocket/backend outside the feedback script, local assets)
 pnpm e2e                  # Playwright (needs a prior pnpm build; previews dist/ on :4331, PW_MOCK_PORT overrides; the live link test needs explicit LIVE_*_URL, see SETUP.md)
 pnpm sync:upstream        # copy tokens.css from ../platform, logos from ../assets (needs git lfs pull)
 pnpm sync:upstream:check  # fail if a copy differs from its source (sha256)
@@ -41,7 +42,7 @@ bash ../platform/scripts/check-secrets.sh .   # secrets scan
 
 ## Contracts
 
-- `../platform/contracts/cms/openapi.yaml` is used for types (`src/content/schema.d.ts`, `pnpm gen:types`) and by `scripts/content-pull.ts`; the page makes no REST or WebSocket call (WEB-07).
+- `../platform/contracts/cms/openapi.yaml` is used for types (`src/content/schema.d.ts`, `pnpm gen:types`) and by `scripts/content-pull.ts`; the feedback page calls its `/api/v1/feedback` (WEB-14), and no other page makes a REST or WebSocket call (WEB-07).
 - `/bundle.sha256` is the sha256 of the bundle the site was built from; cms reads it to show a release as live (ADR 0016).
 - Texts, station facts, navigation, footer, app cards and story order come from `src/content/bundle.json` (WEB-10), which `cms` commits on publish, straight to `main`; never edit it by hand.
 - What the texts may not say: `test/content-rules.json`, a copy of `../platform/contracts/cms/content-rules.json` that `cms` follows too (decision 281). `pnpm test` runs its cases and fails on drift; change the contract first.
@@ -81,13 +82,14 @@ Standalone mode (NFR-17): static build needs no backend; `pnpm preview` or any s
 | WEB-03 | Links to dashboard, 3D viewer, API docs and CMS (configurable URLs); no sign-in on the page (decision 251) |
 | WEB-04 | Architecture overview section matching ARCHITECTURE.md |
 | WEB-06 | Bundaran HI station facts, each with public source link |
-| WEB-07 | Static build, no server runtime; the container may build it again from a new release (ADR 0016) |
+| WEB-07 | Static build, no server runtime; the container may build it again from a new release (ADR 0016); no page calls a service but the feedback one (decision 630) |
 | WEB-08 | Phase 2: covers Dukuh Atas (interchange), links to station switcher |
 | WEB-09 | Phase 3: covers line overview, links to it |
 | WEB-10 | Navigation, footer, app cards and story order come from the bundle; hidden entries are not rendered |
 | WEB-11 | Texts about a local computer only in local mode: an app address unset or on localhost (decision 256) |
 | WEB-12 | Link preview picture drawn by the build from the bundle, 1200×630 (decision 277); site address from the environment (decision 284) |
 | WEB-13 | Every page in both languages, Indonesian from `/` and English below `/en/`, complete without JavaScript, with its own title, description, canonical and reciprocal `hreflang`; an Indonesian page opened from outside the site leads to its English one for somebody who chose English in any app (decision 581); `/robots.txt` and `/sitemap.xml` with all of them |
+| WEB-14 | Feedback page: a form that needs no account and no name, the state of an entry by its code, and what was published, all from `cms` in the browser (decision 630). Closed or without an answer: a line that leads to GitHub Discussions. What others wrote gets in with `textContent` only. Cloudflare's check loads once somebody fills in the form |
 
 Applicable NFRs: NFR-09 (i18n ID/EN), NFR-10 (disclaimer), NFR-12 (data
 provenance), NFR-13 (no credentials), NFR-14 (public, hosted), NFR-16 (one framework), NFR-17
