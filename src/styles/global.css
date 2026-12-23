@@ -106,6 +106,21 @@ main:focus {
   padding: clamp(var(--space-6), 5vw, 72px) var(--gutter);
 }
 
+/* A page of text: the 404 page and those beside the landing page. */
+main.section {
+  padding-block: var(--space-7);
+}
+
+main.section > h1 {
+  font-size: var(--text-display);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+main.section p {
+  max-width: var(--measure);
+}
+
 /* The one grid of the page: a title, and its content on two thirds beside it. */
 .split {
   display: grid;

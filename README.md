@@ -19,7 +19,8 @@ the same state live.
 
 This repo is the front door: one page, in Bahasa Indonesia at `/` and in English at `/en/`. It says what the project is, how
 the parts fit together and where the station facts come from. It links to the viewer, the dashboard, the API docs and
-the content admin. The page is static: it has no server, calls no API and shows at once, without a splash screen.
+the content admin. The page is static: it has no server, calls no API and shows at once, without a splash screen. Beside it are a few smaller
+pages, linked in the footer: feedback (`/masukan/`, `/en/feedback/`).
 
 All repos: [github.com/mrt3d-sim](https://github.com/mrt3d-sim).
 
@@ -59,15 +60,15 @@ graph.
 (see `.env.example`). `pnpm dev` falls back to the local ports; `pnpm build` fails unless all four are set. If one of
 them points to this machine (`localhost`, `127.0.0.1`, `[::1]`), the page also says that you must start the apps first.
 
-**Two languages, two pages.** `/` is Indonesian and `/en/` English; each is complete without JavaScript and holds only its
-own language. The address decides, and the language of the browser counts for nothing. There are two exceptions. `?lang=id|en`,
+**Two languages, two addresses.** `/` is Indonesian and `/en/` English; each is complete without JavaScript and holds only its
+own language. The smaller pages follow the same rules: each has one address per language, in `src/i18n/addresses.ts`. The address decides, and the language of the browser counts for nothing. There are two exceptions. `?lang=id|en`,
 which the other apps put in their links to this page, leads to the page of that language. And for a visitor who chose English
 in any app, `/` leads to `/en/` when it is opened from outside the site; a link inside the site and Back still show `/`.
 `/en/` stays, whatever was chosen before. The language menu consists of links that keep the section. An unknown address
 answers with one page in both languages.
 
 **The address of the site** is `PUBLIC_WEB_URL` (default `http://localhost:4321`). The canonical link, the links between the
-languages (`hreflang`), `og:url`, `og:image`, `/sitemap.xml` and `/robots.txt` follow it. The sitemap lists both pages, and
+languages (`hreflang`), `og:url`, `og:image`, `/sitemap.xml` and `/robots.txt` follow it. The sitemap lists every page, and
 `robots.txt` allows everything and names the sitemap. The build draws the link preview `og.png` from the bundle: the hero subtitle in both languages over
 a picture of the 3D view.
 
