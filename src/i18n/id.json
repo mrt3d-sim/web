@@ -79,7 +79,7 @@
   "accessibility.works.announce": "Di tampilan 3D, kereta yang tiba atau berangkat dan gangguan baru diumumkan ke pembaca layar. Pengumuman ini bisa dimatikan.",
   "accessibility.missing": "Yang masih kurang",
   "accessibility.missing.apps": "Halaman masuk, admin, dan dokumentasi API belum punya panel ini dan belum mengikuti pilihannya.",
-  "accessibility.missing.route": "Belum ada rute tanpa tangga di tampilan 3D, karena letak lift di modelnya masih diperiksa dengan sumber publik.",
+  "accessibility.missing.route": "Belum ada rute tanpa tangga di tampilan 3D. Letak lift di model belum tepat, jadi jangan dipakai untuk mencari jalan di stasiun aslinya.",
   "accessibility.missing.diagram": "Teks di dalam diagram arsitektur di halaman utama tidak ikut membesar. Daftar di bawahnya ikut.",
   "accessibility.missing.people": "Belum diuji oleh orang yang setiap hari memakai pembaca layar.",
   "accessibility.missing.automatic": "Pemeriksaan otomatis dengan axe hanya menemukan sebagian masalah. Apakah sebuah penjelasan mudah dipahami, hanya orang yang bisa menilai.",

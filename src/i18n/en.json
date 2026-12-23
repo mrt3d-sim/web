@@ -79,7 +79,7 @@
   "accessibility.works.announce": "In the 3D view, trains that arrive or leave and new faults are announced to screen readers. The announcements can be turned off.",
   "accessibility.missing": "What is still missing",
   "accessibility.missing.apps": "The sign-in pages, the admin and the API docs do not have this panel yet and do not follow its choices.",
-  "accessibility.missing.route": "There is no step-free route in the 3D view yet, because the positions of the lifts in the model are still being checked against public sources.",
+  "accessibility.missing.route": "There is no step-free route in the 3D view yet. The lifts in the model are not in their real places, so do not use it to find your way in the real station.",
   "accessibility.missing.diagram": "The text inside the architecture diagram on the home page does not grow with the rest. The list below it does.",
   "accessibility.missing.people": "Nobody who uses a screen reader every day has tested it yet.",
   "accessibility.missing.automatic": "The automatic check with axe finds only some of the problems. Whether a description is easy to understand is something only people can judge.",
