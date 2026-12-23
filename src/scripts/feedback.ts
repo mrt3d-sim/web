@@ -14,7 +14,7 @@ const main = document.querySelector<HTMLElement>('main')!;
 const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as E;
 
 const words = JSON.parse(main.dataset.words!) as Record<string, string>;
-/** A word that cms has and this page does not know yet shows as it is. */
+/** A word that cms has and this page does not know yet shows by its key. */
 const say = (key: Word, values: Record<string, string | number> = {}) =>
   (words[`feedback.${key}`] ?? key).replace(/\{(\w+)\}/g, (_, name: string) => String(values[name]));
 const number = (n: number) => n.toLocaleString(lang);
@@ -51,7 +51,7 @@ function takeReport(): void {
   const report = readReport(brought);
   if (report.kind) form.querySelector<HTMLInputElement>(`[name=kind][value=${report.kind}]`)!.checked = true;
   if (report.app) $<HTMLSelectElement>('app').value = report.app;
-  if (report.rest !== brought) history.replaceState(history.state, '', location.pathname + report.rest + location.hash);
+  if (report.rest !== brought) history.replaceState(history.state, '', Object.assign(new URL(location.href), { search: report.rest }));
   view = report.view;
   if (!view) return;
   const { floor, sim_time, camera, version } = view;
@@ -93,10 +93,11 @@ function count(): void {
 message.addEventListener('input', count);
 
 const clear = $('clear-rating');
-form.addEventListener('change', () => (clear.hidden = !chosen('rating')));
+const rated = () => (clear.hidden = !chosen('rating'));
+form.addEventListener('change', rated);
 clear.addEventListener('click', () => {
   chosen('rating')!.checked = false;
-  clear.hidden = true;
+  rated();
   form.querySelector<HTMLInputElement>('[name=rating]')!.focus();
 });
 
@@ -159,7 +160,7 @@ function passed(): Promise<string> {
   else check();
   return new Promise((done) => (waiting = done));
 }
-for (const event of ['focusin', 'input']) form.addEventListener(event, check, { once: true });
+form.addEventListener('input', check, { once: true });
 
 // Sending
 
@@ -297,6 +298,8 @@ async function follow(): Promise<void> {
     result.textContent = say('say.badCode');
     return input.focus();
   }
+  // The answer for another code must not stand there meanwhile.
+  result.textContent = '';
   const answer = await ask(`/${reference}`);
   const found = answer?.ok ? await read<Schemas['FeedbackStatus']>(answer) : undefined;
   if (found) {
@@ -349,7 +352,9 @@ async function start(): Promise<void> {
   }
   siteKey = page.site_key;
   takeReport();
+  // A browser may have kept what was filled in before a reload.
   count();
+  rated();
   form.hidden = false;
 }
 void start();
