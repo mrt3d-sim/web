@@ -1,0 +1,122 @@
+---
+import { t } from '../i18n/catalog';
+import type { Lang } from '../i18n/lang';
+import T from './T.astro';
+
+// Names and values of the cookie `mrt3d_prefs` (decision 635); the head script turns them into attributes of <html>.
+const SIZES = [
+  { value: '', labelKey: 'a11y.text.normal' },
+  { value: 'large', labelKey: 'a11y.text.large' },
+  { value: 'larger', labelKey: 'a11y.text.larger' },
+] as const;
+const SWITCHES = [
+  { name: 'contrast', value: 'more', labelKey: 'a11y.contrast', device: '(prefers-contrast: more)' },
+  { name: 'motion', value: 'less', labelKey: 'a11y.motion', device: '(prefers-reduced-motion: reduce)' },
+  { name: 'links', value: 'underline', labelKey: 'a11y.links' },
+  { name: 'focus', value: 'strong', labelKey: 'a11y.focus' },
+  { name: 'view', value: 'text', labelKey: 'a11y.view', noteKey: 'a11y.view.note' },
+] as const;
+---
+
+<form class="a11y-form">
+  <fieldset>
+    <legend><T k="a11y.text" /></legend>
+    {
+      SIZES.map((s) => (
+        <label>
+          <input type="radio" name="text" value={s.value} />
+          <T k={s.labelKey} />
+        </label>
+      ))
+    }
+  </fieldset>
+  {
+    SWITCHES.map((s) => (
+      <label>
+        <input type="checkbox" name={s.name} value={s.value} data-device={'device' in s ? s.device : undefined} />
+        <span>
+          <T k={s.labelKey} />
+          {'noteKey' in s && (
+            <span class="note">
+              <T k={s.noteKey} />
+            </span>
+          )}
+          {'device' in s && (
+            <span class="note device">
+              <T k="a11y.device" />
+            </span>
+          )}
+        </span>
+      </label>
+    ))
+  }
+  <button type="reset"><T k="a11y.reset" /></button>
+  <p class="note"><T k="pref.saved" /></p>
+  <p class="sr-only" role="status" data-text={t(Astro.currentLocale as Lang, 'a11y.resetDone')}></p>
+</form>
+
+<style>
+  .a11y-form {
+    font-size: var(--text-ui);
+    line-height: 1.25rem;
+  }
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    margin: 0 0 var(--space-2);
+    padding: 0 0 var(--space-2);
+    border: 0;
+    border-bottom: var(--hairline) solid var(--grid);
+  }
+  legend {
+    padding: 0;
+    font-weight: 600;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 36px;
+    padding-block: var(--space-1);
+    cursor: pointer;
+  }
+  input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .note {
+    display: block;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    line-height: 1rem;
+  }
+  :enabled + span > .device {
+    display: none;
+  }
+  button {
+    min-height: 36px;
+    margin-block: var(--space-2);
+    padding: 0 var(--space-3);
+    border: var(--hairline) solid var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  button:hover {
+    background: var(--surface-2);
+  }
+  @media (pointer: coarse), (width < 600px) {
+    label,
+    button {
+      min-height: var(--target-min);
+    }
+  }
+</style>

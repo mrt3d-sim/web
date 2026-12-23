@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const FILES = [
-  { from: resolve(root, '../platform/design/tokens.css'), to: resolve(root, 'src/styles/tokens.css') },
+  ...['tokens.css', 'a11y.css'].map((name) => ({ from: resolve(root, '../platform/design', name), to: resolve(root, 'src/styles', name) })),
   ...['logo-light.png', 'logo-light.provenance.json', 'logo-dark.png', 'logo-dark.provenance.json'].map((name) => ({
     from: resolve(root, '../assets/dist/brand', name),
     to: resolve(root, 'src/assets/brand', name),

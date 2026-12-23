@@ -394,12 +394,13 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
     height: auto;
     overflow: visible;
   }
+  /* Its boxes are drawn for these sizes in px; with a larger text size the list below it grows. */
   .diagram.tall {
     max-width: 340px;
     margin: 0 auto;
   }
   .diagram.tall .node-name {
-    font-size: var(--text-sm);
+    font-size: 13px;
   }
   .key {
     display: flex;
@@ -410,7 +411,7 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
     list-style: none;
     color: var(--text-muted);
     font-size: var(--text-sm);
-    line-height: 18px;
+    line-height: 1.125rem;
   }
   .key li {
     display: inline-flex;
@@ -430,7 +431,7 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
   }
   .band text {
     fill: var(--text);
-    font-size: var(--text-xs);
+    font-size: 12px;
     font-weight: 600;
   }
   .rim,
@@ -447,7 +448,7 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
     margin: var(--space-4) 0 0;
     color: var(--text-muted);
     font-size: var(--text-sm);
-    line-height: 18px;
+    line-height: 1.125rem;
   }
   @media (width >= 1200px) {
     .diagram.tall,
@@ -467,7 +468,7 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
   }
   .badge text {
     fill: var(--text);
-    font-size: var(--text-xs);
+    font-size: 12px;
     font-family: var(--font-num);
     font-weight: 600;
   }
@@ -478,12 +479,12 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
   }
   .node-name {
     fill: var(--text);
-    font-size: var(--text-ui);
+    font-size: 14px;
     font-weight: 600;
   }
   .node-tech {
     fill: var(--text-muted);
-    font-size: var(--text-xs);
+    font-size: 12px;
   }
   .line {
     fill: none;
@@ -498,7 +499,7 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
   }
   .edge-label {
     fill: var(--text);
-    font-size: var(--text-xs);
+    font-size: 12px;
     font-weight: 500;
     paint-order: stroke;
     stroke: var(--page);
@@ -506,7 +507,7 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
   }
   .flow-title {
     font-size: var(--text-md);
-    line-height: 24px;
+    line-height: 1.5rem;
     margin: var(--space-6) 0 0;
   }
   .flow {
