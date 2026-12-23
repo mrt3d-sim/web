@@ -63,6 +63,15 @@ describe('dist output (WEB-07, NFR-17)', () => {
     for (const f of own) expect(read(f), f).not.toMatch(/lottie/i);
   });
 
+  it('ends the landing page with one link to the feedback page of its language', () => {
+    for (const lang of LANGS) {
+      const page = at(PAGES.home[lang]);
+      const links = [...page.slice(page.indexOf('<main'), page.indexOf('</main>')).matchAll(/<a [^>]*?href="([^"]*)"/g)].map((m) => m[1]!);
+      expect(links.at(-1)).toBe(PAGES.feedback[lang]);
+      expect(links.filter((href) => href === PAGES.feedback[lang])).toHaveLength(1);
+    }
+  });
+
   it('has a 404 page with the disclaimers and a way home, served by httpd', () => {
     const page = read(join(DIST, '404.html'));
     for (const text of [DISCLAIMER_ID, DISCLAIMER_EN]) expect(page).toContain(text);
