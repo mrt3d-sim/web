@@ -34,7 +34,7 @@ const reply = (route: Route, answer: Answer) =>
     ? route.fulfill({ status: 200, body: JSON.stringify(answer.json), ...answer, json: undefined, headers: { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'Retry-After', ...answer.headers } })
     : route.abort('internetdisconnected');
 
-/** cms and Cloudflare as this test needs them, and what the page asked of them. */
+/** cms and Cloudflare as this test needs them, and what the page asked of them. The last answer to a sent form counts for all that follow. */
 async function serve(page: Page, answers: { settings?: Answer; send?: Answer[]; code?: Answer; turnstile?: string | null } = {}) {
   const asked = { sent: [] as Schemas['Feedback'][], codes: [] as string[], cloudflare: [] as string[] };
   const left = [...(answers.send ?? [{ status: 201, json: { reference: CODE } }])];
@@ -42,7 +42,7 @@ async function serve(page: Page, answers: { settings?: Answer; send?: Answer[]; 
     const request = route.request();
     if (request.method() === 'POST') {
       asked.sent.push(request.postDataJSON() as Schemas['Feedback']);
-      return reply(route, left.shift()!);
+      return reply(route, left.length > 1 ? left.shift()! : left[0]!);
     }
     const code = request.url().slice(API.length + 1);
     if (!code) return reply(route, answers.settings === undefined ? { json: OPEN } : answers.settings);
