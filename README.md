@@ -4,6 +4,9 @@ The landing page of MRT3D Sim: a static site that explains the simulated Bundara
 
 > **Concept/demo — not an official MRT Jakarta product. All operational data is simulated.**
 
+Live: **https://mrt3d.didapatria.com** (Indonesian) and **https://mrt3d.didapatria.com/en/** (English). 3D view:
+https://3d.mrt3d.didapatria.com. Dashboard: https://dash.mrt3d.didapatria.com.
+
 ![MRT3D Sim — simulated Bundaran HI station, 3D view](https://raw.githubusercontent.com/mrt3d-sim/viewer/main/docs/media/demo-light.gif)
 
 *Simulation recording: a train arrives, an escalator goes out of service, and the dashboard alert leads to it in 3D.*
@@ -16,7 +19,7 @@ the same state live.
 
 This repo is the front door: one page, in Bahasa Indonesia at `/` and in English at `/en/`. It says what the project is, how
 the parts fit together and where the station facts come from. It links to the viewer, the dashboard, the API docs and
-the content admin. The page is static: it has no server and calls no API.
+the content admin. The page is static: it has no server, calls no API and shows at once, without a splash screen.
 
 All repos: [github.com/mrt3d-sim](https://github.com/mrt3d-sim).
 
@@ -63,8 +66,12 @@ their links to this page, leads to the page of that language. The language menu 
 unknown address answers with one page in both languages.
 
 **The address of the site** is `PUBLIC_WEB_URL` (default `http://localhost:4321`). The canonical link, the links between the
-languages (`hreflang`), `og:url`, `og:image`, `/sitemap.xml` and `/robots.txt` follow it. The build draws the link preview `og.png` from the bundle: the hero subtitle in both languages over
+languages (`hreflang`), `og:url`, `og:image`, `/sitemap.xml` and `/robots.txt` follow it. The sitemap lists both pages, and
+`robots.txt` allows everything and names the sitemap. The build draws the link preview `og.png` from the bundle: the hero subtitle in both languages over
 a picture of the 3D view.
+
+**The footer** has the link groups of the bundle and, in a row of their own, the profiles in two groups: Proyek / Project (the GitHub
+organisation) and Pembuat / Author (GitHub, LinkedIn, Threads, Instagram). A profile that is not set is left out.
 
 **Hosting.** CI publishes the image `ghcr.io/mrt3d-sim/web` from green `main`. It takes its domain from `BASE_DOMAIN` when the
 container starts; see "Hosting" in [SETUP.md](SETUP.md).
@@ -90,9 +97,12 @@ pnpm gen:types           # generate the bundle type from ../platform/contracts/c
 pnpm content:pull        # fetch the latest release from CMS_URL by hand; --preview fetches the drafts, never commit those
 ```
 
+CI: a push to `main` takes about 4 minutes (December 2026); one that changes only documents skips the browser tests, the image and
+its publishing.
+
 ## Design
 
-The site uses Astro with strict TypeScript. It has little client JavaScript: menus, theme, hero video and one
+The site uses Astro with strict TypeScript. It has little client JavaScript: menus, theme, hero video, a clock and one
 scroll reveal. `src/styles/tokens.css` is a synced copy of the shared design tokens; never edit it here. Both
 fonts are self-hosted: Archivo for words, Sometype Mono for figures. The browser keeps the theme (light / dark / system)
 in `localStorage`, and a small script in the head applies it before the first paint. Pictures and clips load only for the
