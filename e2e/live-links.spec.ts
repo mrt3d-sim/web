@@ -125,6 +125,26 @@ test.describe('one choice of language and theme for every app (LIVE_LINKS=1, dec
     await shows(page, 'en dark', 'the dashboard again');
   });
 
+  // The sign-in page follows when it loads (decision 588).
+  for (const { testId, app } of [{ testId: 'the landing page', app: WEB }, ...TARGETS.filter(({ signIn }) => !signIn)]) {
+    test(`an open tab (${testId}) takes over what is chosen in a second one, and its next link carries it`, async ({ page, context }) => {
+      await open(page, app);
+      await shows(page, 'id system', 'a first visit');
+      const [dashboard, docs] = TARGETS;
+      const second = await context.newPage();
+      await open(second, app === dashboard!.app ? docs!.app : dashboard!.app);
+      await englishAndDark(second);
+      await second.close();
+      // Playwright gives every tab the focus, so the event is made here.
+      await page.evaluate(() => dispatchEvent(new Event('focus')));
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      const link = app === WEB ? page.getByTestId(dashboard!.testId) : page.locator('header a[href]').first();
+      await link.click();
+      await page.waitForURL((url) => url.origin !== new URL(app).origin, { waitUntil: 'domcontentloaded' });
+      await shows(page, 'en dark', 'the next link');
+    });
+  }
+
   // Behind the link to the cms this is the sign-in page.
   for (const { testId, app } of TARGETS) {
     test(`chosen behind ${testId}: the landing page by the mark and by its address, and the other apps`, async ({ page }) => {
