@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 const tokens = readFileSync('src/styles/tokens.css', 'utf8');
 const globalCss = readFileSync('src/styles/global.css', 'utf8');
 const sources = readdirSync('src', { recursive: true, encoding: 'utf8' })
-  .filter((f) => /\.(astro|css|ts)$/.test(f) && f !== 'styles/tokens.css')
+  .filter((f) => /\.(astro|css|ts)$/.test(f) && !['styles/tokens.css', 'styles/a11y.css'].includes(f))
   .map((f) => ({ f, text: readFileSync(`src/${f}`, 'utf8') }));
 
-// The copy itself is compared with ../platform by `sync:upstream --check` (sha256).
+// The copies themselves are compared with ../platform by `sync:upstream --check` (sha256).
 describe('design tokens', () => {
   it('uses only custom properties that exist', () => {
     const missing = sources.flatMap(({ f, text }) =>

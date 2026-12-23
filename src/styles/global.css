@@ -1,6 +1,7 @@
 @import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource-variable/sometype-mono';
 @import './tokens.css';
+@import './a11y.css';
 
 html {
   /* 72 characters at most: an Archivo `0` is wider than its average letter */
@@ -143,7 +144,7 @@ main:focus {
 
 .skip-link {
   position: fixed;
-  top: var(--space-1);
+  top: var(--space-2);
   left: var(--space-4);
   z-index: calc(var(--z-disclaimer) + 1);
   display: inline-flex;
@@ -168,7 +169,7 @@ main:focus {
   }
 }
 
-/* Scroll reveal: time runs left to right, as in the occupancy graph. Set only without reduced motion (head script).
+/* Scroll reveal: time runs left to right, as in the occupancy graph. Set only without less motion (head script).
    Vertical slack keeps the content's own edges visible. */
 .motion [data-reveal='wipe'] {
   transition: clip-path 1100ms var(--ease-enter);
