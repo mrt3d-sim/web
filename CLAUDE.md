@@ -13,7 +13,8 @@ Disclaimer on every page, without scrolling: "Concept/demo — not an official M
 ## Stack
 
 - **Astro** (static output) — the one main framework. TypeScript strict. Named exports.
-- i18n: `/` is Bahasa Indonesia, `/en/` English, both from `src/pages/[...lang]/index.astro`; a component reads its language from `Astro.currentLocale`, a page holds only its own (WEB-13). The language menu is links; only `?lang=` redirects, never a stored choice. `404.astro` speaks both, because the server has one page for all unknown addresses. Content from the cms bundle, interface texts from message catalogs (ADR 0009). Theme menu: light / dark / system.
+- i18n: `/` is Bahasa Indonesia, `/en/` English, both from `src/pages/[...lang]/index.astro`; a component reads its language from `Astro.currentLocale`, a page holds only its own (WEB-13). The language menu is links; `?lang=` redirects, and `/` redirects to `/en/` when the cookie says English and the page is opened from outside the site (decision 581); `/en/` never redirects because of the cookie. `404.astro` speaks both languages and never redirects, because the server has one page for all unknown addresses. Content from the cms bundle, interface texts from message catalogs (ADR 0009).
+- Theme menu: light / dark / system. Theme and language stand in one cookie for all apps, `mrt3d_prefs` (decision 580; format and order in [DESIGN](../platform/docs/DESIGN.md) "Theme"); only `sharePref` in the head script of `src/layouts/Base.astro` writes it.
 - Fonts: Archivo, and Sometype Mono for figures, self-hosted (`@fontsource-variable`). Tokens: verbatim copy of `../platform/design/tokens.css`.
 - Link preview: the build draws `/og.png` from the bundle (`src/og/picture.ts`, WEB-12); text becomes outlines of the Archivo file, so no machine font is used.
 - Content policy: Astro writes the hashes of its scripts into a meta tag of each page (`security.csp`). It does not hash an `is:inline` script: one after that tag needs `Astro.csp.insertScriptHash`; `pnpm test:dist` finds a missing one.
@@ -84,7 +85,7 @@ Standalone mode (NFR-17): static build needs no backend; `pnpm preview` or any s
 | WEB-10 | Navigation, footer, app cards and story order come from the bundle; hidden entries are not rendered |
 | WEB-11 | Texts about a local computer only in local mode: an app address unset or on localhost (decision 256) |
 | WEB-12 | Link preview picture drawn by the build from the bundle, 1200×630 (decision 277); site address from the environment (decision 284) |
-| WEB-13 | A page per language, `/` and `/en/`, complete without JavaScript, with its own title, description, canonical and reciprocal `hreflang`; `/robots.txt` and `/sitemap.xml` with both |
+| WEB-13 | A page per language, `/` and `/en/`, complete without JavaScript, with its own title, description, canonical and reciprocal `hreflang`; `/` opened from outside the site leads to `/en/` for somebody who chose English in any app (decision 581); `/robots.txt` and `/sitemap.xml` with both |
 
 Applicable NFRs: NFR-09 (i18n ID/EN), NFR-10 (disclaimer), NFR-12 (data
 provenance), NFR-13 (no credentials), NFR-14 (public, hosted), NFR-16 (one framework), NFR-17
