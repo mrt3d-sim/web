@@ -139,7 +139,9 @@ for (const lang of LANGS) {
     await expect(page.locator('#closed')).toBeHidden();
     await expect(page.locator('#along')).toBeHidden();
     await expect(page.locator('#published')).toContainText(word('published.none'));
-    // Cloudflare hears of nobody who only reads.
+    // Cloudflare hears of nobody who only reads, or goes through the fields with Tab.
+    await page.locator('#email').focus();
+    await page.keyboard.press('Tab');
     expect(asked.cloudflare).toEqual([]);
 
     await kind('criticism').check();
@@ -403,6 +405,17 @@ test('a code shows what became of the feedback, in words', async ({ page }) => {
   }
   await expect(field).toHaveAttribute('aria-invalid', 'false');
   expect(new Set(asked.codes)).toEqual(new Set([CODE]));
+
+  // The last answer does not stand beside another code while the next one is on its way.
+  let go = () => {};
+  await page.route(`${API}/*`, async (route) => {
+    await new Promise<void>((done) => (go = done));
+    await reply(route, status('done'));
+  });
+  await field.press('Enter');
+  await expect(answer).toBeEmpty();
+  go();
+  await expect(answer).toContainText(word('state.done'));
 });
 
 test('published entries are text and never markup, with their own language; the average only when there is one', async ({ page }) => {
