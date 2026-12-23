@@ -63,11 +63,14 @@ test.describe('one choice of language and theme for every app (LIVE_LINKS=1, dec
 
   async function shows(page: Page, look: string, where: string): Promise<void> {
     const now = () =>
-      page.evaluate(() => {
-        const { lang, dataset } = document.documentElement;
-        const first = (window as unknown as { firstLook: string }).firstLook;
-        return [first, `${lang} ${dataset['themePref'] ?? dataset['theme'] ?? 'system'}`];
-      });
+      page
+        .evaluate(() => {
+          const { lang, dataset } = document.documentElement;
+          const first = (window as unknown as { firstLook: string }).firstLook;
+          return [first, `${lang} ${dataset['themePref'] ?? dataset['theme'] ?? 'system'}`];
+        })
+        // On its way from `/` to `/en/` (decision 581): asked again.
+        .catch(() => []);
     // Soft: one run names every app that is wrong.
     await expect.configure({ soft: true }).poll(now, { message: where }).toEqual([look, look]);
     // The parameters of a link are used up.
