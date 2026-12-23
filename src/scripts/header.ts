@@ -61,8 +61,8 @@ function initMenu(root: HTMLElement): void {
   const checked = (item: HTMLElement) => item.getAttribute('aria-checked') === 'true';
   const open = () => {
     for (const item of items) {
-      // The other language opens at the same section.
-      if (item instanceof HTMLAnchorElement) item.hash = location.hash;
+      // The other language opens at the same section, with the same report in the address.
+      if (item instanceof HTMLAnchorElement) Object.assign(item, { search: location.search, hash: location.hash });
       else item.setAttribute('aria-checked', String(item.dataset.value === themePref));
     }
     setOpen(true);

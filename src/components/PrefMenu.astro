@@ -1,5 +1,5 @@
 ---
-import { getRelativeLocaleUrl } from 'astro:i18n';
+import { pageAt, PAGES } from '../i18n/addresses';
 import { t } from '../i18n/catalog';
 import { LANGS, type Lang } from '../i18n/lang';
 import Flag from './Flag.astro';
@@ -11,6 +11,7 @@ interface Props {
 
 const { pref } = Astro.props;
 const lang = Astro.currentLocale as Lang;
+const page = PAGES[pageAt(Astro.url.pathname) ?? 'home'];
 const label = t(lang, `${pref}.menu`);
 const THEMES = [
   { id: 'light', icon: 'sun' },
@@ -55,7 +56,7 @@ const THEMES = [
       {
         pref === 'lang'
           ? LANGS.map((l) => (
-              <a role="menuitemradio" class="menu-item" aria-checked={l === lang} href={getRelativeLocaleUrl(l)} hreflang={l} lang={l}>
+              <a role="menuitemradio" class="menu-item" aria-checked={l === lang} href={page[l]} hreflang={l} lang={l}>
                 <Flag lang={l} scope="item" />
                 {t(l, `lang.${l}`)}
                 <Icon name="check" class="menu-check" />

@@ -5,6 +5,7 @@ import logoLight from '../assets/brand/logo-light.png';
 import { linkAttrs, readLinks } from '../config/links';
 import { footer } from '../content/content';
 import { profileGroups } from '../content/profiles';
+import { BUILT, PAGES } from '../i18n/addresses';
 import { t } from '../i18n/catalog';
 import type { Lang } from '../i18n/lang';
 import T from './T.astro';
@@ -15,6 +16,7 @@ const groups = footer.groups
   .filter((g) => g.visible)
   .map((g) => ({ ...g, links: g.links.filter((l) => l.visible) }))
   .filter((g) => g.links.length > 0);
+const pages = BUILT.filter((key) => key !== 'home');
 const profiles = profileGroups(footer.profiles);
 const alt = t(lang, 'brand.logo.alt');
 ---
@@ -49,6 +51,19 @@ const alt = t(lang, 'brand.logo.alt');
         ))
       }
     </div>
+    {
+      pages.length > 0 && (
+        <ul class="pages" role="list" aria-label={t(lang, 'footer.pages')}>
+          {pages.map((key) => (
+            <li>
+              <a href={PAGES[key][lang]}>
+                <T k={`footer.page.${key}`} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
     {
       profiles.length > 0 && (
         <div class="profiles" role="group" aria-label={t(lang, 'footer.profiles')}>
@@ -104,7 +119,8 @@ const alt = t(lang, 'brand.logo.alt');
   .disclaimer-note {
     color: var(--text-muted);
   }
-  /* A row of its own, with quiet labels: its "Proyek" is not the column of that name. */
+  /* Rows of their own. The profiles have quiet labels: their "Proyek" is not the column of that name. */
+  .pages,
   .profiles {
     display: flex;
     flex-wrap: wrap;
@@ -112,6 +128,12 @@ const alt = t(lang, 'brand.logo.alt');
     gap: var(--space-4) var(--space-8);
     padding-top: var(--space-5);
     border-top: var(--hairline) solid var(--grid);
+  }
+  .pages {
+    row-gap: 0;
+    margin: 0;
+    padding: var(--space-5) 0 0;
+    list-style: none;
   }
   .whose {
     margin: 0;
@@ -152,7 +174,8 @@ const alt = t(lang, 'brand.logo.alt');
     padding: 0;
     list-style: none;
   }
-  .nav a {
+  .nav a,
+  .pages a {
     display: inline-flex;
     align-items: center;
     min-height: 32px;
@@ -175,7 +198,8 @@ const alt = t(lang, 'brand.logo.alt');
     }
   }
   @media (pointer: coarse), (width < 600px) {
-    .nav a {
+    .nav a,
+    .pages a {
       min-width: var(--target-min);
       min-height: var(--target-min);
     }

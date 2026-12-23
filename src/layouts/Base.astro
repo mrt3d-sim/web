@@ -1,7 +1,6 @@
 ---
-import { getRelativeLocaleUrl } from 'astro:i18n';
 import '../styles/global.css';
-import { ALTERNATES } from '../i18n/addresses';
+import { alternates, pageAt, PAGES } from '../i18n/addresses';
 import { t } from '../i18n/catalog';
 import type { Lang } from '../i18n/lang';
 import Header from '../components/Header.astro';
@@ -11,19 +10,20 @@ import DisclaimerBar from '../components/DisclaimerBar.astro';
 
 interface Props {
   title?: string;
+  description?: string;
 }
 
 const lang = Astro.currentLocale as Lang;
-const { title = t(lang, 'meta.title') } = Astro.props;
-const description = t(lang, 'meta.description');
+const { title = t(lang, 'meta.title'), description = t(lang, 'meta.description') } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const other = lang === 'id' ? 'en' : 'id';
 /** Its own address; the 404 page answers for any address, so it names none. */
-const address = Astro.url.pathname === getRelativeLocaleUrl(lang) && new URL(Astro.url.pathname, Astro.site).href;
+const page = pageAt(Astro.url.pathname);
+const address = page && new URL(PAGES[page][lang], Astro.site).href;
 const LOCALES = { id: 'id_ID', en: 'en_GB' };
 ---
 
-<html lang={lang} data-other={address ? getRelativeLocaleUrl(other) : undefined}>
+<html lang={lang} data-other={page && PAGES[page][other]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -32,10 +32,10 @@ const LOCALES = { id: 'id_ID', en: 'en_GB' };
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="icon" href={`${base}favicon-32.png`} type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
-    {address && (
+    {page && (
       <>
         <link rel="canonical" href={address} />
-        {ALTERNATES.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+        {alternates(page, Astro.site).map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
         <meta property="og:url" content={address} />
       </>
     )}
@@ -120,7 +120,7 @@ const LOCALES = { id: 'id_ID', en: 'en_GB' };
           return path + (rest ? '?' + rest : '') + location.hash;
         };
 
-        // A language is an address (WEB-13): a parameter leads to it. The cookie does so only from `/` to `/en/`, and only when the
+        // A language is an address (WEB-13): a parameter leads to it. The cookie does so only from an Indonesian page to its English one, and only when the
         // page is opened from outside the site (decision 581): a link inside it and Back keep their address.
         const lang = choice('lang');
         const back = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';

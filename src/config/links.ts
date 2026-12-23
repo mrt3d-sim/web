@@ -1,6 +1,7 @@
 import type { LinkTarget } from '../content/content';
 
 export const SOURCE = 'https://github.com/mrt3d-sim';
+export const DISCUSSIONS = 'https://github.com/mrt3d-sim/.github/discussions';
 export const RUN_GUIDE = 'https://github.com/mrt3d-sim/.github/blob/main/profile/README.md#try-it';
 
 type AppId = Extract<LinkTarget, { app: unknown }>['app'];

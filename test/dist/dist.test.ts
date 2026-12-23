@@ -3,7 +3,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import bundle from '../../src/content/bundle.json';
-import { messages, t } from '../../src/i18n/catalog';
+import { BUILT, PAGES } from '../../src/i18n/addresses';
+import { messages, t, type MessageKey } from '../../src/i18n/catalog';
 import { LANGS } from '../../src/i18n/lang';
 import { decode, meta } from './html';
 
@@ -23,13 +24,14 @@ const js = files.filter((f) => ['.js', '.mjs'].includes(extname(f)));
 const css = files.filter((f) => extname(f) === '.css');
 const own = [...html, ...css, ...js];
 const read = (f: string) => readFileSync(f, 'utf8');
-const home = (file: string) => (existsSync(join(DIST, file)) ? read(join(DIST, file)) : '');
-const PAGES = { id: home('index.html'), en: home('en/index.html') };
-const index = PAGES.id;
+const at = (address: string) => (existsSync(join(DIST, address, 'index.html')) ? read(join(DIST, address, 'index.html')) : '');
+/** Every page in every language. */
+const ALL_PAGES = BUILT.flatMap((key) => LANGS.map((lang) => ({ key, lang, address: PAGES[key][lang], page: at(PAGES[key][lang]) })));
+const index = at(PAGES.home.id);
 
 describe('dist output (WEB-07, NFR-17)', () => {
   it('has a page per language and healthz', () => {
-    for (const file of ['index.html', 'en/index.html']) expect(existsSync(join(DIST, file)), file).toBe(true);
+    for (const { address, page } of ALL_PAGES) expect(page, address).not.toBe('');
     expect(read(join(DIST, 'healthz')).trim()).toBe('ok');
   });
 
@@ -65,7 +67,7 @@ describe('dist output (WEB-07, NFR-17)', () => {
   });
 
   it('sets the theme and follows a language in the head before any stylesheet (no flash)', () => {
-    for (const page of Object.values(PAGES)) {
+    for (const { page } of ALL_PAGES) {
       const rest = page.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
       const firstCss = rest.search(/<link[^>]+rel="?stylesheet|<style/);
       expect(firstCss).toBeGreaterThan(-1);
@@ -104,7 +106,7 @@ describe('dist output (WEB-07, NFR-17)', () => {
   });
 
   it('loads no resource from another origin', () => {
-    for (const page of Object.values(PAGES)) {
+    for (const { page } of ALL_PAGES) {
       expect(page).not.toMatch(/<script[^>]+src=["']?(https?:)?\/\//i);
       // A canonical link and one to the other language are addresses, not resources.
       expect(page).not.toMatch(/<link(?! rel="(?:canonical|alternate)")[^>]+href=["']?(https?:)?\/\//i);
@@ -138,24 +140,24 @@ describe('a page per language, complete without a script (WEB-13)', () => {
   const DISCLAIMER = { id: DISCLAIMER_ID, en: DISCLAIMER_EN };
   const LOCALE = { id: 'id_ID', en: 'en_GB' };
 
-  for (const lang of LANGS) {
+  for (const { key, lang, address, page } of ALL_PAGES) {
     const other = lang === 'id' ? 'en' : 'id';
-    const page = PAGES[lang];
+    const text = (name: string) => t(lang, (key === 'home' ? `meta.${name}` : `${key}.meta.${name}`) as MessageKey);
     const body = page.slice(page.indexOf('<body')).replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/g, '');
 
-    it(`${lang}: language, one h1, title, description and link preview`, () => {
+    it(`${address}: language, one h1, title, description and link preview`, () => {
       expect(page).toMatch(new RegExp(`^<!DOCTYPE html><html lang="${lang}"`));
       expect(page.match(/<h1\b/g)).toHaveLength(1);
-      expect(decode(/<title>([^<]*)<\/title>/.exec(page)![1]!)).toBe(t(lang, 'meta.title'));
-      expect(meta(page, 'description')).toBe(t(lang, 'meta.description'));
-      expect(meta(page, 'og:title')).toBe(t(lang, 'meta.title'));
-      expect(meta(page, 'og:description')).toBe(t(lang, 'meta.description'));
+      expect(decode(/<title>([^<]*)<\/title>/.exec(page)![1]!)).toBe(text('title'));
+      expect(meta(page, 'description')).toBe(text('description'));
+      expect(meta(page, 'og:title')).toBe(text('title'));
+      expect(meta(page, 'og:description')).toBe(text('description'));
       expect(meta(page, 'og:image:alt')).toBe(t(lang, 'meta.ogAlt'));
       expect([meta(page, 'og:locale'), meta(page, 'og:locale:alternate')]).toEqual([LOCALE[lang], LOCALE[other]]);
       expect(body).toContain(DISCLAIMER[lang]);
     });
 
-    it(`${lang}: no text of the other language, only its name in the menu`, () => {
+    it(`${address}: no text of the other language, only its name in the menu`, () => {
       const own = new Set(ALL.map((pair) => pair[lang]));
       const foreign = ALL.map((pair) => pair[other]).filter((text) => !own.has(text));
       expect(foreign.length).toBeGreaterThan(200);

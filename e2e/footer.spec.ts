@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { footer } from '../src/content/content';
 import { profileGroups, profileLinks } from '../src/content/profiles';
+import { BUILT, PAGES } from '../src/i18n/addresses';
 import { t } from '../src/i18n/catalog';
 import { HOME } from './helpers';
 
@@ -48,6 +49,15 @@ for (const lang of ['id', 'en'] as const) {
       const tops = await foot.locator('nav').evaluateAll((navs) => navs.map((n) => Math.round(n.getBoundingClientRect().top)));
       if (tops.length > 1) expect(tops[1]).toBe(tops[0]);
       if (tops.length > 2) expect(tops[2]).toBeGreaterThan(tops[0]!);
+
+      // Decision 634: the other pages of the site, as soon as they are there.
+      const pages = foot.getByRole('list', { name: t(lang, 'footer.pages'), exact: true }).getByRole('link');
+      expect(await pages.evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(BUILT.filter((key) => key !== 'home').map((key) => PAGES[key][lang]));
+      for (const link of await pages.all()) {
+        const box = (await link.boundingBox())!;
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+        expect((await page.request.get((await link.getAttribute('href'))!)).status()).toBe(200);
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
       await page.screenshot({ path: `test-results/footer-390-${lang}-${theme}.png`, fullPage: false });
     });

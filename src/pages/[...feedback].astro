@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import { DISCUSSIONS } from '../config/links';
+import { staticPaths } from '../i18n/addresses';
+import { t } from '../i18n/catalog';
+import type { Lang } from '../i18n/lang';
+
+export const getStaticPaths = () => staticPaths('feedback');
+
+const lang = Astro.currentLocale as Lang;
+---
+
+<Base title={t(lang, 'feedback.meta.title')} description={t(lang, 'feedback.meta.description')}>
+  <main id="main" class="section" tabindex="-1">
+    <h1><T k="feedback.title" /></h1>
+    <p><T k="feedback.intro" /></p>
+    <p><T k="feedback.closed" /> <a href={DISCUSSIONS}><T k="feedback.discussions" /></a></p>
+  </main>
+</Base>

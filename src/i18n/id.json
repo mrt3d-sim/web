@@ -111,5 +111,15 @@
   "arch.legend.entry": "Pintu masuk: tiap permintaan browser lewat Caddy",
   "arch.legend.external": "Layanan luar",
   "arch.legend.flow": "Arah aliran data",
-  "arch.legend.link": "Tautan dari situs web"
+  "arch.legend.link": "Tautan dari situs web",
+  "footer.pages": "Halaman lain",
+  "footer.page.feedback": "Beri masukan",
+  "footer.page.accessibility": "Aksesibilitas",
+  "footer.page.about": "Tentang proyek ini",
+  "feedback.meta.title": "Masukan untuk MRT3D Sim",
+  "feedback.meta.description": "Ceritakan apa yang terlihat salah, apa yang kurang, atau ide untuk MRT3D Sim.",
+  "feedback.title": "Beri masukan",
+  "feedback.intro": "Ada yang terlihat salah, kurang jelas, atau punya ide? Ceritakan saja. Kritik juga diterima dengan senang hati.",
+  "feedback.closed": "Formulirnya belum dibuka. Sementara itu, tulis di",
+  "feedback.discussions": "forum diskusi GitHub"
 }
