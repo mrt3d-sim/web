@@ -1,0 +1,310 @@
+---
+import { DISCUSSIONS } from '../config/links';
+import { t } from '../i18n/catalog';
+import type { Lang } from '../i18n/lang';
+import { APPS, KINDS, LIMITS } from '../scripts/feedback-values';
+import T from './T.astro';
+
+const lang = Astro.currentLocale as Lang;
+const max = LIMITS.message.toLocaleString(lang);
+const RATINGS = [1, 2, 3, 4, 5] as const;
+---
+
+<noscript><p><T k="feedback.closed" /> <a href={DISCUSSIONS}><T k="feedback.discussions" /></a>.</p></noscript>
+<div role="status">
+  <p id="loading" hidden><T k="feedback.loading" /></p>
+  <p id="closed" hidden><T k="feedback.closed" /> <a href={DISCUSSIONS}><T k="feedback.discussions" /></a>.</p>
+</div>
+
+<form class="form" id="feedback" novalidate hidden aria-label={t(lang, 'feedback.title')}>
+  {/* `radiogroup` can say that it is required and wrong; a plain fieldset cannot. */}
+  <fieldset role="radiogroup" id="kind" aria-required="true" aria-describedby="kind-error">
+    <legend><T k="feedback.kind" /> <span class="mark"><T k="feedback.required" /></span></legend>
+    <div class="options">
+      {
+        KINDS.map((kind) => (
+          <label class="option">
+            <input type="radio" name="kind" value={kind} />
+            <T k={`feedback.kind.${kind}`} />
+          </label>
+        ))
+      }
+    </div>
+    <p class="error" id="kind-error" hidden></p>
+  </fieldset>
+
+  <div class="field">
+    <label for="app"><T k="feedback.app" /> <span class="mark"><T k="feedback.required" /></span></label>
+    <select id="app" name="app" required aria-describedby="app-error">
+      <option value=""><T k="feedback.app.choose" /></option>
+      {APPS.map((app) => <option value={app}><T k={`feedback.app.${app}`} /></option>)}
+    </select>
+    <p class="error" id="app-error" hidden></p>
+  </div>
+
+  <div class="field">
+    <label for="message"><T k="feedback.message" /> <span class="mark"><T k="feedback.required" /></span></label>
+    <p class="hint" id="message-hint"><T k="feedback.message.hint" params={{ max }} /></p>
+    <textarea id="message" name="message" rows="7" required aria-describedby="message-hint message-error"></textarea>
+    {/* For the eye it counts every letter; a screen reader hears only the steps near the end. */}
+    <p class="hint count" id="count" aria-hidden="true"></p>
+    <p class="sr-only" id="left" role="status"></p>
+    <p class="error" id="message-error" hidden></p>
+  </div>
+
+  <div class="along" id="along" role="group" aria-labelledby="along-title" hidden>
+    <h2 id="along-title"><T k="feedback.view.title" /></h2>
+    <p class="hint"><T k="feedback.view.note" /></p>
+    <dl>
+      {
+        (['floor', 'sim_time', 'camera', 'version'] as const).map((name) => (
+          <div data-view={name}>
+            <dt><T k={`feedback.view.${name}`} /></dt>
+            <dd />
+          </div>
+        ))
+      }
+    </dl>
+    <button type="button" class="button" id="leave-out"><T k="feedback.view.remove" /></button>
+  </div>
+  <p class="sr-only" id="left-out" role="status"></p>
+
+  <fieldset aria-describedby="rating-hint">
+    <legend><T k="feedback.rating" /> <span class="mark"><T k="feedback.optional" /></span></legend>
+    <p class="hint" id="rating-hint"><T k="feedback.rating.hint" /></p>
+    <div class="options">
+      {
+        RATINGS.map((n) => (
+          <label class="option">
+            <input type="radio" name="rating" value={n} />
+            <span>{n} – <T k={`feedback.rating.${n}`} /></span>
+          </label>
+        ))
+      }
+    </div>
+    <button type="button" class="button" id="clear-rating" hidden><T k="feedback.rating.clear" /></button>
+  </fieldset>
+
+  <div class="field">
+    <label for="name"><T k="feedback.name" /> <span class="mark"><T k="feedback.optional" /></span></label>
+    <input type="text" id="name" name="name" autocomplete="name" aria-describedby="name-error" />
+    <p class="error" id="name-error" hidden></p>
+  </div>
+
+  <div class="field">
+    <label for="email"><T k="feedback.email" /> <span class="mark"><T k="feedback.optional" /></span></label>
+    <p class="hint" id="email-hint"><T k="feedback.email.hint" /></p>
+    <input type="email" id="email" name="email" autocomplete="email" aria-describedby="email-hint email-error" />
+    <p class="error" id="email-error" hidden></p>
+  </div>
+
+  <div>
+    <label class="option">
+      <input type="checkbox" name="public" aria-describedby="public-hint" />
+      <T k="feedback.public" />
+    </label>
+    <p class="hint" id="public-hint"><T k="feedback.public.hint" /></p>
+  </div>
+
+  {/* For robots: nobody sees it or gets into it with Tab, and it is no `display: none`, which some of them skip. */}
+  <div class="sr-only" aria-hidden="true">
+    <label>
+      <T k="feedback.website" />
+      <input type="text" name="website" tabindex="-1" autocomplete="off" />
+    </label>
+  </div>
+
+  <div id="turnstile"></div>
+
+  <div class="problem" id="problem" tabindex="-1" role="group" aria-labelledby="problem-title" hidden>
+    <p id="problem-title"></p>
+    <ul role="list" id="problem-list"></ul>
+  </div>
+  <div class="send">
+    <button type="submit" class="button primary" id="send"><T k="feedback.send" /></button>
+    <a href="#privacy"><T k="feedback.send.privacy" /></a>
+    <p id="sending" role="status"></p>
+  </div>
+</form>
+
+<div id="thanks" hidden>
+  <h2 id="thanks-title" tabindex="-1"><T k="feedback.thanks.title" /></h2>
+  <p><T k="feedback.thanks.code" /></p>
+  <p class="reference">
+    <output class="num" id="reference"></output>
+    <button type="button" class="button" id="copy"><T k="feedback.thanks.copy" /></button>
+  </p>
+  <p id="copied" role="status"></p>
+  <p><T k="feedback.thanks.follow" /> <a href="#code"><T k="feedback.code.title" /></a></p>
+</div>
+
+<script>
+  import '../scripts/feedback';
+</script>
+
+{/* The fields of this form and of the one for a code. */}
+<style is:global>
+  .field {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+  }
+  .field > label {
+    font-weight: 600;
+  }
+  .hint {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--text-ui);
+    line-height: 20px;
+  }
+  .error {
+    margin: 0;
+    color: var(--crit-text);
+    font-size: var(--text-ui);
+    line-height: 20px;
+    font-weight: 600;
+  }
+  .field :is(input, select, textarea) {
+    width: 100%;
+    min-height: var(--target-min);
+    padding: 10px var(--space-3);
+    border: var(--hairline) solid var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+  }
+  .field textarea {
+    display: block;
+    resize: vertical;
+  }
+  .field [aria-invalid='true'] {
+    border-color: var(--crit-text);
+    box-shadow: 0 0 0 var(--hairline) var(--crit-text);
+  }
+</style>
+
+<style>
+  .form {
+    display: grid;
+    gap: var(--space-6);
+    max-width: 40rem;
+  }
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    padding: 0;
+    font-weight: 600;
+  }
+  .mark {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
+    column-gap: var(--space-4);
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--target-min);
+    cursor: pointer;
+  }
+  .option input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .along {
+    padding: var(--space-4);
+    background: var(--plot);
+    border-radius: var(--radius-control);
+  }
+  .along h2 {
+    font-size: var(--text-md);
+    line-height: 24px;
+    letter-spacing: 0;
+  }
+  .along dl {
+    display: grid;
+    gap: var(--space-1);
+    margin: var(--space-3) 0;
+  }
+  .along dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 0 var(--space-4);
+  }
+  .along dt {
+    color: var(--text-muted);
+  }
+  .along dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .count {
+    max-width: none;
+    text-align: right;
+  }
+  /* Until the check of Cloudflare is in it. */
+  #turnstile:empty {
+    display: none;
+  }
+  .problem {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-control);
+    background: var(--crit-tint);
+    color: var(--crit-text);
+  }
+  .problem p {
+    margin: 0;
+    font-weight: 600;
+  }
+  .problem ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .problem :global(a) {
+    display: inline-block;
+    padding-block: 10px;
+    color: inherit;
+  }
+  .send,
+  .reference {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+  .send a {
+    padding-block: 10px;
+  }
+  .send p {
+    margin: 0;
+  }
+  .button[aria-disabled='true'] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .reference output {
+    font-size: var(--text-xl);
+    line-height: 34px;
+    letter-spacing: 0.02em;
+    user-select: all;
+  }
+  @media (width < 600px) {
+    .reference output {
+      font-size: var(--text-lg);
+    }
+  }
+</style>
