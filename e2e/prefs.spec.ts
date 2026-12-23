@@ -94,7 +94,7 @@ test('the cookie of all apps counts before the own copy, and nonsense in either 
 
 test('a page that is only shown writes no cookie, not even for a theme of its own from before', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
-  for (const path of ['/', '/en/', '/no-such-page']) {
+  for (const path of ['/', '/en/', '/masukan/', '/no-such-page']) {
     await page.goto(path);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     expect(await page.context().cookies(), path).toEqual([]);

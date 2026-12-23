@@ -32,7 +32,9 @@ export const setPrefs = (page: Page, value: string) => page.context().addCookies
 export async function pick(page: Page, menu: 'lang' | 'theme', item: string): Promise<void> {
   await openTools(page);
   await page.locator(`.${menu}-button`).click();
-  await page.getByRole('menuitemradio', { name: item, exact: true }).click();
-  if (menu === 'lang') await page.waitForURL((url) => url.pathname === (item === 'English' ? HOME.en : HOME.id));
+  const entry = page.getByRole('menuitemradio', { name: item, exact: true });
+  const path = menu === 'lang' && (await entry.evaluate((a: HTMLAnchorElement) => a.pathname));
+  await entry.click();
+  if (path) await page.waitForURL((url) => url.pathname === path);
   await expect(page.locator(`.${menu}-button`)).toHaveAttribute('aria-expanded', 'false');
 }

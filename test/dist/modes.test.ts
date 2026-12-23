@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -8,7 +8,9 @@ import { linkAttrs, readLinks } from '../../src/config/links';
 import bundle from '../../src/content/bundle.json';
 import type { LinkTarget } from '../../src/content/content';
 import { profileGroups, profileLinks } from '../../src/content/profiles';
+import { BUILT, PAGES } from '../../src/i18n/addresses';
 import { t } from '../../src/i18n/catalog';
+import { LANGS } from '../../src/i18n/lang';
 import { ogPicture } from '../../src/og/picture';
 import { decode, meta } from './html';
 
@@ -51,6 +53,8 @@ const edited = {
 const build = (env: NodeJS.ProcessEnv) => execFileSync(join(ROOT, 'node_modules/.bin/astro'), ['build'], { cwd: dir, env, stdio: 'pipe' });
 
 let dir: string;
+/** Every page in every language, after the landing page in both and the 404 page. */
+const FILES = ['/', '404.html', '/en/', ...BUILT.filter((key) => key !== 'home').flatMap((key) => LANGS.map((lang) => PAGES[key][lang]))];
 let local: string[];
 let hosted: string[];
 
@@ -68,7 +72,7 @@ beforeAll(() => {
     PUBLIC_CMS_URL: APPS.cms,
     PUBLIC_WEB_URL: SITE,
   });
-  const pages = (dist: string) => ['index.html', '404.html', 'en/index.html'].map((f) => readFileSync(join(dist, f), 'utf8'));
+  const pages = (dist: string) => FILES.map((f) => readFileSync(join(dist, f.replace(/\/$/, '/index.html')), 'utf8'));
   local = pages(join(ROOT, 'dist'));
   hosted = pages(join(dir, 'dist'));
 }, 120_000);
@@ -128,6 +132,15 @@ describe('navigation, cards, footer and story follow the bundle (WEB-10)', () =>
     expect(page).not.toContain('hidden-');
   });
 
+  it('leads from another page to the places of the landing page in its language', () => {
+    for (const [address, home] of [['/masukan/', '/'], ['/en/feedback/', '/en/']] as const) {
+      const page = hosted[FILES.indexOf(address)]!;
+      expect(hrefs(nav(page))).toEqual([APPS.cms, `${home}#facts`, APPS.dashboard]);
+      expect(hrefs(footer(page))).toEqual([APPS.cms, `${home}#why`]);
+      expect(page).toMatch(new RegExp(`<a class="brand" href="${home}"`));
+    }
+  });
+
   it('with a link for each profile that is set, and no title for a group without one', () => {
     const attrs = (a: string) => ({ href: /href="([^"]*)"/.exec(a)![1], rel: /rel="([^"]*)"/.exec(a)![1], label: /aria-label="([^"]*)"/.exec(a)![1] });
     const shown = profileLinks(bundle.footer.profiles).map((p) => ({ href: p.href, rel: 'me noopener', label: t('id', p.labelKey) }));
@@ -155,11 +168,17 @@ it('draws the link preview from the subtitle of the bundle (WEB-12)', async () =
 describe('address of the site (decision 284)', () => {
   const MODES = () => [[ROOT, local, 'http://localhost:4321'], [dir, hosted, SITE]] as const;
   const links = (text: string) => [...text.matchAll(/hreflang="([^"]*)" href="(https?:[^"]*)"/g)].map((m) => [m[1], m[2]]);
-  const alternates = (site: string) => [['id', `${site}/`], ['en', `${site}/en/`], ['x-default', `${site}/`]];
+  /** Every address, with the page there and the links between its languages. */
+  const places = (pages: string[], site: string) =>
+    BUILT.flatMap((key) => {
+      const { id, en } = PAGES[key];
+      const ways = [['id', `${site}${id}`], ['en', `${site}${en}`], ['x-default', `${site}${id}`]];
+      return [id, en].map((path) => ({ address: `${site}${path}`, page: pages[FILES.indexOf(path)]!, ways }));
+    });
 
   it('is the one of PUBLIC_WEB_URL in the canonical link, og:url and og:image', () => {
     for (const [, pages, site] of MODES()) {
-      for (const [page, address] of [[pages[0]!, `${site}/`], [pages[2]!, `${site}/en/`]] as const) {
+      for (const { address, page } of places(pages, site)) {
         expect(page.match(/<link rel="canonical"/g)).toHaveLength(1);
         expect(page).toContain(`<link rel="canonical" href="${address}">`);
         expect(meta(page, 'og:url')).toBe(address);
@@ -169,13 +188,14 @@ describe('address of the site (decision 284)', () => {
     }
   });
 
-  it('is in the links between the languages, the same on both pages and in the sitemap (WEB-13)', () => {
+  it('is in the links between the languages, the same on both pages and in the sitemap, which lists every page (WEB-13)', () => {
     for (const [root, pages, site] of MODES()) {
-      for (const page of [pages[0]!, pages[2]!]) expect(links(page)).toEqual(alternates(site));
+      const all = places(pages, site);
+      for (const { address, page, ways } of all) expect(links(page), address).toEqual(ways);
       const sitemap = readFileSync(join(root, 'dist/sitemap.xml'), 'utf8');
       const entries = sitemap.split('<url>').slice(1);
-      expect(entries.map((e) => /<loc>([^<]*)<\/loc>/.exec(e)![1])).toEqual([`${site}/`, `${site}/en/`]);
-      for (const entry of entries) expect(links(entry)).toEqual(alternates(site));
+      expect(entries.map((e) => /<loc>([^<]*)<\/loc>/.exec(e)![1])).toEqual(all.map((place) => place.address));
+      for (const [i, entry] of entries.entries()) expect(links(entry)).toEqual(all[i]!.ways);
       expect(sitemap).not.toContain('lastmod');
     }
     // busybox httpd knows no type for it.
@@ -209,10 +229,16 @@ it('lets only its own scripts run: every inline one after the policy has its has
     expect(inline.length).toBeGreaterThan(0);
     for (const code of inline) {
       expect(script).toContain(`'sha256-${createHash('sha256').update(code).digest('base64')}'`);
-      // start.sh puts the real domain in after the build, which would break the hash.
-      expect(code).not.toContain('example.test');
     }
   }
+});
+
+// start.sh puts the real domain in after the build: a script with an address in it would no longer match its hash, and be dead only there.
+it('has no address of an app in a script or any other file it makes; a script reads one from the page', () => {
+  const inline = hosted.flatMap((page, i) => [...page.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => [FILES[i]!, m[1]!] as const));
+  const made = readdirSync(join(dir, 'dist/_astro')).map((f) => [f, readFileSync(join(dir, 'dist/_astro', f), 'latin1')] as const);
+  expect(inline.length * made.length).toBeGreaterThan(0);
+  expect([...inline, ...made].filter(([, code]) => /example\.test|base-domain\.invalid/.test(code)).map(([name]) => name)).toEqual([]);
 });
 
 it('has no sign-in control on any page (decision 251)', () => {

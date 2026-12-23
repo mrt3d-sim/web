@@ -11,9 +11,9 @@ test('landing loads with title', async ({ page }) => {
 test('the content policy stops no script of the page, and stops a foreign one', async ({ page }) => {
   const refused: string[] = [];
   page.on('console', (m) => /content security policy/i.test(m.text()) && refused.push(m.text()));
-  for (const path of ['/', '/en/', '/no-such-page']) {
+  for (const path of ['/', '/en/', '/masukan/', '/en/feedback/', '/no-such-page']) {
     await page.goto(path);
-    await pick(page, 'theme', path === '/en/' ? 'Dark' : 'Gelap');
+    await pick(page, 'theme', path.startsWith('/en/') ? 'Dark' : 'Gelap');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.evaluate(() => localStorage.clear());
     await page.context().clearCookies();
