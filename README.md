@@ -119,4 +119,5 @@ the clip and the whole graph are the first screen.
 Code: MIT ([LICENSE](LICENSE)). Docs and generated media: CC BY 4.0 ([LICENSE-docs](LICENSE-docs)). Third-party
 parts keep their own licence: the fonts Archivo and Sometype Mono (SIL Open Font License 1.1), the icons of the footer (GitHub, Threads and
 Instagram from Simple Icons, CC0 1.0; LinkedIn from Bootstrap Icons, MIT, © The Bootstrap Authors) and npm dependencies
-under theirs. The names and logos of those sites are their owners' trademarks.
+under theirs. The names and logos of those sites are their owners' trademarks. The streets on the four pictures of Entrance A are ©
+[OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL 1.0).

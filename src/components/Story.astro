@@ -162,6 +162,11 @@ const daylight = [
                 </li>
               ))}
             </ul>
+            <p class="clock-caption map-credit">
+              <a href="https://www.openstreetmap.org/copyright" lang="en">
+                <T k="map.credit" />
+              </a>
+            </p>
           </div>
         )}
       </article>
@@ -233,7 +238,8 @@ const daylight = [
   }
   @media (pointer: coarse), (width < 600px) {
     /* 44 px touch target without growing the line */
-    .shot-open {
+    .shot-open,
+    .map-credit a {
       margin-block: -12px;
       padding-block: 12px;
     }
@@ -329,6 +335,13 @@ const daylight = [
     height: auto;
     margin-bottom: var(--space-1);
     border-radius: var(--radius-control);
+  }
+  /* The streets on the four pictures are OpenStreetMap data, whose licence asks for this line. */
+  .map-credit {
+    margin-top: var(--space-2);
+  }
+  .map-credit a {
+    display: inline-block;
   }
   @media (width >= 700px) {
     .daylight {

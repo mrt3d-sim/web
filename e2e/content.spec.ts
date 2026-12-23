@@ -172,6 +172,8 @@ test('hero: primary action opens the 3D view, media labelled as simulation', asy
 test('story: the chapters in the order of the bundle, the clock shows WIB time', async ({ page }) => {
   expect(await page.locator('#what .chapter').evaluateAll((all) => all.map((c) => c.getAttribute('aria-labelledby')))).toEqual(story_order.map((id) => `story-${id}`));
   await expect(page.locator('[data-wib-clock] time')).toHaveText(/^\d{2}\.\d{2}\.\d{2}$/);
+  // The four pictures of Entrance A show streets from OpenStreetMap (ODbL).
+  await expect(page.locator('.daylight + .map-credit a[href="https://www.openstreetmap.org/copyright"]')).toHaveText(t('id', 'map.credit'), { useInnerText: true });
   await pick(page, 'lang', 'English');
   await expect(page.locator('[data-wib-clock] time')).toHaveText(/^\d{2}:\d{2}:\d{2}$/);
 });
