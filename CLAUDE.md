@@ -42,7 +42,7 @@ bash ../platform/scripts/check-secrets.sh .   # secrets scan
 
 - `../platform/contracts/cms/openapi.yaml` is used for types (`src/content/schema.d.ts`, `pnpm gen:types`) and by `scripts/content-pull.ts`; the page makes no REST or WebSocket call (WEB-07).
 - `/bundle.sha256` is the sha256 of the bundle the site was built from; cms reads it to show a release as live (ADR 0016).
-- Texts, station facts, navigation, footer, app cards and story order come from `src/content/bundle.json` (WEB-10), which `cms` commits on publish; never edit it by hand.
+- Texts, station facts, navigation, footer, app cards and story order come from `src/content/bundle.json` (WEB-10), which `cms` commits on publish, straight to `main`; never edit it by hand.
 - What the texts may not say: `test/content-rules.json`, a copy of `../platform/contracts/cms/content-rules.json` that `cms` follows too (decision 281). `pnpm test` runs its cases and fails on drift; change the contract first.
 - Link targets (dashboard, viewer, API docs, CMS) and the site's own address (`PUBLIC_WEB_URL`) come from build-time env names in `.env.example`.
 - Station facts: every fact with a public source URL (WEB-06).
