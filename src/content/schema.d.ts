@@ -98,6 +98,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The form's settings and the published entries
+         * @description Everything the feedback page shows. `open` is false while the service has no keys for the check against robots; the form then stays hidden, and the published entries still show.
+         */
+        get: operations["getFeedback"];
+        put?: never;
+        /**
+         * Send feedback
+         * @description Only from the landing page (`Origin`). At most 16 KB. Texts are plain text: control characters other than a line break are refused, and nothing is ever rendered as HTML.
+         */
+        post: operations["sendFeedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/feedback/{reference}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What became of one entry
+         * @description For whoever has the reference code. It never answers with the text, the name or the e-mail address.
+         */
+        get: operations["getFeedbackStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -117,11 +161,89 @@ export interface components {
         };
         ErrorBody: {
             /** @enum {string} */
-            reason: "no_release" | "not_found" | "unauthorized" | "draft_invalid" | "unavailable";
+            reason: "no_release" | "not_found" | "unauthorized" | "draft_invalid" | "unavailable" | "feedback_invalid" | "feedback_closed" | "forbidden_origin" | "challenge_failed" | "too_large" | "too_many";
             /** @description English, developer-facing; never shown in a UI. */
             message: string;
         };
         ReleaseId: number;
+        /** @enum {string} */
+        FeedbackKind: "looks_wrong" | "bug" | "idea" | "criticism" | "praise" | "other";
+        /**
+         * @description What it is about. `web` is the landing page, `viewer` the 3D view.
+         * @enum {string}
+         */
+        FeedbackApp: "web" | "viewer" | "dashboard" | "api-docs" | "other";
+        /** @enum {string} */
+        FeedbackState: "new" | "read" | "planned" | "done" | "declined";
+        /** @description Twelve random letters and digits without I, L, O, 0 and 1. Whoever has the code can read the state. */
+        FeedbackReference: string;
+        /** @description What the 3D view showed when "Report this view" was chosen. The form shows it before it is sent. */
+        FeedbackView: {
+            floor?: string;
+            /** @description Place of the camera and the point it looks at, in metres of the 3D scene, as x,y,z,x,y,z. */
+            camera?: string;
+            /** @description Simulated time, Unix seconds. */
+            sim_time?: number;
+            /** @description Build of the 3D view. */
+            version?: string;
+        };
+        Feedback: {
+            kind: components["schemas"]["FeedbackKind"];
+            app: components["schemas"]["FeedbackApp"];
+            /** @description The service removes spaces at both ends before it counts, in characters; at least one is left. A page sends it without them. */
+            message: string;
+            rating?: number;
+            name?: string;
+            /** @description Only for a reply. Never published, and shown only to who may publish. */
+            email?: string;
+            /** @description The sender agrees that the owner may publish the text, the rating and the name. */
+            public: boolean;
+            /**
+             * @description Language of the page it was sent from.
+             * @enum {string}
+             */
+            lang: "id" | "en";
+            view?: components["schemas"]["FeedbackView"];
+            /** @description A field that people do not see. An entry in which it is filled in is refused. */
+            website?: string;
+            /** @description The token of Cloudflare Turnstile. The service has it checked by Cloudflare and does not store it. */
+            turnstile: string;
+        };
+        FeedbackReceipt: {
+            reference: components["schemas"]["FeedbackReference"];
+        };
+        FeedbackStatus: {
+            reference: components["schemas"]["FeedbackReference"];
+            status: components["schemas"]["FeedbackState"];
+            /** Format: date */
+            sent_on: string;
+            published: boolean;
+        };
+        FeedbackEntry: {
+            kind: components["schemas"]["FeedbackKind"];
+            app: components["schemas"]["FeedbackApp"];
+            message: string;
+            rating: number | null;
+            name: string | null;
+            /** @enum {string} */
+            lang: "id" | "en";
+            status: components["schemas"]["FeedbackState"];
+            /** Format: date */
+            sent_on: string;
+        };
+        FeedbackPage: {
+            open: boolean;
+            /** @description The public key of the check against robots; null while the form is closed. */
+            site_key: string | null;
+            /** @description The average of all ratings; null while there are fewer than ten. */
+            rating: null | {
+                /** @description With one decimal. */
+                average: number;
+                count: number;
+            };
+            /** @description Published entries, the newest first. */
+            entries: components["schemas"]["FeedbackEntry"][];
+        };
         /** @description Plain text in both languages (NFR-09). No HTML. */
         LocalizedText: {
             id: string;
@@ -305,6 +427,23 @@ export interface components {
             };
             content: {
                 "application/json": components["schemas"]["Bundle"] | components["schemas"]["EarlierBundle"];
+            };
+        };
+        /** @description Too many requests from one place, or altogether */
+        TooMany: {
+            headers: {
+                /** @description Seconds until the next one is accepted. The landing page may read it (`Access-Control-Expose-Headers`). */
+                "Retry-After": number;
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "too_many",
+                 *       "message": "too many requests, try again later"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ErrorBody"];
             };
         };
         /** @description The database does not answer */
@@ -506,6 +645,197 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    getFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Settings and published entries */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "open": true,
+                     *       "site_key": "1x00000000000000000000AA",
+                     *       "rating": null,
+                     *       "entries": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FeedbackPage"];
+                };
+            };
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    sendFeedback: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description A browser sends it by itself. Must be the origin of the landing page.
+                 * @example http://localhost:4321
+                 */
+                Origin: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "kind": "looks_wrong",
+                 *       "app": "viewer",
+                 *       "message": "The sign over the stairs is the wrong way round.",
+                 *       "rating": 4,
+                 *       "public": false,
+                 *       "lang": "en",
+                 *       "view": {
+                 *         "floor": "concourse",
+                 *         "camera": "12.5,3.2,-40,12.5,1.4,-52",
+                 *         "sim_time": 1766363700,
+                 *         "version": "a5b3975"
+                 *       },
+                 *       "website": "",
+                 *       "turnstile": "XXXX.DUMMY.TOKEN.XXXX"
+                 *     }
+                 */
+                "application/json": components["schemas"]["Feedback"];
+            };
+        };
+        responses: {
+            /** @description Stored */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "reference": "K7QM-3XWD-9FHT"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FeedbackReceipt"];
+                };
+            };
+            /** @description The body is not JSON, a field is missing, too long or unknown, or the field for robots is filled in */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "reason": "feedback_invalid",
+                     *       "message": "message: longer than 2000 characters"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Another origin, or the check against robots was not passed. A token counts once, so a page asks for a new one after every answer */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "reason": "challenge_failed",
+                     *       "message": "the check against robots was not passed"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description More than 16 KB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "reason": "too_large",
+                     *       "message": "the body has more than 16 KB"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            429: components["responses"]["TooMany"];
+            /** @description The form is closed (`feedback_closed`), or the database or the check against robots does not answer (`unavailable`) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "reason": "feedback_closed",
+                     *       "message": "the form is closed"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getFeedbackStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example K7QM-3XWD-9FHT */
+                reference: components["schemas"]["FeedbackReference"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The state of the entry */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "reference": "K7QM-3XWD-9FHT",
+                     *       "status": "planned",
+                     *       "sent_on": "2026-12-24",
+                     *       "published": false
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FeedbackStatus"];
+                };
+            };
+            /** @description No entry has this code, it was deleted, or it is not written like a code */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "reason": "not_found",
+                     *       "message": "no entry has this code"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            429: components["responses"]["TooMany"];
             503: components["responses"]["Unavailable"];
         };
     };
