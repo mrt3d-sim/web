@@ -19,6 +19,15 @@ export async function openTools(page: Page): Promise<void> {
   if ((await toggle.isVisible()) && (await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
 }
 
+/** What stands in the cookie of all apps (decision 580); `null` without one. */
+export async function prefs(page: Page): Promise<Record<string, string> | null> {
+  const cookie = (await page.context().cookies()).find((c) => c.name === 'mrt3d_prefs');
+  return cookie ? Object.fromEntries(new URLSearchParams(cookie.value)) : null;
+}
+
+/** As if another app had written it. */
+export const setPrefs = (page: Page, value: string) => page.context().addCookies([{ name: 'mrt3d_prefs', value, domain: 'localhost', path: '/' }]);
+
 /** A language is a link: its page is open when this returns. */
 export async function pick(page: Page, menu: 'lang' | 'theme', item: string): Promise<void> {
   await openTools(page);

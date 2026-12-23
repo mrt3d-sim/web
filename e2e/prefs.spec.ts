@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { app_links, footer, navbar } from '../src/content/content';
-import { pick } from './helpers';
+import { openTools, pick, prefs, setPrefs } from './helpers';
 
-// Decision 144: theme and language travel between the apps as `?theme=&lang=`.
-test('parameters lead to the page of the language, the theme is stored, and both leave the address bar; others stay', async ({ page }) => {
+// Decisions 144, 580: theme and language travel between the apps as `?theme=&lang=` and stand in one cookie.
+test('parameters win once: they lead to the page of the language, go into the cookie and leave the address bar; others stay', async ({ page }) => {
   const html = page.locator('html');
   for (const [from, theme, to] of [
     ['/?focus=esc-2&theme=dark&lang=en#facts', 'dark', '/en/?focus=esc-2#facts'],
@@ -14,8 +14,10 @@ test('parameters lead to the page of the language, the theme is stored, and both
   ] as const) {
     await page.goto(from);
     await page.waitForURL((url) => url.pathname + url.search + url.hash === to);
-    await expect(html).toHaveAttribute('lang', to.startsWith('/en/') ? 'en' : 'id');
+    const lang = to.startsWith('/en/') ? 'en' : 'id';
+    await expect(html).toHaveAttribute('lang', lang);
     await expect(html).toHaveAttribute('data-theme', theme);
+    expect(await prefs(page)).toEqual({ theme, lang });
     expect(await page.evaluate(() => [localStorage.getItem('theme'), localStorage.getItem('lang')])).toEqual([theme, null]);
   }
 });
@@ -58,10 +60,56 @@ test('unknown values are ignored and still stripped', async ({ page }) => {
   await expect(html).not.toHaveAttribute('data-theme');
   await expect(html).toHaveAttribute('lang', 'id');
   expect(await page.evaluate(() => [localStorage.getItem('theme'), localStorage.getItem('lang')])).toEqual([null, null]);
+  expect(await prefs(page)).toBeNull();
   expect(new URL(page.url()).search).toBe('');
 });
 
-test('links to the other apps carry the current theme and language', async ({ page }) => {
+test('the cookie of all apps counts before the own copy, and nonsense in either is skipped', async ({ page }) => {
+  await page.goto('/');
+  for (const [cookie, own, theme, kept] of [
+    ['theme=dark&lang=id', 'light', 'dark', 'dark'],
+    ['theme=system', 'light', null, 'system'],
+    ['lang=id', 'light', 'light', 'light'],
+    ['theme=pink&lang=fr', 'dark', 'dark', 'dark'],
+    // Only the viewer follows the simulated day.
+    ['theme=sim', 'light', 'light', 'light'],
+    ['%E0%A4%A=&&=', 'pink', null, 'pink'],
+  ] as const) {
+    await setPrefs(page, cookie);
+    await page.evaluate((t) => localStorage.setItem('theme', t), own);
+    await page.goto('/');
+    expect(await page.evaluate(() => [location.pathname, document.documentElement.getAttribute('data-theme'), localStorage.getItem('theme')]), cookie).toEqual(['/', theme, kept]);
+  }
+});
+
+test('a page that is only shown writes no cookie, not even for a theme of its own from before', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
+  for (const path of ['/', '/en/', '/no-such-page']) {
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(await page.context().cookies(), path).toEqual([]);
+  }
+});
+
+// The preview has neither a domain nor https, so its page is also shown as the one of a site with both.
+for (const [site, domain, secure] of [
+  ['', 'localhost', false],
+  ['https://landing.example.test', '.landing.example.test', true],
+] as const) {
+  test(`the cookie holds for ${domain} and for a year${secure ? ', and only over https' : ''}`, async ({ page, request }) => {
+    await page.route('https://landing.example.test/**', async (route) =>
+      route.request().isNavigationRequest() ? route.fulfill({ response: await request.get('/') }) : route.abort(),
+    );
+    await page.goto(`${site}/?lang=id&theme=dark`);
+    const cookies = await page.context().cookies();
+    expect(cookies).toEqual([
+      expect.objectContaining({ name: 'mrt3d_prefs', value: 'theme=dark&lang=id', domain, path: '/', sameSite: 'Lax', secure, httpOnly: false }),
+    ]);
+    expect(cookies[0]!.expires - Date.now() / 1000).toBeCloseTo(365 * 24 * 60 * 60, -2);
+  });
+}
+
+test('a choice in a menu goes into the cookie, and links to the other apps carry the current theme and language', async ({ page }) => {
   await page.goto('/');
   const links = page.locator('a[data-app-link]');
   const listed = [...navbar, ...app_links, ...footer.groups.filter((g) => g.visible).flatMap((g) => g.links)].filter((l) => l.visible && 'app' in l.target);
@@ -72,16 +120,36 @@ test('links to the other apps carry the current theme and language', async ({ pa
   expect(new Set(await params())).toEqual(new Set(['theme=system&lang=id']));
   await pick(page, 'theme', 'Gelap');
   expect(new Set(await params())).toEqual(new Set(['theme=dark&lang=id']));
+  // What was chosen, and nothing that was only shown.
+  expect(await prefs(page)).toEqual({ theme: 'dark' });
   await pick(page, 'lang', 'English');
   await expect.poll(async () => [...new Set(await params())]).toEqual(['theme=dark&lang=en']);
+  expect(await prefs(page)).toEqual({ theme: 'dark', lang: 'en' });
   await expect(page.getByTestId('hero-viewer')).toHaveAttribute('href', /^http:\/\/localhost:5174\/\?theme=dark&lang=en$/);
 });
 
-test('the 404 page speaks both languages: it never leads away', async ({ page }) => {
-  for (const path of ['/no-such-page?lang=en', '/en/no-such-page?lang=id']) {
+test('the 404 page speaks both languages: it never leads away, and its links carry the language of the visitor', async ({ page }) => {
+  const carried = () =>
+    page.locator('a[data-app-link]').evaluateAll((as) => [...new Set(as.map((a) => new URL((a as HTMLAnchorElement).href).searchParams.toString()))]);
+  for (const [path, lang] of [
+    ['/no-such-page', 'id'],
+    ['/no-such-page?lang=en', 'en'],
+    ['/no-such-page', 'en'],
+    ['/en/no-such-page?lang=id', 'id'],
+  ] as const) {
     await page.goto(path);
     expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(path.replace(/\?.*/, ''));
+    expect(await carried(), path).toEqual([`theme=system&lang=${lang}`]);
   }
+  // Chosen in another app, then Back.
+  await setPrefs(page, 'lang=en');
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  expect(await carried()).toEqual(['theme=system&lang=en']);
+  // The language that its menu shows as chosen.
+  await openTools(page);
+  await page.locator('.lang-button').click();
+  await page.getByRole('menuitemradio', { name: 'Bahasa Indonesia' }).click();
+  expect(await carried()).toEqual(['theme=system&lang=id']);
 });
 
 for (const motion of ['no-preference', 'reduce'] as const) {

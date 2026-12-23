@@ -89,32 +89,53 @@ const LOCALES = { id: 'id_ID', en: 'en_GB' };
       if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
         document.documentElement.classList.add('motion');
       }
-      // Decision 144: `?theme=&lang=` from another app leave the address bar; other parameters stay. Unknown values are
-      // ignored. The theme wins over storage and is stored. A language is an address (WEB-13): only `?lang=` leads to the
-      // other one, never a stored choice or the language of the browser.
+      // One choice of theme and language for all apps (decision 580): a parameter of the address (once, then it leaves the
+      // address bar; other parameters stay), else the cookie, else the own copy of the theme. Unknown values are ignored.
       (() => {
         const d = document.documentElement;
         const q = new URLSearchParams(location.search);
+        const known = { theme: ['light', 'dark', 'system'], lang: ['id', 'en'] };
+        const shared = () => new URLSearchParams(/(?:^|; )mrt3d_prefs=([^;]*)/.exec(document.cookie)?.[1]);
+        window.sharePref = (name, value) => {
+          const prefs = shared();
+          prefs.set(name, value);
+          document.cookie =
+            `mrt3d_prefs=${prefs}; path=/; max-age=31536000; samesite=lax` +
+            (location.hostname.includes('.') ? `; domain=${location.hostname}` : '') +
+            (location.protocol === 'https:' ? '; secure' : '');
+        };
+        const valid = (name, value) => (known[name].includes(value) ? value : undefined);
+        const choice = (name) => valid(name, q.get(name)) ?? valid(name, shared().get(name));
+        for (const name in known) if (valid(name, q.get(name))) sharePref(name, q.get(name));
         const without = (path, ...names) => {
           for (const name of names) q.delete(name);
           const rest = q.toString();
           return path + (rest ? '?' + rest : '') + location.hash;
         };
-        const lang = q.get('lang');
-        if (d.dataset.other && lang !== d.lang && (lang === 'id' || lang === 'en')) {
+
+        // A language is an address (WEB-13): only a parameter leads to it, never the cookie.
+        const lang = choice('lang');
+        if (d.dataset.other && lang && lang !== d.lang && lang === q.get('lang')) {
           // Not painted on the way; the theme goes along, for that page to store.
           d.style.visibility = 'hidden';
           location.replace(without(d.dataset.other, 'lang'));
           return;
         }
-        let theme = q.get('theme');
-        try {
-          if (['light', 'dark', 'system'].includes(theme)) localStorage.setItem('theme', theme);
-          else theme = localStorage.getItem('theme');
-        } catch {
-          /* storage unavailable: the parameter still applies to this page, else the default */
-        }
-        if (theme === 'light' || theme === 'dark') d.dataset.theme = theme;
+
+        window.takePrefs = () => {
+          // The 404 page speaks both languages; its links to the apps carry the one of the visitor.
+          if (!d.dataset.other) d.dataset.lang = choice('lang') ?? d.lang;
+          let theme = choice('theme');
+          try {
+            if (theme) localStorage.setItem('theme', theme);
+            else theme = localStorage.getItem('theme');
+          } catch {
+            /* storage unavailable: the parameter or the cookie still applies, else the default */
+          }
+          if (theme === 'light' || theme === 'dark') d.dataset.theme = theme;
+          else delete d.dataset.theme;
+        };
+        takePrefs();
         if (q.has('theme') || q.has('lang')) history.replaceState(history.state, '', without(location.pathname, 'theme', 'lang'));
       })();
     </script>

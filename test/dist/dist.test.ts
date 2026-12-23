@@ -69,7 +69,7 @@ describe('dist output (WEB-07, NFR-17)', () => {
       const rest = page.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
       const firstCss = rest.search(/<link[^>]+rel="?stylesheet|<style/);
       expect(firstCss).toBeGreaterThan(-1);
-      for (const code of ["localStorage.getItem('theme')", 'location.replace(']) {
+      for (const code of ['mrt3d_prefs=', "localStorage.getItem('theme')", 'location.replace(']) {
         expect(rest).toContain(code);
         expect(rest.indexOf(code)).toBeLessThan(firstCss);
       }

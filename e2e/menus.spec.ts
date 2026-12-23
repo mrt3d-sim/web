@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { SOURCE } from '../src/config/links';
 import { navbar } from '../src/content/content';
 import { t } from '../src/i18n/catalog';
-import { HOME, openTools, pick } from './helpers';
+import { HOME, openTools, pick, prefs, setPrefs } from './helpers';
 
 const LIGHT = 'rgb(255, 255, 255)';
 const DARK = 'rgb(16, 21, 20)';
@@ -128,12 +128,14 @@ test('Space opens and selects; Escape closes without a change; Tab and an outsid
   await page.locator('h1').click();
   await expect(button).toHaveAttribute('aria-expanded', 'false');
 
-  // The language of this page: nothing opens.
+  // The language of this page: a choice like any other, but nothing opens.
+  expect(await prefs(page)).toBeNull();
   await button.focus();
   await page.keyboard.press('Space');
   await page.keyboard.press('Enter');
   await expect(button).toBeFocused();
   await expect(button).toHaveAttribute('aria-expanded', 'false');
+  expect(await prefs(page)).toEqual({ lang: 'id' });
 
   await page.keyboard.press('Space');
   await page.keyboard.press('ArrowDown');
@@ -163,24 +165,36 @@ test('theme: light, dark and system apply, persist and follow the OS', async ({ 
   await expect(body).toHaveCSS('background-color', LIGHT);
 });
 
-test('a page kept by the browser takes a theme that was chosen on the other one', async ({ page }) => {
+test('a page kept by the browser takes a theme that was chosen elsewhere since, in place, and keeps its language', async ({ page }) => {
   await page.goto('/');
-  // Playwright turns the back/forward cache off, so its event is made here; without a change nothing happens.
-  const back = () => page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
   await page.evaluate(() => ((window as unknown as { __same: boolean }).__same = true));
-  await back();
-  expect(await page.evaluate(() => '__same' in window)).toBe(true);
-  await page.evaluate(() => localStorage.setItem('theme', 'dark'));
-  await back();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.getByRole('button', { name: 'Tema: Gelap' })).toBeVisible();
+  for (const [cookie, own, theme] of [
+    ['theme=dark&lang=en', 'light', 'dark'],
+    ['theme=system&lang=en', 'light', 'system'],
+    // A browser that keeps no cookie has the own copy.
+    ['', 'dark', 'dark'],
+  ] as const) {
+    if (cookie) await setPrefs(page, cookie);
+    else await page.context().clearCookies();
+    await page.evaluate((t) => localStorage.setItem('theme', t), own);
+    // Playwright turns the back/forward cache off, so its event is made here.
+    await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    expect(await page.evaluate(() => ['__same' in window, location.pathname, document.documentElement.dataset['theme'] ?? 'system'])).toEqual([true, '/', theme]);
+    await expect(page.getByTestId('hero-viewer')).toHaveAttribute('href', `http://localhost:5174/?theme=${theme}&lang=id`);
+    await page.locator('.theme-button').click();
+    await expect(page.locator('[data-menu=theme] [aria-checked=true]')).toHaveAttribute('data-value', theme);
+    await page.keyboard.press('Escape');
+  }
 });
 
-for (const [theme, os, ground] of [
-  ['dark', 'light', DARK],
-  ['light', 'dark', LIGHT],
+for (const [theme, os, ground, cookie] of [
+  ['dark', 'light', DARK, ''],
+  ['light', 'dark', LIGHT, ''],
+  ['dark', 'light', DARK, 'theme=dark'],
+  ['light', 'dark', LIGHT, 'theme=light'],
 ] as const) {
-  test(`no flash: the stored ${theme} theme is set before the body exists`, async ({ page }) => {
+  test(`no flash: the ${theme} theme of ${cookie ? 'the cookie, not the own copy,' : 'the own copy'} is set before the body exists`, async ({ page }) => {
+    if (cookie) await setPrefs(page, cookie);
     await page.emulateMedia({ colorScheme: os });
     await page.addInitScript((t) => {
       localStorage.setItem('theme', t);
@@ -189,7 +203,7 @@ for (const [theme, os, ground] of [
         (window as unknown as { __first: unknown }).__first = document.documentElement.dataset['theme'];
         observer.disconnect();
       }).observe(document, { childList: true, subtree: true });
-    }, theme);
+    }, cookie ? os : theme);
     // Without the bundles only the inline head script can have set them.
     await page.route('**/_astro/*.js', (r) => r.abort());
     await page.goto('/');

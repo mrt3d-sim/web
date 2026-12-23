@@ -16,6 +16,7 @@ test('the content policy stops no script of the page, and stops a foreign one', 
     await pick(page, 'theme', path === '/en/' ? 'Dark' : 'Gelap');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.evaluate(() => localStorage.clear());
+    await page.context().clearCookies();
   }
   expect(refused).toEqual([]);
   await page.evaluate(() => {

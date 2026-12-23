@@ -1,5 +1,9 @@
 import { carryPrefs } from '../config/links';
 
+// From the head script (decision 580): the first keeps a choice for all apps, the second applies what counts now.
+declare function sharePref(name: 'theme' | 'lang', value: string): void;
+declare function takePrefs(): void;
+
 const html = document.documentElement;
 
 /** Same rule as the inline head script: an attribute only for light/dark, none for system (tokens.css follows the OS). */
@@ -19,7 +23,7 @@ function applyTheme(theme: string): void {
 /** Links to the other apps carry the current theme and language (decision 144). */
 function updateAppLinks(): void {
   for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-app-link]')) {
-    a.href = carryPrefs(a.dataset.appLink!, themePref, html.lang);
+    a.href = carryPrefs(a.dataset.appLink!, themePref, html.dataset.lang ?? html.lang);
   }
 }
 
@@ -46,34 +50,33 @@ function popup(trigger: HTMLElement, panel: HTMLElement, root: HTMLElement) {
 
 /**
  * Menu button with `menuitemradio` items (WAI-ARIA menu button): Enter/Space/↓ open, arrows move, Enter selects, Esc closes.
- * A theme is applied and stored here; a language is a link to the page in that language (WEB-13).
+ * Both are kept for all apps. A theme is applied here; a language is a link to the page in that language (WEB-13).
  */
 function initMenu(root: HTMLElement): void {
   const button = root.querySelector<HTMLElement>('button')!;
   const items = [...root.querySelectorAll<HTMLElement>('[role=menuitemradio]')];
   const { isOpen, setOpen } = popup(button, root.querySelector<HTMLElement>('.menu')!, root);
   const checked = (item: HTMLElement) => item.getAttribute('aria-checked') === 'true';
-  const mark = () => {
-    for (const item of items) if (item.dataset.value) item.setAttribute('aria-checked', String(item.dataset.value === themePref));
-  };
   const open = () => {
-    // The other language opens at the same section.
-    for (const item of items) if (item instanceof HTMLAnchorElement) item.hash = location.hash;
+    for (const item of items) {
+      // The other language opens at the same section.
+      if (item instanceof HTMLAnchorElement) item.hash = location.hash;
+      else item.setAttribute('aria-checked', String(item.dataset.value === themePref));
+    }
     setOpen(true);
     items.find(checked)?.focus();
   };
   const choose = (theme: string) => {
+    sharePref('theme', theme);
     try {
       localStorage.setItem('theme', theme);
     } catch {
       /* storage unavailable */
     }
     applyTheme(theme);
-    mark();
     updateAppLinks();
   };
 
-  mark();
   button.addEventListener('click', () => (isOpen() ? setOpen(false) : open()));
   button.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowDown' || isOpen()) return;
@@ -83,7 +86,15 @@ function initMenu(root: HTMLElement): void {
   items.forEach((item, i) => {
     item.addEventListener('click', (e) => {
       if (item.dataset.value) choose(item.dataset.value);
-      else if (checked(item)) e.preventDefault();
+      else {
+        sharePref('lang', item.lang);
+        if (checked(item)) {
+          e.preventDefault();
+          // Set only on the 404 page, whose links carried the language chosen before.
+          delete html.dataset.lang;
+          updateAppLinks();
+        }
+      }
       setOpen(false);
       button.focus();
     });
@@ -102,9 +113,12 @@ function initMenu(root: HTMLElement): void {
 }
 
 updateAppLinks();
-// Back from the page in the other language, after a change of the theme there: the browser shows this one as it was left.
+// Back may show this page as it was left, before a choice elsewhere.
 addEventListener('pageshow', (e) => {
-  if (e.persisted && (localStorage.getItem('theme') ?? 'system') !== themePref) location.reload();
+  if (!e.persisted) return;
+  takePrefs();
+  themePref = html.dataset.theme ?? 'system';
+  updateAppLinks();
 });
 // Before the phone panel, so Escape closes an inner menu first.
 for (const root of document.querySelectorAll<HTMLElement>('[data-menu]')) initMenu(root);

@@ -104,9 +104,10 @@ its publishing.
 
 The site uses Astro with strict TypeScript. It has little client JavaScript: menus, theme, hero video, a clock and one
 scroll reveal. `src/styles/tokens.css` is a synced copy of the shared design tokens; never edit it here. Both
-fonts are self-hosted: Archivo for words, Sometype Mono for figures. The browser keeps the theme (light / dark / system)
-in `localStorage`, and a small script in the head applies it before the first paint. Pictures and clips load only for the
-active theme.
+fonts are self-hosted: Archivo for words, Sometype Mono for figures. A choice of theme (light / dark / system) or language
+goes into the cookie `mrt3d_prefs`, which all apps of the domain read and write, so it holds in each of them. Without a cookie
+the theme comes from a copy in `localStorage`. A small script in the head applies it before the first paint. Pictures and
+clips load only for the active theme.
 
 The look is direction B "Grafik" of the shared design: a white (or graphite) page without boxes, one grid with the title
 on the left and its content beside it, and a tinted ground only under the track-occupancy graph. On a desktop the title,
