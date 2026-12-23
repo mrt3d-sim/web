@@ -43,7 +43,7 @@ bash ../platform/scripts/check-secrets.sh .   # secrets scan
 
 - `../platform/contracts/cms/openapi.yaml` is used for types (`src/content/schema.d.ts`, `pnpm gen:types`) and by `scripts/content-pull.ts`; the page makes no REST or WebSocket call (WEB-07).
 - `/bundle.sha256` is the sha256 of the bundle the site was built from; cms reads it to show a release as live (ADR 0016).
-- Texts, station facts, navigation, footer, app cards and story order come from `src/content/bundle.json` (WEB-10), which `cms` commits on publish; never edit it by hand.
+- Texts, station facts, navigation, footer, app cards and story order come from `src/content/bundle.json` (WEB-10), which `cms` commits on publish, straight to `main`; never edit it by hand.
 - What the texts may not say: `test/content-rules.json`, a copy of `../platform/contracts/cms/content-rules.json` that `cms` follows too (decision 281). `pnpm test` runs its cases and fails on drift; change the contract first.
 - Link targets (dashboard, viewer, API docs, CMS) and the site's own address (`PUBLIC_WEB_URL`) come from build-time env names in `.env.example`.
 - Station facts: every fact with a public source URL (WEB-06).
@@ -61,7 +61,8 @@ bash ../platform/scripts/check-secrets.sh .   # secrets scan
 - Tokens, header, menus and disclaimer bar follow [DESIGN](../platform/docs/DESIGN.md).
 - Public repo. CI publishes the image of green `main` to GHCR; the hosted stack is in `platform/deploy` (ADR 0015).
 - Conventional Commits, one logical change per commit, no co-author lines.
-- Run `bash ../platform/scripts/check-secrets.sh .` before every commit; push after each commit.
+- Changes reach `main` by a pull request (owner, 2026-12-24), which replaces "push to `main`" in older rules: one branch per topic; `gh pr create --assignee @me` with what, why, evidence and before/after; an independent reviewer agent comments and its findings are mended; with green CI a merge commit, then the branch is deleted. Small useful PRs, never a force-push; on conflicts merge `main` into the branch.
+- Run `bash ../platform/scripts/check-secrets.sh .` before every commit.
 
 ## Requirements
 
