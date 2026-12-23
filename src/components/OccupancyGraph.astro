@@ -172,6 +172,7 @@ const tracks = [1, 2] as const;
     height: 40px;
   }
   .block {
+    container-type: inline-size;
     position: absolute;
     inset-block: 6px;
     display: flex;
@@ -182,6 +183,12 @@ const tracks = [1, 2] as const;
     color: var(--surface);
     font-weight: 650;
     white-space: nowrap;
+  }
+  /* Half a number names another train: one without room goes completely. `TS-10` is five characters wide and may use the padding. */
+  @container (width < calc(5ch - 3px)) {
+    .block > span {
+      display: none;
+    }
   }
   /* The label, and with it the lane, grows with the text size. */
   .events .lane {
