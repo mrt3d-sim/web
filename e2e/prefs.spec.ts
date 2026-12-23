@@ -22,27 +22,34 @@ test('parameters win once: they lead to the page of the language, go into the co
   }
 });
 
-test('the way to the other language shows nothing of the first page and leaves no step back to it', async ({ page }) => {
-  await page.goto('/en/');
-  await page.addInitScript(() => {
-    if (!location.search.includes('lang=')) return;
-    new MutationObserver(() => {
-      if (document.body) sessionStorage.setItem('first', getComputedStyle(document.body).visibility);
-    }).observe(document, { childList: true, subtree: true });
+for (const [by, cookie, from, to] of [
+  ['a parameter', '', '/en/?theme=dark&lang=id', '/'],
+  ['the cookie', 'lang=en', '/?theme=dark', '/en/'],
+] as const) {
+  test(`the way to the other language by ${by} shows nothing of the first page and leaves no step back to it`, async ({ page }) => {
+    await page.goto('/en/');
+    if (cookie) await setPrefs(page, cookie);
+    await page.addInitScript((first) => {
+      if (location.pathname + location.search !== first) return;
+      new MutationObserver(() => {
+        if (document.body) sessionStorage.setItem('first', getComputedStyle(document.body).visibility);
+      }).observe(document, { childList: true, subtree: true });
+    }, from);
+    // Slow, so the first page is there while the other one is on its way.
+    await page.route((url) => url.pathname + url.search === `${to}?theme=dark`, async (route) => {
+      await new Promise((done) => setTimeout(done, 500));
+      await route.continue();
+    });
+    await page.goto(from).catch(() => undefined);
+    await page.waitForURL((url) => url.pathname + url.search === to);
+    // Chromium does not even make a body for it; another browser may.
+    expect([null, 'hidden']).toContain(await page.evaluate(() => sessionStorage.getItem('first')));
+    await expect(page.locator('html')).toHaveCSS('visibility', 'visible');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.goBack();
+    await expect(page).toHaveURL(/\/en\/$/);
   });
-  // Slow, so the first page is there while the other one is on its way.
-  await page.route(/\/\?theme=dark$/, async (route) => {
-    await new Promise((done) => setTimeout(done, 500));
-    await route.continue();
-  });
-  await page.goto('/en/?theme=dark&lang=id').catch(() => undefined);
-  await page.waitForURL((url) => url.pathname === '/');
-  // Chromium does not even make a body for it; another browser may.
-  expect([null, 'hidden']).toContain(await page.evaluate(() => sessionStorage.getItem('first')));
-  await expect(page.locator('html')).toHaveCSS('visibility', 'visible');
-  await page.goBack();
-  await expect(page).toHaveURL(/\/en\/$/);
-});
+}
 
 test('system from a parameter replaces a stored theme', async ({ page }) => {
   await page.addInitScript(() => {

@@ -3,7 +3,7 @@ import { app_links, footer, navbar } from '../src/content/content';
 import { STATION } from '../src/data/station-facts';
 import { messages, t, type MessageKey } from '../src/i18n/catalog';
 import { LANGS } from '../src/i18n/lang';
-import { DISCLAIMER_EN, DISCLAIMER_ID, HOME, pick, VIEWPORTS } from './helpers';
+import { DISCLAIMER_EN, DISCLAIMER_ID, HOME, pick, prefs, setPrefs, VIEWPORTS } from './helpers';
 
 const DISCLAIMER = { id: DISCLAIMER_ID, en: DISCLAIMER_EN };
 const texts = (page: Page) =>
@@ -18,7 +18,7 @@ const texts = (page: Page) =>
   });
 
 for (const lang of LANGS) {
-  test(`${HOME[lang]} is the ${lang} page, whatever the browser prefers or was stored before`, async ({ browser }) => {
+  test(`${HOME[lang]} is the ${lang} page without a cookie, whatever the browser prefers or an own copy says`, async ({ browser }) => {
     const context = await browser.newContext({ locale: lang === 'id' ? 'en-GB' : 'id-ID' });
     const page = await context.newPage();
     await page.addInitScript((other) => localStorage.setItem('lang', other), lang === 'id' ? 'en' : 'id');
@@ -31,6 +31,50 @@ for (const lang of LANGS) {
     await context.close();
   });
 }
+
+/** Where the page stands, and that it is not on its way to another one. */
+const at = (page: Page) => page.evaluate(() => [location.pathname + location.search + location.hash, document.documentElement.lang, getComputedStyle(document.documentElement).visibility]);
+
+// Decision 581: the choice of English in any app counts at `/`, for who comes from outside the site.
+test('/ leads to /en/ when the cookie says English and the page is opened from outside, with its section', async ({ page }) => {
+  await setPrefs(page, 'lang=en');
+  for (const referer of [undefined, 'http://localhost:5173/', 'https://elsewhere.example.test/']) {
+    await page.goto('/?focus=esc-2#facts', { referer });
+    await page.waitForURL((url) => url.pathname === '/en/');
+    expect(await at(page), referer).toEqual(['/en/?focus=esc-2#facts', 'en', 'visible']);
+  }
+  // A parameter wins over the cookie.
+  await page.goto('/?lang=id');
+  expect(await at(page)).toEqual(['/', 'id', 'visible']);
+  // Chosen in another app while the page is open.
+  await setPrefs(page, 'lang=en');
+  await page.reload();
+  await page.waitForURL((url) => url.pathname === '/en/');
+});
+
+test('/en/ stays, whatever the cookie says', async ({ page }) => {
+  await setPrefs(page, 'lang=id');
+  await page.goto('/en/#facts');
+  expect(await at(page)).toEqual(['/en/#facts', 'en', 'visible']);
+});
+
+test('nobody who chose English is held on /en/: its menu, Back and a link inside the site open /', async ({ page }) => {
+  await page.goto('/');
+  await pick(page, 'lang', 'English');
+  expect(await prefs(page)).toEqual({ lang: 'en' });
+  await page.goBack();
+  expect(await at(page)).toEqual(['/', 'id', 'visible']);
+  await page.goto('/no-such-page');
+  await page.locator('main').getByRole('link', { name: t('id', 'notFound.home') }).click();
+  await page.waitForURL((url) => url.pathname === '/');
+  expect(await at(page)).toEqual(['/', 'id', 'visible']);
+  await page.goto('/en/');
+  await pick(page, 'lang', 'Bahasa Indonesia');
+  expect(await at(page)).toEqual(['/', 'id', 'visible']);
+  expect(await prefs(page)).toEqual({ lang: 'id' });
+  await page.goto('/');
+  expect(await at(page)).toEqual(['/', 'id', 'visible']);
+});
 
 test('the language menu opens the other page at the same section, and Back returns', async ({ page }) => {
   await page.goto('/#facts');

@@ -113,7 +113,8 @@ function initMenu(root: HTMLElement): void {
 }
 
 updateAppLinks();
-// Back may show this page as it was left, before a choice elsewhere.
+// Back may show this page as it was left, before a choice elsewhere. No reload: Firefox would take that for opened from outside,
+// and lead from `/` to `/en/` (decision 581).
 addEventListener('pageshow', (e) => {
   if (!e.persisted) return;
   takePrefs();

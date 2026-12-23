@@ -64,7 +64,7 @@ describe('dist output (WEB-07, NFR-17)', () => {
     expect(read(join(DIST, '..', 'httpd.conf'))).toMatch(/^E404:\/www\/404\.html$/m);
   });
 
-  it('sets the theme and follows ?lang= in the head before any stylesheet (no flash)', () => {
+  it('sets the theme and follows a language in the head before any stylesheet (no flash)', () => {
     for (const page of Object.values(PAGES)) {
       const rest = page.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
       const firstCss = rest.search(/<link[^>]+rel="?stylesheet|<style/);
@@ -73,7 +73,7 @@ describe('dist output (WEB-07, NFR-17)', () => {
         expect(rest).toContain(code);
         expect(rest.indexOf(code)).toBeLessThan(firstCss);
       }
-      // A stored language would send a visitor away from the address of a shared link or a search result.
+      // Only the cookie of all apps holds a language (decision 581); a search result shows everybody else what it promises.
       expect(page).not.toMatch(/localStorage\.\w+\('lang'|navigator\.language/);
     }
   });

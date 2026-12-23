@@ -60,10 +60,11 @@ graph.
 them points to this machine (`localhost`, `127.0.0.1`, `[::1]`), the page also says that you must start the apps first.
 
 **Two languages, two pages.** `/` is Indonesian and `/en/` English; each is complete without JavaScript and holds only its
-own language. The address decides, for everybody: nobody is sent to the other page because of the browser's language or an
-earlier choice, so a shared link and a search result show what they promise. Only `?lang=id|en`, which the other apps put in
-their links to this page, leads to the page of that language. The language menu consists of links that keep the section. An
-unknown address answers with one page in both languages.
+own language. The address decides, and the language of the browser counts for nothing. There are two exceptions. `?lang=id|en`,
+which the other apps put in their links to this page, leads to the page of that language. And for a visitor who chose English
+in any app, `/` leads to `/en/` when it is opened from outside the site; a link inside the site and Back still show `/`.
+`/en/` stays, whatever was chosen before. The language menu consists of links that keep the section. An unknown address
+answers with one page in both languages.
 
 **The address of the site** is `PUBLIC_WEB_URL` (default `http://localhost:4321`). The canonical link, the links between the
 languages (`hreflang`), `og:url`, `og:image`, `/sitemap.xml` and `/robots.txt` follow it. The sitemap lists both pages, and
