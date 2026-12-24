@@ -663,14 +663,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "open": true,
-                     *       "site_key": "1x00000000000000000000AA",
-                     *       "rating": null,
-                     *       "entries": []
-                     *     }
-                     */
                     "application/json": components["schemas"]["FeedbackPage"];
                 };
             };
@@ -743,7 +735,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description Another origin, or the check against robots was not passed. A token counts once, so a page asks for a new one after every answer */
+            /** @description Another origin (`forbidden_origin`), or the check against robots was not passed (`challenge_failed`). A token counts once, so a page asks for a new one after every answer */
             403: {
                 headers: {
                     [name: string]: unknown;
