@@ -65,7 +65,7 @@ const tracks = [1, 2] as const;
       <span class="row-label"><T k="graph.incident" /></span>
       <span class="lane">
         <span class="outage" style={`left:${outage.left}%;width:${outage.end - outage.left}%;--at:${outage.left}`}></span>
-        <span class="event" style={`left:${outage.end}%;--at:${outage.left}`}><T k="graph.incidentLabel" /></span>
+        <span class="event" style={`margin-left:${outage.end}%;--at:${outage.left}`}><T k="graph.incidentLabel" /></span>
       </span>
     </div>
     <div class="axis num" aria-hidden="true">
@@ -80,27 +80,29 @@ const tracks = [1, 2] as const;
     <span id="graph-title" class="title"><T k="graph.title" /></span>
     <T k="graph.note" />
   </figcaption>
-  <table id="graph-table" class="sr-only">
-    <caption><T k="graph.tableCaption" /></caption>
-    <thead>
-      <tr>
-        <th scope="col"><T k="graph.col.train" /></th>
-        <th scope="col"><T k="graph.col.track" /></th>
-        <th scope="col"><T k="graph.col.departs" /></th>
-      </tr>
-    </thead>
-    <tbody>
-      {
-        DEPARTURES.map((b) => (
-          <tr>
-            <td>{b.train}</td>
-            <td>{b.track}</td>
-            <td>{clock(seconds(b.departs))}</td>
-          </tr>
-        ))
-      }
-    </tbody>
-  </table>
+  <div class="sr-only">
+    <table id="graph-table">
+      <caption><T k="graph.tableCaption" /></caption>
+      <thead>
+        <tr>
+          <th scope="col"><T k="graph.col.train" /></th>
+          <th scope="col"><T k="graph.col.track" /></th>
+          <th scope="col"><T k="graph.col.departs" /></th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          DEPARTURES.map((b) => (
+            <tr>
+              <td>{b.train}</td>
+              <td>{b.track}</td>
+              <td>{clock(seconds(b.departs))}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
 </figure>
 
 <style>
@@ -112,7 +114,7 @@ const tracks = [1, 2] as const;
     border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
     background: var(--plot);
     font-size: var(--text-sm);
-    line-height: 18px;
+    line-height: 1.125rem;
   }
   .row {
     display: grid;
@@ -151,7 +153,7 @@ const tracks = [1, 2] as const;
   }
   .gaps {
     height: 26px;
-    line-height: 26px;
+    line-height: 1.625rem;
   }
   .axis {
     height: 18px;
@@ -170,6 +172,7 @@ const tracks = [1, 2] as const;
     height: 40px;
   }
   .block {
+    container-type: inline-size;
     position: absolute;
     inset-block: 6px;
     display: flex;
@@ -181,8 +184,15 @@ const tracks = [1, 2] as const;
     font-weight: 650;
     white-space: nowrap;
   }
+  /* Half a number names another train: one without room goes completely. `TS-10` is five characters wide and may use the padding. */
+  @container (width < calc(5ch - 3px)) {
+    .block > span {
+      display: none;
+    }
+  }
+  /* The label, and with it the lane, grows with the text size. */
   .events .lane {
-    height: 34px;
+    height: auto;
   }
   /* As in the dashboard: a diamond where the outage starts, a line for as long as it lasts. */
   .outage {
@@ -203,15 +213,13 @@ const tracks = [1, 2] as const;
     transform: rotate(45deg);
   }
   .event {
-    position: absolute;
-    inset-block: 0;
-    right: 0;
     display: flex;
     align-items: center;
+    min-height: 34px;
     padding-left: var(--space-2);
     color: var(--crit-text);
     font-weight: 600;
-    line-height: 16px;
+    line-height: 1rem;
     text-wrap: balance;
   }
   .caption {
@@ -219,7 +227,7 @@ const tracks = [1, 2] as const;
     margin-top: var(--space-3);
     color: var(--text-muted);
     font-size: var(--text-ui);
-    line-height: 20px;
+    line-height: 1.25rem;
   }
   .title {
     display: block;
