@@ -27,7 +27,7 @@ footer.groups.push({ key: 'extra', title: { id: 'Lainnya', en: 'More' }, links: 
 const [profile] = Object.keys(footer.profiles ?? {}) as (keyof NonNullable<typeof footer.profiles>)[];
 if (profile) delete footer.profiles![profile];
 
-/** All that the editor of the admin makes, as people write: lines that wrap, days of any length, a small heading first. `other` and `licence` are, in part, what the other language says. */
+/** All that the editor of the admin makes, as people write: lines that wrap, days of any length, a small heading first. `other` is a label of the other language, and the English `licence` is a part of the Indonesian one. */
 const everything = (word: string, long: string, href: string, other: string, licence: string): TextBlock[] => [
   { type: 'heading', level: 2, text: [{ text: `${word} kecil` }] },
   { type: 'quote', text: [{ text: `${word}: “` }, { text: 'MRT', italic: true }, { text: `”. ${long}` }] },
