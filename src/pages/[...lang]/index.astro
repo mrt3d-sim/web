@@ -6,7 +6,9 @@ import AppLinks from '../../components/AppLinks.astro';
 import TextSection from '../../components/TextSection.astro';
 import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
 import StationFacts from '../../components/StationFacts.astro';
-import { LANGS } from '../../i18n/lang';
+import T from '../../components/T.astro';
+import { PAGES } from '../../i18n/addresses';
+import { LANGS, type Lang } from '../../i18n/lang';
 import { EAGER_STILL_HASH } from '../../scripts/eager-still';
 
 /** `/` and `/en/` (WEB-13). */
@@ -26,6 +28,9 @@ Astro.csp?.insertScriptHash(EAGER_STILL_HASH);
     <ArchitectureDiagram />
     <StationFacts />
     <AppLinks />
+    <div class="call section split">
+      <p><T k="feedback.call" /> <a href={PAGES.feedback[Astro.currentLocale as Lang]}><T k="footer.page.feedback" /></a></p>
+    </div>
   </main>
 </Base>
 
@@ -33,5 +38,23 @@ Astro.csp?.insertScriptHash(EAGER_STILL_HASH);
   .about {
     display: grid;
     gap: var(--space-7);
+  }
+  /* One line that ends the section above it. */
+  .call {
+    padding-top: 0;
+  }
+  .call p {
+    margin: 0;
+  }
+  /* 44 px to press. The space above stays, or the focus ring crosses the line above where the text wraps. */
+  .call a {
+    display: inline-block;
+    margin-block: 0 -10px;
+    padding-block: 10px;
+  }
+  @media (width >= 900px) {
+    .call p {
+      grid-column: 2;
+    }
   }
 </style>

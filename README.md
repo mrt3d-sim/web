@@ -20,7 +20,7 @@ the same state live.
 This repo is the front door: one page, in Bahasa Indonesia at `/` and in English at `/en/`. It says what the project is, how
 the parts fit together and where the station facts come from. It links to the viewer, the dashboard, the API docs and
 the content admin. The page is static: it has no server, calls no API and shows at once, without a splash screen. Beside it are a few smaller
-pages, linked in the footer: feedback (`/masukan/`, `/en/feedback/`), the only one that calls a service.
+pages, linked in the footer. Feedback (`/masukan/`, `/en/feedback/`) is linked at the end of the page too, and is the only one that calls a service.
 
 All repos: [github.com/mrt3d-sim](https://github.com/mrt3d-sim).
 
@@ -49,9 +49,8 @@ The build puts everything into the page: texts, station facts and links. The lan
 and neither does the build.
 
 **Feedback** goes from the browser to [`cms`](https://github.com/mrt3d-sim/cms), without an account and without a name if
-somebody likes. The sender gets a code that shows what became of it. The page also lists what `cms` has published. While the
-form is closed or `cms` does not answer, it leads to
-[GitHub Discussions](https://github.com/mrt3d-sim/.github/discussions) instead.
+somebody likes. The sender gets a code that shows what became of it. The page also lists what `cms` has published, and always
+leads to [GitHub Discussions](https://github.com/mrt3d-sim/.github/discussions), also while the form is closed.
 
 **Texts and facts** come from `src/content/bundle.json`: the texts, station facts, navigation, app cards, footer and
 story order. The content service [`cms`](https://github.com/mrt3d-sim/cms) commits this file here on every publish. Do

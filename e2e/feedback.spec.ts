@@ -77,6 +77,8 @@ const check = <T,>(page: Page, read: (check: { mode: string; resets: number; opt
   page.evaluate(`(${read.toString()})(window.check)`) as Promise<T>;
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const violations = async (page: Page) => (await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+/** The link to the forum in the intro, whatever the form does. */
+const forum = (page: Page) => page.locator('main').getByRole('link', { name: new RegExp(LANGS.map((lang) => t(lang, 'feedback.discussions')).join('|')) });
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
 let broken: string[];
@@ -103,7 +105,7 @@ for (const [name, settings, answered] of [
       const closed = page.locator('#closed');
       await expect(closed).toBeVisible();
       await expect(closed).toContainText(word('closed'));
-      await expect(closed.getByRole('link')).toHaveAttribute('href', DISCUSSIONS);
+      await expect(forum(page)).toHaveAttribute('href', DISCUSSIONS);
       await expect(page.locator('#loading')).toBeHidden();
       await expect(form).toBeHidden();
       await expect(page.locator('#privacy')).toBeVisible();
@@ -122,9 +124,9 @@ test.describe('without JavaScript', () => {
     for (const lang of LANGS) {
       await page.goto(PAGES.feedback[lang]);
       const line = page.locator('main noscript p');
-      await expect(line).toHaveText(`${t(lang, 'feedback.closed')} ${t(lang, 'feedback.discussions')}.`);
+      await expect(line).toHaveText(t(lang, 'feedback.closed'));
       await expect(line).toBeVisible();
-      await expect(line.getByRole('link')).toHaveAttribute('href', DISCUSSIONS);
+      await expect(forum(page)).toHaveAttribute('href', DISCUSSIONS);
       await expect(page.locator('#privacy')).toBeVisible();
       await expect(page.locator('button:visible, input:visible, [role=status]:visible p:visible')).toHaveCount(0);
     }
@@ -139,6 +141,7 @@ for (const lang of LANGS) {
     await page.goto(PAGES.feedback[lang]);
     await expect(form).toBeVisible();
     await expect(page.locator('#closed')).toBeHidden();
+    await expect(forum(page)).toHaveAttribute('href', DISCUSSIONS);
     await expect(page.locator('#along')).toBeHidden();
     await expect(page.locator('#published')).toContainText(word('published.none'));
     // Cloudflare hears of nobody who only reads, or goes through the fields with Tab.
@@ -500,7 +503,8 @@ test('by keyboard alone: every field in its order, the one for robots never, and
   const asked = await serve(page);
   await page.goto(`/masukan/?${REPORT}`);
   await expect(page.locator('#feedback')).toBeVisible();
-  await page.locator('#main').focus();
+  // The first stop on the page is the link to the forum.
+  await forum(page).focus();
   const stops: string[] = [];
   for (let i = 0; i < 10; i++) {
     await page.keyboard.press('Tab');

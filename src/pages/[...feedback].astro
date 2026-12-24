@@ -1,7 +1,7 @@
 ---
 import FeedbackForm from '../components/FeedbackForm.astro';
 import T from '../components/T.astro';
-import { CLOUDFLARE_PRIVACY, readLinks } from '../config/links';
+import { CLOUDFLARE_PRIVACY, DISCUSSIONS, readLinks } from '../config/links';
 import { staticPaths } from '../i18n/addresses';
 import { messages, t } from '../i18n/catalog';
 import type { Lang } from '../i18n/lang';
@@ -28,6 +28,7 @@ Astro.csp?.insertDirective(`frame-src ${TURNSTILE}`);
       <div>
         <h1><T k="feedback.title" /></h1>
         <p><T k="feedback.intro" /></p>
+        <p><T k="feedback.forum" /> <a id="forum" href={DISCUSSIONS}><T k="feedback.discussions" /></a>.</p>
       </div>
       <div><FeedbackForm /></div>
     </div>
