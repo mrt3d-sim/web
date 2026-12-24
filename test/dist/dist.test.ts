@@ -237,14 +237,19 @@ describe('a page per language, complete without a script (WEB-13)', () => {
       const own = new Set(ALL.map((pair) => pair[lang]));
       const foreign = ALL.flatMap(({ [other]: text, isLine }) => (text === undefined || own.has(text) ? [] : [{ text, isLine }]));
       expect(foreign.length).toBeGreaterThan(200);
-      const whole = decode([page.slice(0, page.indexOf('<body')), body].join('').replace(/<[^>]+>/g, ''));
+      const plain = (part: string) => decode(part.replace(/<[^>]+>/g, '')).trim();
+      const LINE = /<(p|li|h[1-4]|blockquote)\b[^>]*>([\s\S]*?)<\/\1>/g;
+      const lines = new Set([...body.matchAll(LINE)].map((m) => plain(m[2]!)));
+      // A formatted line may name what the other language says, in a link, in bold or in passing. Only the whole line counts.
+      const written = new Set(ALL.filter(({ isLine }) => isLine).map((line) => line[lang]));
+      const rest = body.replace(LINE, (element, _tag, inner: string) => (written.has(plain(inner)) ? '' : element));
+      const whole = plain(page.slice(0, page.indexOf('<body')) + rest);
       const parts = new Set(
-        [...page.matchAll(/ (?:alt|aria-label|title|content)="([^"]*)"/g), ...body.matchAll(/>([^<]+)</g)].map((m) => decode(m[1]!).trim()),
+        [...page.matchAll(/ (?:alt|aria-label|title|content)="([^"]*)"/g), ...rest.matchAll(/>([^<]+)</g)].map((m) => decode(m[1]!).trim()),
       );
-      const lines = new Set([...body.matchAll(/<(p|li|h[1-4]|blockquote)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => decode(m[2]!.replace(/<[^>]+>/g, '')).trim()));
       // A short word may be in both languages by chance, a sentence not; a figure in a text stands in an element of its own.
-      // So does a link: a piece of a formatted line is not the whole line that the other language has.
-      expect(foreign.filter(({ text, isLine }) => (isLine ? lines : parts).has(text) || (text.length > 25 && whole.includes(text)))).toEqual([]);
+      const isShown = ({ text, isLine }: (typeof foreign)[number]) => (isLine ? lines.has(text) : parts.has(text) || (text.length > 25 && whole.includes(text)));
+      expect(foreign.filter(isShown)).toEqual([]);
       expect(body).not.toContain(DISCLAIMER[other]);
     });
   }

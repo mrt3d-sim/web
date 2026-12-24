@@ -27,13 +27,15 @@ footer.groups.push({ key: 'extra', title: { id: 'Lainnya', en: 'More' }, links: 
 const [profile] = Object.keys(footer.profiles ?? {}) as (keyof NonNullable<typeof footer.profiles>)[];
 if (profile) delete footer.profiles![profile];
 
-/** All that the editor of the admin makes, as people write: lines that wrap, days of any length, a small heading first. */
-const everything = (word: string, long: string, href: string): TextBlock[] => [
+/** All that the editor of the admin makes, as people write: lines that wrap, days of any length, a small heading first. `other` is a label of the other language, and the English `licence` is a part of the Indonesian one. */
+const everything = (word: string, long: string, href: string, other: string, licence: string): TextBlock[] => [
   { type: 'heading', level: 2, text: [{ text: `${word} kecil` }] },
   { type: 'quote', text: [{ text: `${word}: “` }, { text: 'MRT', italic: true }, { text: `”. ${long}` }] },
   { type: 'heading', level: 1, text: [{ text: word, bold: true }, { text: ' 1' }] },
   { type: 'heading', level: 2, text: [{ text: `${word} 2` }] },
   { type: 'paragraph', text: [{ text: `${word} < 5 & ` }, { text: 'GitHub', href: 'https://github.com/mrt3d-sim', bold: true }, { text: `. ${long}` }] },
+  { type: 'paragraph', text: [{ text: `${word} ` }, { text: other, href }, { text: ', ' }, { text: other, bold: true }, { text: '.' }] },
+  { type: 'paragraph', text: [{ text: licence }] },
   {
     type: 'list',
     ordered: true,
@@ -46,9 +48,21 @@ const everything = (word: string, long: string, href: string): TextBlock[] => [
   },
 ];
 const body = {
-  id: everything('Kata uji', 'Kalimat uji ini cukup panjang untuk mengisi lebih dari satu baris, juga di layar yang lebar, supaya panjang barisnya ikut diuji.', '/masukan/'),
+  id: everything(
+    'Kata uji',
+    'Kalimat uji ini cukup panjang untuk mengisi lebih dari satu baris, juga di layar yang lebar, supaya panjang barisnya ikut diuji.',
+    '/masukan/',
+    'How it works',
+    'Lisensi data peta: Open Database License (ODbL) 1.0.',
+  ),
   // The languages may differ in their blocks.
-  en: everything('Test word', 'This sentence is long enough to fill more than one line, on a wide screen too, so that the length of its lines is tested as well.', 'https://jakartamrt.co.id/api/v1').reverse(),
+  en: everything(
+    'Test word',
+    'This sentence is long enough to fill more than one line, on a wide screen too, so that the length of its lines is tested as well.',
+    'https://jakartamrt.co.id/api/v1',
+    'Cara kerja',
+    'Open Database License (ODbL) 1.0',
+  ).reverse(),
 };
 const varied = <Page extends AboutPage | AccessibilityPage>(page: Page, key: string): Page => ({
   ...page,
