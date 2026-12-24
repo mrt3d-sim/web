@@ -2,8 +2,8 @@ import { existsSync } from 'node:fs';
 import { LANGS } from './lang';
 
 /**
- * The pages and their address in each language (WEB-13). A new page needs only its file, `src/pages/[...<key>].astro`: from then on
- * it is built, and it stands in the footer (decision 634) and in the sitemap.
+ * The pages and their address in each language (WEB-13). A new page needs its file, `src/pages/[...<key>].astro`, and an icon in
+ * `Footer.astro`: from then on it is built, and it stands in the footer and in the sitemap.
  */
 export const PAGES = {
   home: { id: '/', en: '/en/' },

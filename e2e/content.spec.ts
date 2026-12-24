@@ -82,7 +82,8 @@ test('the data flow list names the arrows of both diagrams, in their order', asy
   await expect(page.getByTestId('arch-flow')).toContainText('Layanan konten → Situs web: Rilis, diambil tiap 30 dtk');
 });
 
-// Decision 410: no decorative line pattern in any section, at any width, in either theme.
+// Decision 410: no decorative line pattern in any section, at any width, in either theme. The owner asked for one exception (batch A7.5):
+// the graph paper of the band above the footer, which is a background and stands in none of these.
 // Icons and flags are small; a hidden SVG wider than 120 px would be a pattern.
 for (const theme of ['light', 'dark']) {
   for (const width of [390, 1280]) {

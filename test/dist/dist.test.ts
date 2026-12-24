@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import bundle from '../../src/content/bundle.json';
-import { linkOnSite } from '../../src/config/links';
+import { DISCUSSIONS, linkOnSite } from '../../src/config/links';
 import { pages, type TextBlock, type TextSpan } from '../../src/content/content';
 import { BUILT, PAGES } from '../../src/i18n/addresses';
 import { messages, t, type MessageKey } from '../../src/i18n/catalog';
@@ -66,19 +66,19 @@ describe('dist output (WEB-07, NFR-17)', () => {
     for (const f of own) expect(withoutLinks(read(f)), f).not.toMatch(/lottie/i);
   });
 
-  it('ends the landing page with a question and a link to the feedback page of its language', () => {
-    for (const lang of LANGS) {
-      const page = at(PAGES.home[lang]);
-      const links = [...page.slice(page.indexOf('<main'), page.indexOf('</main>')).matchAll(/<a [^>]*?href="([^"]*)"/g)].map((m) => m[1]!);
-      expect(links.at(-1)).toBe(PAGES.feedback[lang]);
-      expect(page).toContain(`${t(lang, 'feedback.call')} <a `);
+  it('ends every page but the feedback page with a question and two ways to answer, before the footer', () => {
+    for (const { key, lang, address, page } of [...ALL_PAGES, { key: undefined, lang: 'id' as const, address: '/404.html', page: read(join(DIST, '404.html')) }]) {
+      const end = page.slice(page.indexOf('</main>'), page.indexOf('<footer'));
+      const isAsked = key !== 'feedback';
+      expect([...end.matchAll(/<a [^>]*?href="([^"]*)"/g)].map((m) => m[1]), address).toEqual(isAsked ? [PAGES.feedback[lang], DISCUSSIONS] : []);
+      expect(end.includes(t(lang, 'feedback.call.title')), address).toBe(isAsked);
     }
   });
 
-  it('has a 404 page with the disclaimers and a way home, served by httpd', () => {
+  it('has a 404 page with the disclaimers, a way home and the English form, served by httpd', () => {
     const page = read(join(DIST, '404.html'));
     for (const text of [DISCLAIMER_ID, DISCLAIMER_EN]) expect(page).toContain(text);
-    expect(page).toMatch(/<a class="home"[^>]* href="\/"/);
+    for (const address of ['/', PAGES.feedback.en]) expect(page).toMatch(new RegExp(`<a class="home"[^>]* href="${address}"`));
     expect(read(join(DIST, '..', 'httpd.conf'))).toMatch(/^E404:\/www\/404\.html$/m);
   });
 
