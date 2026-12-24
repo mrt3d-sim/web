@@ -20,15 +20,15 @@ const say = (key: Word, values: Record<string, string | number> = {}) =>
 const number = (n: number) => n.toLocaleString(lang);
 const date = (iso: string) => new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso));
 
-/** An answer of cms, or nothing when none comes. */
-async function ask(path = '', init?: RequestInit): Promise<Response | undefined> {
+/** An answer of cms: `undefined` without a connection, `null` when it takes too long, and then what was sent may have arrived. */
+async function ask(path = '', init?: RequestInit): Promise<Response | null | undefined> {
   try {
     return await fetch(new URL(`/api/v1/feedback${path}`, main.dataset.cms), { ...init, signal: AbortSignal.timeout(20_000) });
-  } catch {
-    return undefined;
+  } catch (e) {
+    return (e as Error).name === 'TimeoutError' ? null : undefined;
   }
 }
-const read = async <T>(answer: Response | undefined) => (await answer?.json().catch(() => undefined)) as T | undefined;
+const read = async <T>(answer: Response | null | undefined) => (await answer?.json().catch(() => undefined)) as T | undefined;
 
 function tooMany(answer: Response): string {
   const seconds = Number(answer.headers.get('Retry-After'));
@@ -88,9 +88,15 @@ function count(): void {
   const left = LIMITS.message - n;
   $('count').textContent = say('say.count', { n: number(n), max: number(LIMITS.message) });
   const step = STEPS.find((s) => left <= s);
-  $('left').textContent = left < 0 ? say('say.over') : step === undefined ? '' : say('say.left', { n: step });
+  const heard = left < 0 ? say('say.over') : step === undefined ? '' : say('say.left', { n: step });
+  // The same words, written again, may be read out at every letter.
+  if ($('left').textContent !== heard) $('left').textContent = heard;
 }
 message.addEventListener('input', count);
+// The other language is another page, so its text would be gone as after a reload. The form is hidden once it is sent.
+addEventListener('beforeunload', (e) => {
+  if (!form.hidden && plain(message.value)) e.preventDefault();
+});
 
 const clear = $('clear-rating');
 const rated = () => (clear.hidden = !chosen('rating'));
@@ -140,6 +146,7 @@ function check(): void {
         'error-callback': () => settle(''),
         'expired-callback': () => settle(''),
         'timeout-callback': () => settle(''),
+        'unsupported-callback': () => settle(''),
       });
     } catch {
       // A blocker may answer with an empty script.
@@ -225,7 +232,8 @@ function entry(): Omit<Schemas['Feedback'], 'turnstile'> | undefined {
   };
 }
 
-async function refusal(answer: Response | undefined): Promise<void> {
+async function refusal(answer: Response | null | undefined): Promise<void> {
+  if (answer === null) return showProblem(say('say.late'));
   const kept = (text: string) => showProblem(`${text} ${say('say.kept')}`);
   if (!answer) return kept(say('say.offline'));
   if (answer.status === 400) return showProblem(say('say.invalid'));
@@ -357,4 +365,5 @@ async function start(): Promise<void> {
   rated();
   form.hidden = false;
 }
-void start();
+// An answer of another shape, or a date that nobody can read, closes the form and not the page.
+start().catch(() => ($('closed').hidden = false));

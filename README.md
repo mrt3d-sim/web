@@ -116,6 +116,9 @@ goes into the cookie `mrt3d_prefs`, which all apps of the domain read and write,
 the theme comes from a copy in `localStorage`. A small script in the head applies it before the first paint. Pictures and
 clips load only for the active theme.
 
+The accessibility panel in the header offers larger text, high contrast, less motion, underlined links, a strong focus ring
+and the 3D view as text. Its choices stand in the same cookie, and it follows what the device already asks for.
+
 The look is direction B "Grafik" of the shared design: a white (or graphite) page without boxes, one grid with the title
 on the left and its content beside it, and a tinted ground only under the track-occupancy graph. On a desktop the title,
 the clip and the whole graph are the first screen.
