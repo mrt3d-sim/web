@@ -58,10 +58,11 @@ const contacts = profileLinks(footer.profiles).filter((p) => p.name === 'github_
     width: fit-content;
   }
   /* The list after it goes on with it. */
-  .facts + :global(ul) {
+  main .facts + :global(:is(ul, ol)) {
     margin-top: var(--space-2);
   }
-  /* A change begins with its day in bold: above it, or in a column of its own where there is room. */
+  /* A change begins with its day in bold: above it, or in a column of its own where there is room. A longer day pushes the
+     first line aside. */
   main :global(#changes ul:has(> .dated)) {
     max-width: 60ch;
     padding-left: 0;
@@ -78,13 +79,14 @@ const contacts = profileLinks(footer.profiles).filter((p) => p.name === 'github_
     }
   }
   @media (width >= 600px) {
-    main :global(#changes .dated) {
-      position: relative;
+    main :global(#changes ul:has(> .dated) > li) {
+      display: flow-root;
       padding-left: 7.1rem;
     }
     main :global(#changes .dated > strong:first-child) {
-      position: absolute;
-      left: 0;
+      float: left;
+      margin-left: -7.1rem;
+      padding-right: var(--space-2);
     }
   }
 </style>

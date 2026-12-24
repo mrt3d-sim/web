@@ -127,6 +127,11 @@ main.section p {
   max-width: var(--measure);
 }
 
+/* A release can have a word that is wider than a phone. `break-word` would leave the grid as wide as that word. */
+main.section :is(h1, h2, h3, h4, p, li, blockquote) {
+  overflow-wrap: anywhere;
+}
+
 main.section :is(ul, ol) {
   max-width: var(--measure);
   margin: 0;
