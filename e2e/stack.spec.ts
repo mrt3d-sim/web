@@ -122,6 +122,19 @@ test('one round takes 70 s and ends where it began', async ({ page }) => {
   expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(0.1);
 });
 
+test('every item begins with a drawing of one size in the colour of its text, a logo or an icon', async ({ page }) => {
+  await page.goto('/');
+  const drawn = await band(page).lists.first().locator('li').evaluateAll((all) =>
+    all.map((li) => {
+      const [svg, ...more] = li.querySelectorAll('svg');
+      // Not the measured box: it is a hair off while the row moves.
+      const { width, height, marginTop, fill, stroke } = getComputedStyle(svg!);
+      return { width, height, marginTop, more: more.length, isOfTheText: [fill, stroke].includes(getComputedStyle(li).color) };
+    }),
+  );
+  expect(drawn).toEqual(STACK.map(() => ({ width: '28px', height: '28px', marginTop: '5px', more: 0, isOfTheText: true })));
+});
+
 test.describe('with a finger', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
