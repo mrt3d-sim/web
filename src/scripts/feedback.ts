@@ -49,8 +49,9 @@ let brought = '';
 function takeReport(): void {
   brought = location.search;
   const report = readReport(brought);
-  if (report.kind) form.querySelector<HTMLInputElement>(`[name=kind][value=${report.kind}]`)!.checked = true;
-  if (report.app) $<HTMLSelectElement>('app').value = report.app;
+  for (const name of ['kind', 'app'] as const) {
+    if (report[name]) form.querySelector<HTMLInputElement>(`[name=${name}][value=${report[name]}]`)!.checked = true;
+  }
   if (report.rest !== brought) history.replaceState(history.state, '', Object.assign(new URL(location.href), { search: report.rest }));
   view = report.view;
   if (!view) return;
@@ -193,7 +194,8 @@ function showProblem(text: string, fields: Partial<Record<Field, string>> = {}):
     link.textContent = wrong;
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      (field === 'kind' ? control.querySelector('input')! : control).focus();
+      // Without it a press with a mouse or a finger leaves a radio input without a ring. TypeScript does not know it yet.
+      (chosen(field) ?? control.querySelector('input') ?? control).focus({ focusVisible: true } as FocusOptions);
     });
     const item = document.createElement('li');
     item.append(link);
@@ -206,7 +208,7 @@ function showProblem(text: string, fields: Partial<Record<Field, string>> = {}):
 
 /** What is sent, without the token; nothing when a field is not right, and then the page says which. */
 function entry(): Omit<Schemas['Feedback'], 'turnstile'> | undefined {
-  const [kind, app, text, name, email] = [chosen('kind')?.value, $<HTMLSelectElement>('app').value, value('message'), value('name'), value('email')];
+  const [kind, app, text, name, email] = [chosen('kind')?.value, chosen('app')?.value, value('message'), value('name'), value('email')];
   const wrong: Partial<Record<Field, string>> = {};
   if (!kind) wrong.kind = say('say.noKind');
   if (!app) wrong.app = say('say.noApp');

@@ -5,7 +5,7 @@ import type { components } from '../src/content/schema';
 import { PAGES } from '../src/i18n/addresses';
 import { t, type MessageKey } from '../src/i18n/catalog';
 import { LANGS, type Lang } from '../src/i18n/lang';
-import { pick } from './helpers';
+import { pick, setPrefs } from './helpers';
 
 type Schemas = components['schemas'];
 /** An answer of cms; `null`: none, as without a network. */
@@ -20,9 +20,9 @@ const REPORT = 'kind=looks_wrong&app=viewer&floor=concourse&camera=12.5,3.2,-40,
 /** Stands in for Cloudflare: gives a token at once, and a new one after each reset. `check.mode` makes it fail. */
 const TURNSTILE = `
   window.check ??= { mode: 'pass', resets: 0, tokens: 0 };
-  check.go = () => setTimeout(() => {
-    if (check.mode === 'pass') check.options.callback('token-' + ++check.tokens);
-    if (check.mode === 'fail') check.options['error-callback']('300010');
+  check.go = (mode = check.mode) => setTimeout(() => {
+    if (mode === 'pass') check.options.callback('token-' + ++check.tokens);
+    if (mode === 'fail') check.options['error-callback']('300010');
   });
   window.turnstile = {
     render(box, options) { check.options = options; box.append('Turnstile'); check.go(); return 'widget-1'; },
@@ -62,13 +62,13 @@ const ui = (page: Page, lang: Lang = 'id') => {
     word,
     form: page.locator('#feedback'),
     kind: (value: string) => page.locator(`[name=kind][value=${value}]`),
-    app: page.locator('#app'),
+    app: (value: string) => page.locator(`[name=app][value=${value}]`),
     message: page.locator('#message'),
     send: page.getByRole('button', { name: word('send'), exact: true }),
     problem: page.locator('#problem'),
     async fill(text = 'Papan arahnya terbalik.') {
       await page.locator('[name=kind][value=idea]').check();
-      await page.locator('#app').selectOption('dashboard');
+      await page.locator('[name=app][value=dashboard]').check();
       await page.locator('#message').fill(text);
     },
   };
@@ -76,7 +76,20 @@ const ui = (page: Page, lang: Lang = 'id') => {
 const check = <T,>(page: Page, read: (check: { mode: string; resets: number; options: Record<string, unknown> & Record<string, (value?: string) => unknown> }) => T) =>
   page.evaluate(`(${read.toString()})(window.check)`) as Promise<T>;
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-const violations = async (page: Page) => (await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+/** `strict`: with the texts whose contrast axe cannot judge, because something lies over them or between them and their ground. */
+const violations = async (page: Page, strict = false) => {
+  const found = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+  return [...found.violations, ...found.incomplete.filter((v) => strict && v.id === 'color-contrast')].map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+};
+/** What the browser makes of a colour, a token or a system colour. */
+const colour = (page: Page, value: string) =>
+  page.evaluate((value) => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    probe.style.cssText = `color: ${value}; forced-color-adjust: none`;
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  }, value);
 /** The link to the forum in the intro, whatever the form does. */
 const forum = (page: Page) => page.locator('main').getByRole('link', { name: new RegExp(LANGS.map((lang) => t(lang, 'feedback.discussions')).join('|')) });
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -151,7 +164,7 @@ for (const lang of LANGS) {
 
     await kind('criticism').check();
     await expect.poll(() => asked.cloudflare).toEqual(['https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit']);
-    await app.selectOption('api-docs');
+    await app('api-docs').check();
     await message.fill('  Baris satu\tdan\nbaris dua.  ');
     await page.getByRole('radio', { name: `4 – ${word('rating.4')}` }).check();
     await page.getByLabel(word('name')).fill(' Contoh ');
@@ -191,7 +204,7 @@ test('nothing but the three required fields is sent of somebody who gives no mor
 
 test('what is missing or wrong is said beside the field and in a summary with the focus, and nothing is sent', async ({ page }) => {
   const asked = await serve(page);
-  const { message, send, problem, word, fill } = ui(page);
+  const { kind, message, send, problem, word, fill } = ui(page);
   await page.goto('/masukan/');
   await page.locator('#email').fill('bukan alamat');
   await page.locator('#name').fill('n'.repeat(81));
@@ -205,9 +218,15 @@ test('what is missing or wrong is said beside the field and in a summary with th
     await expect(page.locator(`#${field}`)).toHaveAttribute('aria-invalid', 'true');
     await expect(page.locator(`#${field}`)).toHaveAccessibleDescription(new RegExp(texts[i]!.replace(/[.?]/g, '\\$&')));
     await problem.getByRole('link').nth(i).click();
-    await expect(field === 'kind' ? page.locator('[name=kind]').first() : page.locator(`#${field}`)).toBeFocused();
+    const control = ['kind', 'app'].includes(field) ? page.locator(`[name=${field}]`).first() : page.locator(`#${field}`);
+    await expect(control).toBeFocused();
+    await expect(control).toHaveCSS('outline-style', 'solid');
   }
   expect(await violations(page)).toEqual([]);
+  // To the card that somebody has chosen meanwhile.
+  await kind('praise').check();
+  await problem.getByRole('link').first().click();
+  await expect(kind('praise')).toBeFocused();
 
   await fill('🚇'.repeat(2001));
   await page.locator('#email').fill('');
@@ -376,7 +395,7 @@ test('the report link of the 3D view fills in the form, shows what is sent along
     const { kind, app, word } = ui(page, lang);
     await page.goto(`${PAGES.feedback[lang]}?${REPORT}&theme=dark&lang=${lang}&utm=1#main`);
     await expect(kind('looks_wrong')).toBeChecked();
-    await expect(app).toHaveValue('viewer');
+    await expect(app('viewer')).toBeChecked();
     const along = page.getByRole('group', { name: word('view.title') });
     await expect(along.locator('dd')).toHaveText([word('floor.concourse'), time, '12.5; 3.2; -40 → 12.5; 1.4; -52', 'a5b3975']);
     expect(await page.evaluate(() => location.pathname + location.search + location.hash)).toBe(`${PAGES.feedback[lang]}?utm=1#main`);
@@ -402,7 +421,7 @@ test('the language menu takes the report along, though it left the address bar, 
   await expect(page.locator('#along')).toBeVisible();
   await pick(page, 'lang', 'English');
   await expect(page.locator('#along dd').last()).toHaveText('a5b3975');
-  await expect(page.locator('#app')).toHaveValue('viewer');
+  await expect(page.locator('[name=app][value=viewer]')).toBeChecked();
   await page.locator('#leave-out').click();
   await pick(page, 'lang', 'Bahasa Indonesia');
   await expect(page.locator('#feedback')).toBeVisible();
@@ -412,10 +431,9 @@ test('the language menu takes the report along, though it left the address bar, 
 test('a report link that somebody made up changes nothing: no value of its own, no markup', async ({ page, baseURL }) => {
   await serve(page);
   await page.goto('/masukan/?kind=spam&app=%3Cb%3E&floor=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E&camera=1,2&sim_time=soon&version=a%20b&website=x&message=hi');
-  const { form, app, message } = ui(page);
+  const { form, message } = ui(page);
   await expect(form).toBeVisible();
-  await expect(page.locator('[name=kind]:checked')).toHaveCount(0);
-  await expect(app).toHaveValue('');
+  await expect(page.locator('#feedback :checked')).toHaveCount(0);
   await expect(message).toHaveValue('');
   await expect(page.locator('#along')).toBeHidden();
   await expect(page.locator('main img')).toHaveCount(0);
@@ -536,7 +554,7 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await overflow(page)).toBeLessThanOrEqual(0);
       expect(await check(page, (c) => c.options.size)).toBe('compact');
       const small = await page.locator('main').evaluate((main) =>
-        [...main.querySelectorAll<HTMLElement>('button, select, textarea, input[type=text], input[type=email], label.option, .send a')]
+        [...main.querySelectorAll<HTMLElement>('button, textarea, input[type=text], input[type=email], label.option, label.card, .send a')]
           .filter((el) => el.getClientRects().length > 0 && !el.closest('[aria-hidden]'))
           .map((el) => [el.id || el.className, el.getBoundingClientRect().height] as const)
           .filter(([, height]) => height < 44),
@@ -548,4 +566,148 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await overflow(page)).toBeLessThanOrEqual(0);
     }
   });
+}
+
+test('a group of cards is one stop of the Tab key, and the arrows choose in it', async ({ page }) => {
+  await serve(page);
+  const { kind, app, word } = ui(page);
+  await page.goto('/masukan/');
+  for (const name of ['kind', 'app']) {
+    await expect(page.getByRole('radiogroup', { name: `${word(name)} ${word('required')}`, exact: true })).toHaveAttribute('aria-required', 'true');
+  }
+  await kind('looks_wrong').focus();
+  for (const [key, chosen] of [['ArrowRight', 'bug'], ['ArrowDown', 'idea'], ['ArrowUp', 'bug'], ['ArrowLeft', 'looks_wrong'], ['ArrowLeft', 'other']] as const) {
+    await page.keyboard.press(key);
+    await expect(kind(chosen)).toBeFocused();
+    await expect(kind(chosen)).toBeChecked();
+  }
+  await page.keyboard.press('Tab');
+  await expect(app('web')).toBeFocused();
+  await expect(app('web')).toHaveCSS('outline-style', 'solid');
+  await expect(app('web')).not.toBeChecked();
+  await page.keyboard.press('Space');
+  await expect(app('web')).toBeChecked();
+  await page.keyboard.press('Shift+Tab');
+  await expect(kind('other')).toBeFocused();
+});
+
+test('a card can be pressed up to its corners', async ({ page }) => {
+  await serve(page);
+  await page.goto('/masukan/');
+  await expect(page.locator('#feedback')).toBeVisible();
+  for (const corner of ['first', 'last']) {
+    for (const card of await page.locator('.card').all()) {
+      const { width, height } = (await card.boundingBox())!;
+      await expect(card.getByRole('radio')).not.toBeChecked();
+      await card.click({ position: corner === 'first' ? { x: 2, y: 2 } : { x: width - 2, y: height - 2 } });
+      await expect(card.getByRole('radio')).toBeChecked();
+    }
+  }
+});
+
+/** The cards in each row of the three groups. */
+const [ONE, TWO, FULL] = [['1 1 1 1 1 1', '1 1 1 1 1', '1 1 1 1 1'], ['2 2 2', '2 2 1', '5'], ['3 3', '5', '5']];
+for (const [text, rows] of [
+  ['', { 320: TWO, 360: TWO, 390: TWO, 600: FULL, 768: FULL, 900: FULL, 1280: FULL, 1440: FULL }],
+  ['text=larger', { 320: ONE, 360: ONE, 390: ONE, 600: TWO, 768: FULL, 900: TWO, 1280: FULL, 1440: FULL }],
+] as const) {
+  test(`cards at every width, ${text || 'normal text'}: large enough, nothing sticks out, and choosing moves nothing`, async ({ page }) => {
+    await serve(page);
+    if (text) await setPrefs(page, text);
+    for (const lang of LANGS) {
+      await page.goto(PAGES.feedback[lang]);
+      await expect(page.locator('#feedback')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      for (const [width, expected] of Object.entries(rows)) {
+        await page.setViewportSize({ width: Number(width), height: 900 });
+        const seen = await page.evaluate(() => {
+          const cards = [...document.querySelectorAll<HTMLElement>('.card')];
+          const places = () => cards.map((card) => Object.values(card.getBoundingClientRect().toJSON() as Record<string, number>).map(Math.round).join(' '));
+          const [before, faults] = [places().join(), [] as string[]];
+          for (const card of cards) {
+            const [input, word] = [card.querySelector('input')!, card.querySelector<HTMLElement>('.word')!];
+            input.checked = true;
+            if (places().join() !== before) faults.push(`${word.innerText} moves`);
+            const box = card.getBoundingClientRect();
+            if (Math.min(box.width, box.height) < 44) faults.push(`${word.innerText} is small`);
+            const text = document.createRange();
+            text.selectNodeContents(word);
+            const letters = document.createTreeWalker(word, NodeFilter.SHOW_TEXT).nextNode()!;
+            for (const { 0: whole, index } of letters.textContent!.matchAll(/\S+/g)) {
+              const range = document.createRange();
+              range.setStart(letters, index);
+              range.setEnd(letters, index + whole.length);
+              if (range.getClientRects().length > 1) faults.push(`${whole} is broken`);
+            }
+            // 2 px are the border of a chosen card.
+            for (const part of [text, card.querySelector('svg, b')!].map((p) => p.getBoundingClientRect())) {
+              if (part.left < box.left + 2 || part.right > box.right - 2 || part.top < box.top + 2 || part.bottom > box.bottom - 2) faults.push(`${word.innerText} sticks out`);
+            }
+          }
+          const [apps, last] = ['.apps', '.apps .card:last-child'].map((s) => document.querySelector(s)!.getBoundingClientRect()) as [DOMRect, DOMRect];
+          if (last.right < apps.right - 1) faults.push('the last card leaves a gap');
+          const inRows = [...document.querySelectorAll('.cards')].map((group) => [...Map.groupBy(group.children, (c) => Math.round(c.getBoundingClientRect().top)).values()].map((row) => row.length).join(' '));
+          return { faults, inRows };
+        });
+        expect(seen, `${lang} ${width}`).toEqual({ faults: [], inRows: expected });
+        expect(await overflow(page), `${lang} ${width}`).toBeLessThanOrEqual(0);
+      }
+    }
+  });
+}
+
+test('a group without an answer is red until one of its cards is chosen, and only that card looks chosen', async ({ page }) => {
+  await serve(page);
+  const { kind, send, problem } = ui(page);
+  await page.goto('/masukan/');
+  await send.click();
+  await expect(problem).toBeFocused();
+  const [red, line, accent, ground, soft, quiet] = await Promise.all(['--crit-text', '--border-control', '--accent', '--surface', '--accent-soft', '--text-muted'].map((name) => colour(page, `var(${name})`)));
+  const looks = (name: string) =>
+    page.locator(`[name=${name}]`).evaluateAll((all) =>
+      all.map((input) => {
+        const [word, icon] = ['.word', 'svg'].map((part) => getComputedStyle(input.parentElement!.querySelector(part)!)) as [CSSStyleDeclaration, CSSStyleDeclaration];
+        const { borderTopColor, backgroundColor } = getComputedStyle(input);
+        return [borderTopColor, backgroundColor, word.fontWeight, icon.color];
+      }),
+    );
+  const wrong = [red, ground, '400', quiet];
+  expect(await looks('kind')).toEqual(Array(6).fill(wrong));
+  await kind('looks_wrong').check();
+  expect(await looks('kind')).toEqual([[accent, soft, '600', accent], ...Array(5).fill([line, ground, '400', quiet])]);
+  expect(await looks('app')).toEqual(Array(5).fill(wrong));
+});
+
+test('in forced colours the chosen card has the ground and the text of a chosen item', async ({ page }) => {
+  await serve(page);
+  await page.emulateMedia({ forcedColors: 'active' });
+  const { kind } = ui(page);
+  await page.goto('/masukan/');
+  await kind('bug').press('Space');
+  await expect(kind('bug')).toHaveCSS('outline-color', await colour(page, 'CanvasText'));
+  const [ground, text] = [await colour(page, 'SelectedItem'), await colour(page, 'SelectedItemText')];
+  const look = (value: string) =>
+    kind(value).evaluate((input) => [getComputedStyle(input).backgroundColor, ...[...input.parentElement!.querySelectorAll('svg, .word')].map((el) => getComputedStyle(el).color)]);
+  expect(await look('bug')).toEqual([ground, text, text]);
+  expect((await look('idea'))[0]).not.toBe(ground);
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  for (const contrast of ['', 'contrast=more']) {
+    test(`a chosen and a wrong group are accessible to axe, ${theme} ${contrast}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      if (contrast) await setPrefs(page, contrast);
+      await serve(page);
+      const { kind, send, problem } = ui(page);
+      await page.goto('/masukan/');
+      await send.click();
+      await expect(problem).toBeFocused();
+      await kind('idea').check();
+      await page.locator('[name=rating][value="3"]').check();
+      await expect(page.locator('#app')).toHaveAttribute('aria-invalid', 'true');
+      // Higher than the page, so that nothing lies under the header or the bar at the bottom.
+      await page.setViewportSize({ width: 1280, height: 6000 });
+      expect(await violations(page, true)).toEqual([]);
+    });
+  }
 }
