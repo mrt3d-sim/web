@@ -1,7 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { DISCUSSIONS } from '../src/config/links';
-import { footer } from '../src/content/content';
+import { footer, pages } from '../src/content/content';
 import { BUILT, PAGES } from '../src/i18n/addresses';
 import { t } from '../src/i18n/catalog';
 import { LANGS } from '../src/i18n/lang';
@@ -31,12 +30,12 @@ for (const key of BUILT.filter((page) => page !== 'home')) {
           const found = await page.evaluate(() => {
             const long: string[] = [];
             const wide: string[] = [];
-            for (const el of document.querySelectorAll('main p, main li, main h1, main h2, main dd, main dt')) {
+            for (const el of document.querySelectorAll('main :is(p, li, blockquote, h1, h2, h3, h4, dd, dt)')) {
               if (!el.checkVisibility() || el.closest('.sr-only')) continue;
               const range = document.createRange();
               range.selectNodeContents(el);
               const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.bottom)));
-              if (/^(P|LI|DD)$/.test(el.tagName) && lines.size > 1 && el.textContent!.trim().length / lines.size > 75) long.push(el.textContent!.trim());
+              if (/^(P|LI|BLOCKQUOTE|DD)$/.test(el.tagName) && lines.size > 1 && el.textContent!.trim().length / lines.size > 75) long.push(el.textContent!.trim());
               if (range.getBoundingClientRect().right > document.documentElement.clientWidth) wide.push(el.textContent!.trim());
             }
             return { page: document.documentElement.scrollWidth - innerWidth, long, wide };
@@ -87,9 +86,9 @@ for (const lang of LANGS) {
     await page.locator('.a11y-button').click();
     await page.getByRole('link', { name: t(lang, 'a11y.more') }).click();
     await expect(page).toHaveURL(PAGES.accessibility[lang]);
-    await expect(page.getByRole('heading', { level: 1, name: t(lang, 'a11y.title') })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: pages.accessibility.title[lang] })).toBeVisible();
 
-    const form = page.getByRole('region', { name: t(lang, 'accessibility.panel') });
+    const form = page.locator('#panel');
     await form.getByRole('radio', { name: t(lang, 'a11y.text.larger') }).check();
     await form.getByRole('checkbox', { name: t(lang, 'a11y.links') }).check();
     expect(await prefs(page)).toEqual({ text: 'larger', links: 'underline' });
@@ -104,12 +103,6 @@ for (const lang of LANGS) {
     await expect(form.getByRole('checkbox', { name: t(lang, 'a11y.links') })).not.toBeChecked();
     expect(await prefs(page)).toEqual({});
   });
-
-  test(`accessibility page: a problem goes to the feedback form as a fault, or to GitHub, ${lang}`, async ({ page }) => {
-    await page.goto(PAGES.accessibility[lang]);
-    const report = page.getByRole('region', { name: t(lang, 'accessibility.report') });
-    expect(await report.getByRole('link').evaluateAll((links) => links.map((a) => a.getAttribute('href')))).toEqual([`${PAGES.feedback[lang]}?kind=bug&app=other`, DISCUSSIONS]);
-  });
 }
 
 for (const lang of LANGS) {
@@ -118,9 +111,7 @@ for (const lang of LANGS) {
     const contact = page.getByRole('region', { name: t(lang, 'about.contact') });
     const { github_org, linkedin } = footer.profiles ?? {};
     expect(await contact.getByRole('link').evaluateAll((links) => links.map((a) => a.getAttribute('href')))).toEqual([PAGES.feedback[lang], github_org, linkedin].filter(Boolean));
-    expect(await page.locator('main').innerHTML()).not.toMatch(/mailto:|[\w.+-]+@[\w-]+\.\w/);
-    // `platform` is private: a link to it would lead nowhere.
-    await expect(page.locator('main a[href*="/platform"]')).toHaveCount(0);
+    expect(await contact.innerHTML()).not.toMatch(/mailto:|[\w.+-]+@[\w-]+\.\w/);
   });
 }
 

@@ -1,47 +1,38 @@
 ---
 import AccessibilityForm from '../components/AccessibilityForm.astro';
+import RichText from '../components/RichText.astro';
 import T from '../components/T.astro';
 import TextSection from '../components/TextSection.astro';
-import { DISCUSSIONS } from '../config/links';
-import { PAGES, staticPaths } from '../i18n/addresses';
-import { keysOf, t } from '../i18n/catalog';
+import { pages } from '../content/content';
+import { staticPaths } from '../i18n/addresses';
 import type { Lang } from '../i18n/lang';
 import Base from '../layouts/Base.astro';
 
 export const getStaticPaths = () => staticPaths('accessibility');
 
 const lang = Astro.currentLocale as Lang;
+const { title, meta_title, meta_description, intro, sections } = pages.accessibility;
 ---
 
-<Base title={t(lang, 'accessibility.meta.title')} description={t(lang, 'accessibility.meta.description')}>
+<Base title={meta_title[lang]} description={meta_description[lang]}>
   <main id="main" class="section" tabindex="-1">
     <div>
-      <h1><T k="a11y.title" /></h1>
-      <p><T k="accessibility.intro" /></p>
+      <h1><T text={title} /></h1>
+      <RichText blocks={intro[lang]} under={1} />
     </div>
-    <TextSection id="panel" titleKey="accessibility.panel">
-      <p><T k="accessibility.panel.body" /></p>
-      <noscript><p><T k="accessibility.panel.noscript" /></p></noscript>
-      <AccessibilityForm />
-    </TextSection>
-    <TextSection id="works" titleKey="accessibility.works">
-      <p><T k="accessibility.where" /></p>
-      <ul>{keysOf('accessibility.works.').map((key) => <li><T k={key} params={{ view: t(lang, 'a11y.view') }} /></li>)}</ul>
-    </TextSection>
-    <TextSection id="missing" titleKey="accessibility.missing">
-      <ul>{keysOf('accessibility.missing.').map((key) => <li><T k={key} /></li>)}</ul>
-    </TextSection>
-    <TextSection id="aim" titleKey="accessibility.aim">
-      <p><T k="accessibility.aim.body" /></p>
-      <p><T k="accessibility.aim.checked" /></p>
-    </TextSection>
-    <TextSection id="report" titleKey="accessibility.report">
-      <p><T k="accessibility.report.body" /> <T k="accessibility.report.how" /></p>
-      <ul>
-        <li><a href={`${PAGES.feedback[lang]}?kind=bug&app=other`}><T k="accessibility.report.form" /></a></li>
-        <li><a href={DISCUSSIONS}><T k="accessibility.report.github" /></a></li>
-      </ul>
-    </TextSection>
+    {
+      sections.map((section) => (
+        <TextSection id={section.key} title={section.title}>
+          <RichText blocks={section.body[lang]} />
+          {section.key === 'panel' && (
+            <>
+              <noscript><p><T k="accessibility.panel.noscript" /></p></noscript>
+              <AccessibilityForm />
+            </>
+          )}
+        </TextSection>
+      ))
+    }
   </main>
 </Base>
 

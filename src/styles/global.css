@@ -127,7 +127,7 @@ main.section p {
   max-width: var(--measure);
 }
 
-main.section ul {
+main.section :is(ul, ol) {
   max-width: var(--measure);
   margin: 0;
   padding-left: var(--space-5);

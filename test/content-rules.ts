@@ -1,4 +1,5 @@
-import type { Lang } from '../src/i18n/lang';
+import type { TextBlock } from '../src/content/content';
+import { LANGS, type Lang } from '../src/i18n/lang';
 import shared from './content-rules.json' with { type: 'json' };
 
 const { rules } = shared;
@@ -47,4 +48,17 @@ const applies = (rule: RuleName, part?: Part) => {
 /** The rules a text breaks. */
 export function broken(pair: Pair, part?: Part): RuleName[] {
   return RULES.filter((rule) => applies(rule, part) && BREAKS[rule](pair));
+}
+
+/** The words of each paragraph, heading, quote and list item. */
+export const linesOf = (blocks: TextBlock[]): string[] =>
+  blocks.flatMap((block) => (block.type === 'list' ? block.items : [block.text])).map((line) => line.map((span) => span.text).join(''));
+
+/** The rules a formatted text breaks: each line for itself, only the placeholders over the whole text. */
+export function brokenRich(text: Record<Lang, TextBlock[]>): RuleName[] {
+  const whole = { id: linesOf(text.id).join(' '), en: linesOf(text.en).join(' ') };
+  const found = new Set(LANGS.flatMap((lang) => linesOf(text[lang]).flatMap((line) => broken({ id: 'x', en: 'x', [lang]: line }))));
+  found.delete('placeholders');
+  for (const rule of broken(whole)) if (rule === 'placeholders' || rule === 'empty') found.add(rule);
+  return [...found];
 }

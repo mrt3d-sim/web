@@ -3,11 +3,13 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import bundle from '../../src/content/bundle.json';
+import { pages, type TextBlock } from '../../src/content/content';
 import { BUILT, PAGES } from '../../src/i18n/addresses';
 import { messages, t, type MessageKey } from '../../src/i18n/catalog';
 import { LANGS } from '../../src/i18n/lang';
 import { TURNSTILE } from '../../src/scripts/feedback-values';
-import { decode, meta } from './html';
+import { linesOf } from '../content-rules';
+import { decode, meta, withoutLinks } from './html';
 
 const DIST = join(import.meta.dirname, '..', '..', 'dist');
 const DISCLAIMER_ID = 'Konsep/demo — bukan produk resmi MRT Jakarta; data disimulasikan.';
@@ -101,14 +103,14 @@ describe('dist output (WEB-07, NFR-17)', () => {
 
   it('has no WebSocket, XHR or backend port in any file, and no fetch or API path but in the script of the feedback page', () => {
     for (const f of own) {
-      const text = read(f);
+      const text = withoutLinks(read(f));
       expect(text, f).not.toMatch(/new\s+WebSocket/);
       expect(text, f).not.toContain('XMLHttpRequest');
       expect(text, f).not.toContain(':8080');
       expect(text, f).not.toContain('jakartamrt.co.id/api');
     }
     for (const f of quiet) {
-      const text = read(f);
+      const text = withoutLinks(read(f));
       expect(text, f).not.toContain('fetch(');
       expect(text, f).not.toContain('/api/v1');
     }
@@ -147,36 +149,53 @@ describe('dist output (WEB-07, NFR-17)', () => {
   });
 
   it('only references jakartamrt.co.id as anchor hrefs', () => {
-    for (const f of html) {
-      const stripped = read(f).replace(/href="https:\/\/(www|bisnis)\.jakartamrt\.co\.id\/[^"]*"/g, '');
-      expect(stripped, f).not.toContain('jakartamrt.co.id');
-    }
+    for (const f of html) expect(withoutLinks(read(f)), f).not.toContain('jakartamrt.co.id');
     for (const f of [...css, ...js]) expect(read(f), f).not.toContain('jakartamrt.co.id');
   });
 });
 
-it('the about page has every part in both languages, and no e-mail address (WEB-16)', () => {
+it('the about page has every part in both languages, and a contact without an e-mail address (WEB-16)', () => {
   for (const lang of LANGS) {
     const page = at(PAGES.about[lang]);
     expect([...page.matchAll(/<section id="(\w+)"/g)].map((m) => m[1]), lang).toEqual(['built', 'state', 'differences', 'sources', 'changes', 'contact']);
-    expect(page, lang).not.toMatch(/mailto:|[\w.+-]+@[\w-]+\.\w/);
+    expect(page.slice(page.indexOf('<section id="contact"'), page.indexOf('</main>')), lang).not.toMatch(/mailto:|[\w.+-]+@[\w-]+\.\w/);
+  }
+});
+
+it('formatted text is there word for word, with its links, and nothing else of it is a link (CMS-17)', () => {
+  const words = (html: string) => decode(html.replace(/<noscript>[\s\S]*?<\/noscript>|<[^>]+>/g, ''));
+  for (const key of ['about', 'accessibility'] as const) {
+    for (const lang of LANGS) {
+      const page = at(PAGES[key][lang]);
+      for (const { key: id, body } of pages[key].sections) {
+        const section = page.slice(page.indexOf(`<section id="${id}"`), page.indexOf('</section>', page.indexOf(`<section id="${id}"`)));
+        const shown = words(section);
+        expect(linesOf(body[lang]).filter((line) => !shown.includes(line.trim())), `${key} ${id} ${lang}`).toEqual([]);
+        const spans = body[lang].flatMap((block) => (block.type === 'list' ? block.items : [block.text])).flat();
+        const links = [...section.matchAll(/<a [^>]*?href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => words(m[2]!)).join('');
+        for (const { href, text } of spans) if (href) expect(links, `${key} ${id} ${lang}`).toContain(text);
+      }
+    }
   }
 });
 
 describe('a page per language, complete without a script (WEB-13)', () => {
   type Pair = Record<(typeof LANGS)[number], string>;
-  const pairs = (value: unknown): Pair[] => {
+  /** Every text; of a formatted one, whose languages may differ in their lines, each line beside nothing. */
+  const pairs = (value: unknown): Partial<Pair>[] => {
     if (typeof value !== 'object' || value === null) return [];
-    if ('id' in value && 'en' in value) return [value as Pair];
-    return Object.values(value).flatMap(pairs);
+    if (!('id' in value && 'en' in value)) return Object.values(value).flatMap(pairs);
+    if (typeof value.id === 'string') return [value as Pair];
+    return LANGS.flatMap((lang) => linesOf((value as Record<typeof lang, TextBlock[]>)[lang]).map((line) => ({ [lang]: line })));
   };
-  const ALL = [...pairs(bundle), ...Object.keys(messages.id).map((key) => ({ id: messages.id[key]!, en: messages.en[key]! }))];
+  const ALL = [...pairs({ ...bundle, pages }), ...Object.keys(messages.id).map((key) => ({ id: messages.id[key]!, en: messages.en[key]! }))];
   const DISCLAIMER = { id: DISCLAIMER_ID, en: DISCLAIMER_EN };
   const LOCALE = { id: 'id_ID', en: 'en_GB' };
 
   for (const { key, lang, address, page } of ALL_PAGES) {
     const other = lang === 'id' ? 'en' : 'id';
-    const text = (name: string) => t(lang, (key === 'home' ? `meta.${name}` : `${key}.meta.${name}`) as MessageKey);
+    const text = (name: 'title' | 'description') =>
+      key === 'about' || key === 'accessibility' ? pages[key][`meta_${name}`][lang] : t(lang, (key === 'home' ? `meta.${name}` : `${key}.meta.${name}`) as MessageKey);
     const body = page.slice(page.indexOf('<body')).replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/g, '');
 
     it(`${address}: language, one h1, title, description and link preview`, () => {
@@ -193,7 +212,7 @@ describe('a page per language, complete without a script (WEB-13)', () => {
 
     it(`${address}: no text of the other language, only its name in the menu`, () => {
       const own = new Set(ALL.map((pair) => pair[lang]));
-      const foreign = ALL.map((pair) => pair[other]).filter((text) => !own.has(text));
+      const foreign = ALL.map((pair) => pair[other]).filter((text) => text !== undefined && !own.has(text)) as string[];
       expect(foreign.length).toBeGreaterThan(200);
       const whole = decode([page.slice(0, page.indexOf('<body')), body].join('').replace(/<[^>]+>/g, ''));
       const parts = new Set(

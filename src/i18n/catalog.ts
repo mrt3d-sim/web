@@ -21,6 +21,3 @@ export function t(lang: Lang, key: MessageKey, params?: Record<string, string | 
     name in params ? String(params[name]) : match,
   );
 }
-
-/** The texts of a list, in the order of the catalog. */
-export const keysOf = (prefix: string) => (Object.keys(messages.id) as MessageKey[]).filter((key) => key.startsWith(prefix));

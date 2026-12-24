@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { broken, RULES } from './content-rules';
+import type { TextBlock } from '../src/content/content';
+import type { Lang } from '../src/i18n/lang';
+import { broken, brokenRich, RULES } from './content-rules';
 import shared from './content-rules.json' with { type: 'json' };
 
 const CONTRACT = new URL('../../platform/contracts/cms/content-rules.json', import.meta.url);
@@ -24,6 +26,10 @@ describe('shared content rules', () => {
     const pair = { id: 'Masuk untuk mengelola', en: 'Sign in to manage' };
     expect(broken(pair)).toEqual(['sign_in']);
     expect(broken(pair, 'card description')).toEqual([]);
+  });
+
+  it.each(shared.rich_text_cases)('judge a formatted text: $broken', ({ broken: expected, ...text }) => {
+    expect(brokenRich(text as Record<Lang, TextBlock[]>).sort()).toEqual([...expected].sort());
   });
 
   it.each(shared.fact_value_cases)('judge the value of a fact: $id | $en', ({ broken: expected, ...pair }) => {
