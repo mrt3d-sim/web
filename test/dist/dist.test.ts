@@ -1,11 +1,12 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { basename, extname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import bundle from '../../src/content/bundle.json';
 import { BUILT, PAGES } from '../../src/i18n/addresses';
 import { messages, t, type MessageKey } from '../../src/i18n/catalog';
 import { LANGS } from '../../src/i18n/lang';
+import { TURNSTILE } from '../../src/scripts/feedback-values';
 import { decode, meta } from './html';
 
 const DIST = join(import.meta.dirname, '..', '..', 'dist');
@@ -23,6 +24,9 @@ const html = files.filter((f) => extname(f) === '.html');
 const js = files.filter((f) => ['.js', '.mjs'].includes(extname(f)));
 const css = files.filter((f) => extname(f) === '.css');
 const own = [...html, ...css, ...js];
+/** The script of the feedback page, the only file that may call a service (decision 630). */
+const form = js.filter((f) => basename(f).startsWith('FeedbackForm.astro_'));
+const quiet = own.filter((f) => !form.includes(f));
 const read = (f: string) => readFileSync(f, 'utf8');
 const at = (address: string) => (existsSync(join(DIST, address, 'index.html')) ? read(join(DIST, address, 'index.html')) : '');
 /** Every page in every language. */
@@ -86,22 +90,35 @@ describe('dist output (WEB-07, NFR-17)', () => {
     for (const f of fonts) expect(f).toMatch(/^(archivo|sometype-mono)-/);
   });
 
-  it('has no WebSocket, XHR, backend port or API path in any file', () => {
+  it('has no WebSocket, XHR or backend port in any file, and no fetch or API path but in the script of the feedback page', () => {
     for (const f of own) {
       const text = read(f);
       expect(text, f).not.toMatch(/new\s+WebSocket/);
       expect(text, f).not.toContain('XMLHttpRequest');
       expect(text, f).not.toContain(':8080');
-      expect(text, f).not.toContain('/api/v1');
       expect(text, f).not.toContain('jakartamrt.co.id/api');
+    }
+    for (const f of quiet) {
+      const text = read(f);
+      expect(text, f).not.toContain('fetch(');
+      expect(text, f).not.toContain('/api/v1');
     }
   });
 
-  it('has no fetch in HTML or CSS; bundles only fetch same-origin literals', () => {
-    for (const f of [...html, ...css]) expect(read(f), f).not.toContain('fetch(');
-    for (const f of js) {
-      const text = read(f);
-      expect(text, f).not.toMatch(/fetch\(\s*["'`]https?:/);
+  it('loads that script on the feedback page only, and it asks cms for nothing but feedback', () => {
+    expect(form).toHaveLength(1);
+    const text = read(form[0]!);
+    expect(text.match(/fetch\(/g)).toHaveLength(1);
+    expect(text.match(/\/api\/[\w/-]*/g)).toEqual(['/api/v1/feedback']);
+    const loading = html.filter((f) => read(f).includes(basename(form[0]!)));
+    expect(loading.sort()).toEqual(Object.values(PAGES.feedback).map((address) => join(DIST, address, 'index.html')).sort());
+  });
+
+  it('lets scripts of others run nowhere but Cloudflare on the feedback page', () => {
+    for (const f of html) {
+      const policy = decode(/<meta http-equiv="content-security-policy" content="([^"]*)">/.exec(read(f))![1]!).replace(/ 'sha256-[^']+'| (?=;)/g, '');
+      const [frames, scripts] = Object.values(PAGES.feedback).some((address) => f === join(DIST, address, 'index.html')) ? [`frame-src ${TURNSTILE}; `, ` ${TURNSTILE}`] : ['', ''];
+      expect(policy, f).toBe(`${frames}script-src 'self'${scripts}; style-src 'self' 'unsafe-inline';`);
     }
   });
 

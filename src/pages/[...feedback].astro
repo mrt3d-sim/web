@@ -1,20 +1,134 @@
 ---
-import Base from '../layouts/Base.astro';
+import FeedbackForm from '../components/FeedbackForm.astro';
 import T from '../components/T.astro';
-import { DISCUSSIONS } from '../config/links';
+import { CLOUDFLARE_PRIVACY, readLinks } from '../config/links';
 import { staticPaths } from '../i18n/addresses';
-import { t } from '../i18n/catalog';
+import { messages, t } from '../i18n/catalog';
 import type { Lang } from '../i18n/lang';
+import Base from '../layouts/Base.astro';
+import { TURNSTILE } from '../scripts/feedback-values';
 
 export const getStaticPaths = () => staticPaths('feedback');
 
 const lang = Astro.currentLocale as Lang;
+// The only page that calls a service (decision 630). The script reads the address and its words from here: start.sh puts the domain
+// into the page after the build, which would break the hash of a script.
+const { cms } = readLinks(import.meta.env, import.meta.env.PROD);
+const words = Object.entries(messages[lang]).filter(([key]) => /^feedback\.(say|kind|app|state|rating|floor)\./.test(key));
+
+// A source of its own replaces the default, so 'self' is named too.
+Astro.csp?.insertScriptResource("'self'");
+Astro.csp?.insertScriptResource(TURNSTILE);
+Astro.csp?.insertDirective(`frame-src ${TURNSTILE}`);
 ---
 
 <Base title={t(lang, 'feedback.meta.title')} description={t(lang, 'feedback.meta.description')}>
-  <main id="main" class="section" tabindex="-1">
-    <h1><T k="feedback.title" /></h1>
-    <p><T k="feedback.intro" /></p>
-    <p><T k="feedback.closed" /> <a href={DISCUSSIONS}><T k="feedback.discussions" /></a></p>
+  <main id="main" class="section" tabindex="-1" data-cms={cms} data-words={JSON.stringify(Object.fromEntries(words))}>
+    <div class="split">
+      <div>
+        <h1><T k="feedback.title" /></h1>
+        <p><T k="feedback.intro" /></p>
+      </div>
+      <div><FeedbackForm /></div>
+    </div>
+
+    <section id="privacy" class="split" aria-labelledby="privacy-title">
+      <h2 id="privacy-title"><T k="feedback.privacy.title" /></h2>
+      <ul>
+        <li><T k="feedback.privacy.stored" /></li>
+        <li><T k="feedback.privacy.ip" /></li>
+        <li><T k="feedback.privacy.cloudflare" /> <a href={CLOUDFLARE_PRIVACY}><T k="feedback.privacy.cloudflareLink" /></a>.</li>
+        <li><T k="feedback.privacy.deleted" /></li>
+        <li><T k="feedback.privacy.uploads" /></li>
+      </ul>
+    </section>
+
+    <section id="code" class="split" aria-labelledby="code-title" hidden>
+      <h2 id="code-title"><T k="feedback.code.title" /></h2>
+      <form class="field" id="follow" novalidate>
+        <label for="follow-code"><T k="feedback.code.label" /></label>
+        <p class="hint" id="follow-hint"><T k="feedback.code.hint" /></p>
+        <div class="row">
+          <input type="text" id="follow-code" class="num" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="follow-hint follow-answer" />
+          <button type="submit" class="button"><T k="feedback.code.show" /></button>
+        </div>
+        <p id="follow-answer" role="status"></p>
+      </form>
+    </section>
+
+    <section id="published" class="split" aria-labelledby="published-title" hidden>
+      <div>
+        <h2 id="published-title"><T k="feedback.published.title" /></h2>
+        <p class="hint"><T k="feedback.published.note" /></p>
+      </div>
+      <div class="feedback-list">
+        <p id="none" hidden><T k="feedback.published.none" /></p>
+        <p id="average" hidden></p>
+        <ul id="entries" role="list"></ul>
+        <template id="entry">
+          <li class="entry">
+            <p class="entry-text"></p>
+            <p class="hint entry-about"></p>
+          </li>
+        </template>
+      </div>
+    </section>
   </main>
 </Base>
+
+<style>
+  main {
+    display: grid;
+    align-content: start;
+    gap: var(--space-8);
+  }
+  ul {
+    max-width: var(--measure);
+    margin: 0;
+    padding-left: var(--space-5);
+  }
+  li + li {
+    margin-top: var(--space-2);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .row input {
+    flex: 1 1 14rem;
+    max-width: 18rem;
+    text-transform: uppercase;
+  }
+  .row + p {
+    margin: 0;
+  }
+  h2 + .hint {
+    margin-top: var(--space-2);
+  }
+  .feedback-list > p {
+    margin: 0;
+  }
+  #average {
+    margin-bottom: var(--space-5);
+  }
+  #entries {
+    padding: 0;
+    list-style: none;
+  }
+  /* Cloned from the template, which carries the marks of these styles. */
+  .entry {
+    margin: 0;
+    padding-block: var(--space-4);
+    border-top: var(--hairline) solid var(--grid);
+  }
+  .entry:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .entry-text {
+    margin: 0 0 var(--space-1);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+</style>
