@@ -137,6 +137,7 @@ for (const lang of LANGS) {
     await page.goto(PAGES.feedback[lang]);
     await expect(form).toBeVisible();
     await expect(page.locator('#closed')).toBeHidden();
+    await expect(page.locator('main').getByRole('link', { name: word('discussions') })).toHaveAttribute('href', DISCUSSIONS);
     await expect(page.locator('#along')).toBeHidden();
     await expect(page.locator('#published')).toContainText(word('published.none'));
     // Cloudflare hears of nobody who only reads, or goes through the fields with Tab.

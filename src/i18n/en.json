@@ -107,6 +107,7 @@
   "feedback.title": "Give feedback",
   "feedback.call": "Seen a mistake or have an idea?",
   "feedback.intro": "Does something look wrong or unclear, or do you have an idea? Just say so. Criticism is welcome too. No account needed, and no name.",
+  "feedback.forum": "Prefer to discuss in the open? Write in the",
   "feedback.closed": "The form is not open yet. Until then, write in the",
   "feedback.discussions": "discussions on GitHub",
   "feedback.loading": "Loading the form…",
