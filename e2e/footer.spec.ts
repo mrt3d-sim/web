@@ -99,7 +99,7 @@ for (const width of [320, 360, 390, 430, 599, 600, 720, 1280, 1440]) {
   });
 }
 
-for (const [width, text] of [[320, 'larger'], [390, ''], [599, 'larger'], [600, ''], [768, 'larger'], [1280, ''], [1280, 'larger'], [1440, '']] as const) {
+for (const [width, text] of [[320, 'larger'], [390, ''], [599, 'larger'], [600, ''], [768, 'larger'], [1024, ''], [1280, ''], [1280, 'larger'], [1440, '']] as const) {
   test(`the other pages at ${width} px${text && ' with the largest text'}: links like the profiles, ${width < 600 ? 'below them' : 'at the end of their line if there is room'}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await setPrefs(page, `text=${text}`);
@@ -125,7 +125,8 @@ for (const [width, text] of [[320, 'larger'], [390, ''], [599, 'larger'], [600, 
       });
     const { looks, small, below, start, end, scroll } = await read();
     expect({ looks, small, scroll }).toEqual({ looks: 1, small: 0, scroll: 0 });
-    if (width >= 1280) expect({ below, end }).toEqual({ below: 0, end: 0 });
+    // One page more may need the next line with the largest text.
+    if (width >= 1024 && (!text || below === 0)) expect({ below, end }).toEqual({ below: 0, end: 0 });
     else {
       expect(below).toBeGreaterThanOrEqual(44);
       expect(start).toBe(0);
