@@ -46,10 +46,10 @@ Astro.csp?.insertScriptHash(EAGER_STILL_HASH);
   .call p {
     margin: 0;
   }
-  /* 44 px to press, without a higher line. */
+  /* 44 px to press. The space above stays, or the focus ring crosses the line above where the text wraps. */
   .call a {
     display: inline-block;
-    margin-block: -10px;
+    margin-block: 0 -10px;
     padding-block: 10px;
   }
   @media (width >= 900px) {

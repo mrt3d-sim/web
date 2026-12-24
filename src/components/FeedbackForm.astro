@@ -1,5 +1,4 @@
 ---
-import { DISCUSSIONS } from '../config/links';
 import { t } from '../i18n/catalog';
 import type { Lang } from '../i18n/lang';
 import { APPS, KINDS, LIMITS } from '../scripts/feedback-values';
@@ -10,10 +9,10 @@ const max = LIMITS.message.toLocaleString(lang);
 const RATINGS = [1, 2, 3, 4, 5] as const;
 ---
 
-<noscript><p><T k="feedback.closed" /> <a href={DISCUSSIONS}><T k="feedback.discussions" /></a>.</p></noscript>
+<noscript><p><T k="feedback.closed" /></p></noscript>
 <div role="status">
   <p id="loading" hidden><T k="feedback.loading" /></p>
-  <p id="closed" hidden><T k="feedback.closed" /> <a href={DISCUSSIONS}><T k="feedback.discussions" /></a>.</p>
+  <p id="closed" hidden><T k="feedback.closed" /></p>
 </div>
 
 <form class="form" id="feedback" novalidate hidden aria-label={t(lang, 'feedback.title')}>

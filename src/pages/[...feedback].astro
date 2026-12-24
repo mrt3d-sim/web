@@ -28,7 +28,7 @@ Astro.csp?.insertDirective(`frame-src ${TURNSTILE}`);
       <div>
         <h1><T k="feedback.title" /></h1>
         <p><T k="feedback.intro" /></p>
-        <p><T k="feedback.forum" /> <a href={DISCUSSIONS}><T k="feedback.discussions" /></a>.</p>
+        <p><T k="feedback.forum" /> <a id="forum" href={DISCUSSIONS}><T k="feedback.discussions" /></a>.</p>
       </div>
       <div><FeedbackForm /></div>
     </div>

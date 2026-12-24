@@ -242,7 +242,10 @@ async function refusal(answer: Response | null | undefined): Promise<void> {
   if (answer.status === 429) return kept(tooMany(answer));
   if ((await read<Schemas['ErrorBody']>(answer))?.reason !== 'feedback_closed') return kept(say('say.unavailable'));
   showProblem(say('say.formClosed'));
-  $('problem-title').append(' ', $('closed').querySelector('a')!.cloneNode(true));
+  const link = document.createElement('a');
+  link.href = $<HTMLAnchorElement>('forum').href;
+  link.textContent = $('forum').textContent;
+  $('problem-title').append(' ', link);
 }
 
 let busy = false;
