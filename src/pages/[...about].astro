@@ -24,12 +24,13 @@ const contacts = profileLinks(footer.profiles).filter((p) => p.name === 'github_
       <p><T k="about.intro" /></p>
     </div>
     <TextSection id="built" titleKey="about.built">
+      <p><T k="about.built.plain" /></p>
       <p><T k="how.body" /> <a href={`${PAGES.home[lang]}#architecture`}><T k="about.built.architecture" /></a>.</p>
       <p><T k="about.built.ai" /></p>
     </TextSection>
     <TextSection id="state" titleKey="about.state">
       <p><T k="about.state.body" /></p>
-      <p><a href="https://money.kompas.com/read/2026/02/18/170755026/ada-proyek-jalur-transit-pintu-masuk-mrt-bundaran-hi-bank-jakarta-ditutup"><T k="about.state.source" /></a></p>
+      <p><a href="https://money.kompas.com/read/2026/02/18/170755026/ada-proyek-jalur-transit-pintu-masuk-mrt-bundaran-hi-bank-jakarta-ditutup" hreflang="id"><T k="about.state.source" /></a></p>
     </TextSection>
     <TextSection id="differences" titleKey="about.differences">
       <p><T k="about.faults" /></p>
@@ -80,9 +81,10 @@ const contacts = profileLinks(footer.profiles).filter((p) => p.name === 'github_
     align-content: start;
     gap: var(--space-7);
   }
-  /* A name moves to the next line as a whole. */
-  li a {
-    display: inline-block;
+  /* Alone in its item, a link is a target of 24 px. */
+  :global(#contact) a {
+    display: block;
+    width: fit-content;
   }
   dl {
     display: grid;
