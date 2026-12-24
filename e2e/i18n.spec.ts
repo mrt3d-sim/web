@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { app_links, footer, navbar } from '../src/content/content';
+import { STACK } from '../src/data/stack';
 import { STATION } from '../src/data/station-facts';
 import { messages, t, type MessageKey } from '../src/i18n/catalog';
 import { LANGS } from '../src/i18n/lang';
@@ -141,6 +142,7 @@ test('every text comes from the bundle or the catalogs: what both pages say is t
     ...footer.groups.map((g) => [g.title.id, g.title.en]),
     ...STATION.groups.flatMap((g) => [g.title, ...g.facts.flatMap((f) => [f.label, f.value])]).map((p) => [p.id, p.en]),
     ...STATION.sources.map((s) => [s.label.id, s.label.en]),
+    ...STACK.map((s) => [s.name, s.name]),
   ];
   // Figures, train numbers, the time zone and names.
   const free = /^([\d.,:′″\s*–-]+|TS-\d+|WIB|GitHub|LinkedIn|Threads|Instagram)$/;
