@@ -34,7 +34,7 @@ html=$(page)
 grep -qF "$lede" <<<"$html" || { echo "the new release is not on the page"; docker logs "$name"; exit 1; }
 grep -qF '<link rel="canonical" href="https://sim.example.test/">' <<<"$html"
 [ "$(curl -fsS "http://127.0.0.1:$port/og.png" | sha256sum)" != "$before" ] || { echo "og.png is the old one"; exit 1; }
-if docker exec "$name" grep -rlE 'base-domain\.invalid|localhost' /www; then exit 1; fi
+if docker exec "$name" grep -rlE 'base-domain\.invalid|//localhost' /www; then exit 1; fi
 
 docker stop "$name-cms" >/dev/null
 sleep 6

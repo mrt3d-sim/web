@@ -108,7 +108,7 @@ for (const lang of LANGS) {
 for (const lang of LANGS) {
   test(`about page: contact by the feedback page, GitHub or LinkedIn, and no e-mail address, ${lang}`, async ({ page }) => {
     await page.goto(PAGES.about[lang]);
-    const contact = page.getByRole('region', { name: t(lang, 'about.contact') });
+    const contact = page.locator('#contact');
     const { github_org, linkedin } = footer.profiles ?? {};
     expect(await contact.getByRole('link').evaluateAll((links) => links.map((a) => a.getAttribute('href')))).toEqual([PAGES.feedback[lang], github_org, linkedin].filter(Boolean));
     expect(await contact.innerHTML()).not.toMatch(/mailto:|[\w.+-]+@[\w-]+\.\w/);

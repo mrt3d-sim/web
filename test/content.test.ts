@@ -55,14 +55,27 @@ describe('texts of the other pages', () => {
   });
 
   // Ours only: what the release says is up to who publishes it.
-  it('of our own agree with the site: the way to report a problem, the name of the text view, no link to the private repo, at most ten changes', () => {
+  it('of our own agree with the site: the way to report a problem, the name of the text view, no link to the private repo, at most ten changes in order', () => {
     const { about, accessibility } = own as typeof pages;
     for (const lang of LANGS) {
       expect(hrefs(accessibility.sections.report.body[lang])).toEqual([`${PAGES.feedback[lang]}?kind=bug&app=other`, DISCUSSIONS]);
       expect(JSON.stringify(accessibility.sections.works.body[lang])).toContain(`“${t(lang, 'a11y.view')}”`);
-      const [changes] = about.sections.changes.body[lang];
-      expect(changes!.type === 'list' && changes!.items.length).toBeLessThanOrEqual(10);
     }
+    // The newest first, with the same day in both languages.
+    const days = LANGS.map((lang) => {
+      const [changes] = about.sections.changes.body[lang];
+      const months = Array.from({ length: 12 }, (_, month) => new Date(2026, month).toLocaleString(lang === 'id' ? 'id-ID' : 'en-US', { month: 'short' }));
+      return (changes!.type === 'list' ? changes!.items : []).map(([first]) => {
+        const [day, month, year] = first!.bold ? first!.text.split(' ') : [];
+        return `${year}-${String(months.indexOf(month!) + 1).padStart(2, '0')}-${day?.padStart(2, '0')}`;
+      });
+    });
+    expect(days[0]).toEqual(days[1]);
+    expect(days[0]).toEqual(days[0]!.toSorted().reverse());
+    expect(days[0]!.every((day) => /^20\d\d-(0[1-9]|1[0-2])-\d\d$/.test(day))).toBe(true);
+    expect(days[0]!.length).toBeLessThanOrEqual(10);
+    const kinds = JSON.stringify(own).match(/"type":"\w+"/g)!.map((kind) => kind.slice(8, -1));
+    expect([...new Set(kinds)].filter((kind) => !['paragraph', 'heading', 'list', 'quote'].includes(kind))).toEqual([]);
     expect(JSON.stringify(own)).not.toMatch(/mrt3d-sim\/platform|mailto:|[\w.+-]+@[\w-]+\.\w/);
   });
 });
