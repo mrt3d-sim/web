@@ -2,11 +2,24 @@
 import { t } from '../i18n/catalog';
 import type { Lang } from '../i18n/lang';
 import { APPS, KINDS, LIMITS } from '../scripts/feedback-values';
+import Icon from './Icon.astro';
 import T from './T.astro';
 
 const lang = Astro.currentLocale as Lang;
 const max = LIMITS.message.toLocaleString(lang);
 const RATINGS = [1, 2, 3, 4, 5] as const;
+const ICONS = {
+  looks_wrong: 'eye',
+  bug: 'bug',
+  idea: 'lightbulb',
+  criticism: 'messageSquareWarning',
+  praise: 'heart',
+  web: 'appWindow',
+  viewer: 'box',
+  dashboard: 'chartLine',
+  'api-docs': 'braces',
+  other: 'ellipsis',
+} as const;
 ---
 
 <noscript><p><T k="feedback.closed" /></p></noscript>
@@ -19,12 +32,13 @@ const RATINGS = [1, 2, 3, 4, 5] as const;
   {/* `radiogroup` can say that it is required and wrong; a plain fieldset cannot. */}
   <fieldset role="radiogroup" id="kind" aria-required="true" aria-describedby="kind-error">
     <legend><T k="feedback.kind" /> <span class="mark"><T k="feedback.required" /></span></legend>
-    <div class="options">
+    <div class="cards kinds">
       {
         KINDS.map((kind) => (
-          <label class="option">
+          <label class="card" data-word={t(lang, `feedback.kind.${kind}`)}>
             <input type="radio" name="kind" value={kind} />
-            <T k={`feedback.kind.${kind}`} />
+            <Icon name={ICONS[kind]} size={20} />
+            <span class="word"><T k={`feedback.kind.${kind}`} /></span>
           </label>
         ))
       }
@@ -32,14 +46,21 @@ const RATINGS = [1, 2, 3, 4, 5] as const;
     <p class="error" id="kind-error" hidden></p>
   </fieldset>
 
-  <div class="field">
-    <label for="app"><T k="feedback.app" /> <span class="mark"><T k="feedback.required" /></span></label>
-    <select id="app" name="app" required aria-describedby="app-error">
-      <option value=""><T k="feedback.app.choose" /></option>
-      {APPS.map((app) => <option value={app}><T k={`feedback.app.${app}`} /></option>)}
-    </select>
+  <fieldset role="radiogroup" id="app" aria-required="true" aria-describedby="app-error">
+    <legend><T k="feedback.app" /> <span class="mark"><T k="feedback.required" /></span></legend>
+    <div class="cards apps">
+      {
+        APPS.map((app) => (
+          <label class="card" data-word={t(lang, `feedback.app.${app}`)}>
+            <input type="radio" name="app" value={app} />
+            <Icon name={ICONS[app]} size={20} />
+            <span class="word"><T k={`feedback.app.${app}`} /></span>
+          </label>
+        ))
+      }
+    </div>
     <p class="error" id="app-error" hidden></p>
-  </div>
+  </fieldset>
 
   <div class="field">
     <label for="message"><T k="feedback.message" /> <span class="mark"><T k="feedback.required" /></span></label>
@@ -71,12 +92,12 @@ const RATINGS = [1, 2, 3, 4, 5] as const;
   <fieldset aria-describedby="rating-hint">
     <legend><T k="feedback.rating" /> <span class="mark"><T k="feedback.optional" /></span></legend>
     <p class="hint" id="rating-hint"><T k="feedback.rating.hint" /></p>
-    <div class="options">
+    <div class="cards ratings">
       {
         RATINGS.map((n) => (
-          <label class="option">
+          <label class="card" data-word={t(lang, `feedback.rating.${n}`)}>
             <input type="radio" name="rating" value={n} />
-            <span>{n} – <T k={`feedback.rating.${n}`} /></span>
+            <b>{n}</b><span class="sr-only"> – </span><span class="word"><T k={`feedback.rating.${n}`} /></span>
           </label>
         ))
       }
@@ -164,7 +185,7 @@ const RATINGS = [1, 2, 3, 4, 5] as const;
     line-height: 1.25rem;
     font-weight: 600;
   }
-  .field :is(input, select, textarea) {
+  .field :is(input, textarea) {
     width: 100%;
     min-height: var(--target-min);
     padding: 10px var(--space-3);
@@ -189,6 +210,7 @@ const RATINGS = [1, 2, 3, 4, 5] as const;
     display: grid;
     gap: var(--space-6);
     max-width: 40rem;
+    container-type: inline-size;
   }
   fieldset {
     min-width: 0;
@@ -204,10 +226,150 @@ const RATINGS = [1, 2, 3, 4, 5] as const;
     color: var(--text-muted);
     font-weight: 400;
   }
-  .options {
+  /* How many stand in a row follows the width of the form in rem, so that larger text gets fewer. */
+  .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
-    column-gap: var(--space-4);
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    font-size: var(--text-ui);
+    line-height: 1.25rem;
+  }
+  .cards + * {
+    margin-top: var(--space-2);
+  }
+  .card {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template: 'mark word' / auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-2);
+    min-height: 52px;
+    padding: var(--space-1) var(--space-3);
+  }
+  .card > :not(input) {
+    pointer-events: none;
+  }
+  .card :global(svg),
+  .card b {
+    grid-area: mark;
+  }
+  .card :global(svg) {
+    color: var(--text-muted);
+  }
+  .card b {
+    font-size: var(--text-lg);
+    line-height: 1.5rem;
+    font-weight: 600;
+  }
+  .word,
+  .card::after {
+    grid-area: word;
+  }
+  /* The room that the word takes in bold, so that choosing it moves nothing. */
+  .card::after {
+    content: attr(data-word);
+    font-weight: 600;
+    visibility: hidden;
+  }
+  /* The input is the card: what can be pressed, the look of each state and the focus ring. */
+  .card input {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    appearance: none;
+    border: var(--hairline) solid var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    cursor: pointer;
+  }
+  .card input:hover {
+    background: var(--surface-2);
+  }
+  [aria-invalid='true'] .card input:not(:checked) {
+    border-color: var(--crit-text);
+  }
+  .card input:checked {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 var(--hairline) var(--accent);
+  }
+  .card input:checked ~ .word {
+    font-weight: 600;
+  }
+  .card input:checked ~ :global(svg) {
+    color: var(--accent);
+  }
+  @container (width >= 17.5rem) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* Alone in the last row, over both columns. */
+    .apps .card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+    .ratings {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      font-size: var(--text-sm);
+      line-height: 1.125rem;
+    }
+    .ratings .card {
+      grid-template: 'mark' auto 'word' 1fr / minmax(0, 1fr);
+      place-items: start center;
+      padding: var(--space-2) var(--space-1);
+      text-align: center;
+    }
+  }
+  @container (width >= 32rem) {
+    .kinds {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .apps {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .apps .card {
+      grid-template: 'mark' auto 'word' 1fr / minmax(0, 1fr);
+      place-items: start center;
+      row-gap: var(--space-2);
+      padding: var(--space-3) var(--space-1);
+      text-align: center;
+    }
+    .apps .card:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+  @container (width >= 37.5rem) {
+    .cards {
+      font-size: var(--text-md);
+      line-height: 1.5rem;
+    }
+    .kinds .card {
+      column-gap: var(--space-3);
+      padding-inline: var(--space-4);
+    }
+    .apps .card {
+      padding-inline: var(--space-2);
+    }
+  }
+  /* Forced colours take the ground and the shadow away; the chosen card gets those of a chosen item. */
+  @media (forced-colors: active) {
+    .card:has(:checked) {
+      forced-color-adjust: none;
+      color: SelectedItemText;
+    }
+    .card input:checked {
+      border-color: SelectedItemText;
+      background: SelectedItem;
+      box-shadow: inset 0 0 0 var(--hairline) SelectedItemText;
+      /* The strong focus of a11y.css is important too. */
+      outline-color: CanvasText !important;
+    }
+    .card input:checked ~ :global(svg) {
+      color: inherit;
+    }
   }
   .option {
     display: flex;
