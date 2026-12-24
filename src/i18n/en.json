@@ -66,6 +66,7 @@
   "accessibility.panel.noscript": "This panel needs JavaScript. Without it, the contrast setting of your device is not followed either. The zoom of the browser works.",
   "about.sources.facts": "Station facts from public pages of MRT Jakarta, in Indonesian:",
   "about.sources.logos": "The technology names and logos on the landing page are trademarks of their owners, not a sign of a partnership. The shapes of the logos are from Simple Icons. The Rust logo is by the Rust Foundation, drawn in one colour; Simple Icons has it under",
+  "about.sources.logosMit": "The logos of Three.js and Leptos are under the MIT licence:",
   "about.contact": "Contact",
   "lang.menu": "Language",
   "pref.saved": "Saved on this device.",
