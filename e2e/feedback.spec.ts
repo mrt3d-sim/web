@@ -92,6 +92,8 @@ for (const [name, settings, answered] of [
   ['cms does not answer', null, false],
   ['cms has no database', { status: 503, json: { reason: 'unavailable', message: '' } }, false],
   ['something else answers', { body: '<!DOCTYPE html><title>Wi-Fi</title>' }, false],
+  ['the answer has another shape', { json: {} }, false],
+  ['a date cannot be read', { json: { ...OPEN, entries: [{ kind: 'idea', app: 'viewer', message: 'Contoh', rating: null, name: null, lang: 'id', status: 'read', sent_on: '?' }] } }, false],
 ] as [string, Answer, boolean][]) {
   test(`closed, because ${name}: a line with the way to GitHub, and everything else stands`, async ({ page }) => {
     const asked = await serve(page, { settings });
@@ -235,6 +237,16 @@ test('the counter: for the eye every letter, for a screen reader only the steps 
     await expect(page.locator('#count')).toHaveText(seen);
     await expect(page.locator('#left')).toHaveText(heard);
   }
+  // Between two steps nothing is written, or a screen reader would say the same again at every letter.
+  await message.fill('a'.repeat(1901));
+  await page.evaluate(() => {
+    const w = window as unknown as { heard: number };
+    w.heard = 0;
+    new MutationObserver(() => w.heard++).observe(document.getElementById('left')!, { childList: true });
+  });
+  await message.press('b');
+  await expect(page.locator('#count')).toHaveText('1.902 dari 2.000');
+  expect(await page.evaluate(() => (window as unknown as { heard: number }).heard)).toBe(0);
   const right = (id: string) => page.locator(id).evaluate((el) => Math.round(el.getBoundingClientRect().right));
   expect(await right('#count')).toBe(await right('#message'));
 });
@@ -271,6 +283,43 @@ for (const [name, answer, said] of [
   });
 }
 
+test('no answer in time: the feedback may have arrived, and the page says so', async ({ page }) => {
+  await serve(page);
+  const { fill, message, send, problem, word } = ui(page);
+  await page.goto('/masukan/');
+  await fill();
+  await page.evaluate(() => void (AbortSignal.timeout = () => AbortSignal.abort(new DOMException('', 'TimeoutError'))));
+  await send.click();
+  await expect(problem).toHaveText(word('say.late'));
+  await expect(message).toHaveValue('Papan arahnya terbalik.');
+});
+
+test('the browser asks before typed text is lost, and only then', async ({ page }) => {
+  await serve(page);
+  const { fill, message, send } = ui(page);
+  const asked: string[] = [];
+  page.on('dialog', (dialog) => {
+    asked.push(dialog.type());
+    void dialog.dismiss();
+  });
+  await page.goto('/masukan/');
+  await message.click();
+  await page.reload();
+  await fill();
+  await page.locator('.send a').click();
+  await expect(page).toHaveURL(/#privacy$/);
+  expect(asked).toEqual([]);
+  await page.locator('[data-menu=lang] button').click();
+  await page.getByRole('menuitemradio', { name: 'English' }).click({ noWaitAfter: true });
+  await expect.poll(() => asked).toEqual(['beforeunload']);
+  await expect(message).toHaveValue('Papan arahnya terbalik.');
+  await send.click();
+  await expect(page.locator('#thanks')).toBeVisible();
+  await page.reload();
+  await expect(message).toBeVisible();
+  expect(asked).toHaveLength(1);
+});
+
 test('the check against robots: nothing is sent before it is passed, and a failed or old one is made again', async ({ page }) => {
   const asked = await serve(page);
   const { fill, message, send, problem, word } = ui(page);
@@ -278,15 +327,17 @@ test('the check against robots: nothing is sent before it is passed, and a faile
   await page.goto('/masukan/');
   await fill();
   await expect.poll(() => check(page, (c) => typeof c.options)).toBe('object');
-  await send.click();
-  await expect(page.locator('#sending')).toHaveText(word('say.checking'));
-  await expect(send).toHaveAttribute('aria-disabled', 'true');
-  // A second press while it waits does nothing.
-  await send.click({ force: true });
-  await check(page, (c) => void c.options['error-callback']!('300010'));
-  await expect(problem).toHaveText(word('say.challenge'));
-  await expect(problem).toBeFocused();
-  await expect(message).toHaveValue('Papan arahnya terbalik.');
+  for (const failure of ['error-callback', 'timeout-callback', 'unsupported-callback']) {
+    await send.click();
+    await expect(page.locator('#sending')).toHaveText(word('say.checking'));
+    await expect(send).toHaveAttribute('aria-disabled', 'true');
+    // A second press while it waits does nothing.
+    await send.click({ force: true });
+    await page.evaluate((name) => (window as unknown as { check: { options: Record<string, () => void> } }).check.options[name]!(), failure);
+    await expect(problem).toHaveText(word('say.challenge'));
+    await expect(problem).toBeFocused();
+    await expect(message).toHaveValue('Papan arahnya terbalik.');
+  }
   expect(asked.sent).toEqual([]);
 
   await check(page, (c) => void (c.mode = 'pass'));
