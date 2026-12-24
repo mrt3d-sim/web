@@ -13,6 +13,11 @@ html {
   scroll-padding-bottom: 48px;
 }
 
+/* Larger text takes the bar to two or three lines, and a control with the focus stays above it. */
+html[data-text] {
+  scroll-padding-bottom: calc(3rem + 24px);
+}
+
 *,
 *::before,
 *::after {
