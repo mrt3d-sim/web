@@ -249,7 +249,7 @@ export interface components {
             id: string;
             en: string;
         };
-        /** @description Everything the landing page takes from the cms. It carries no release number or date, so publishing unchanged content gives an identical file. */
+        /** @description Everything `web` takes from the cms. It carries no release number or date, so publishing unchanged content gives an identical file. */
         Bundle: {
             /** @enum {integer} */
             schema_version: 2;
@@ -261,6 +261,7 @@ export interface components {
             /** @description The cards of the section "Open the apps", in this order; the first visible one stands out. At least one is visible. */
             app_links: components["schemas"]["AppLink"][];
             footer: components["schemas"]["Footer"];
+            pages?: components["schemas"]["Pages"];
             /** @description One entry per station. Today only `BHI`. */
             facts: components["schemas"]["StationFacts"][];
         };
@@ -278,8 +279,10 @@ export interface components {
             /** @enum {string} */
             app: "viewer" | "dashboard" | "api-docs" | "cms";
         } | {
-            href: string;
+            href: components["schemas"]["LinkAddress"];
         };
+        /** @description An https address or a path on this site. `/` and `/#…` lead to the landing page in the language of the text. Every other path stays as it is, so an English text links to `/en/feedback/` and not to `/masukan/`. */
+        LinkAddress: string;
         NavLink: {
             /** @description Unique in its list. */
             key: components["schemas"]["FactKey"];
@@ -319,6 +322,94 @@ export interface components {
             title: components["schemas"]["LocalizedText"];
             links: components["schemas"]["NavLink"][];
             visible: boolean;
+        };
+        /** @description Texts of the pages beside the landing page. Optional: a page is here once somebody has changed it in the admin. For a page that is not here, `web` shows its own texts (`src/content/pages.json` there); the admin has a copy of them as the first draft. */
+        Pages: {
+            about?: components["schemas"]["AboutPage"];
+            accessibility?: components["schemas"]["AccessibilityPage"];
+        };
+        /** @description The page about the project, `/tentang/` and `/en/about/`. `web` adds the sources of the station facts to `sources`, and a section with the contact and profile links. In `changes`, a list item that begins with a day in bold (`24 Des 2026`) has that day in a column of its own. */
+        AboutPage: {
+            /** @description The heading of the page. */
+            title: components["schemas"]["LocalizedText"];
+            /** @description The title in the tab of the browser and in search results. */
+            meta_title: components["schemas"]["LocalizedText"];
+            /** @description The description in search results. */
+            meta_description: components["schemas"]["LocalizedText"];
+            intro: components["schemas"]["RichText"];
+            /** @description In this order on the page. The key is also the anchor, such as `/tentang/#sources`. */
+            sections: {
+                built: components["schemas"]["PageSection"];
+                state: components["schemas"]["PageSection"];
+                differences: components["schemas"]["PageSection"];
+                sources: components["schemas"]["PageSection"];
+                changes: components["schemas"]["PageSection"];
+            };
+        };
+        /** @description The page about accessibility, `/aksesibilitas/` and `/en/accessibility/`. `web` adds the accessibility form to `panel`. */
+        AccessibilityPage: {
+            /** @description The heading of the page. */
+            title: components["schemas"]["LocalizedText"];
+            /** @description The title in the tab of the browser and in search results. */
+            meta_title: components["schemas"]["LocalizedText"];
+            /** @description The description in search results. */
+            meta_description: components["schemas"]["LocalizedText"];
+            intro: components["schemas"]["RichText"];
+            /** @description In this order on the page. The key is also the anchor, such as `/aksesibilitas/#panel`. */
+            sections: {
+                panel: components["schemas"]["PageSection"];
+                works: components["schemas"]["PageSection"];
+                missing: components["schemas"]["PageSection"];
+                aim: components["schemas"]["PageSection"];
+                report: components["schemas"]["PageSection"];
+            };
+        };
+        PageSection: {
+            title: components["schemas"]["LocalizedText"];
+            body: components["schemas"]["RichText"];
+        };
+        /** @description Formatted text in both languages (NFR-09), which may differ in their blocks. A tree of plain pieces: no HTML, colours, fonts, sizes or pictures. The same text is always the same tree, and `cms` brings it into this form when it saves: neighbouring pieces differ in more than their text; no white space stands at the ends of a line; white space has `bold`, `italic` or `href` only where the words on both sides of it have it; two lists of one kind never follow each other. */
+        RichText: {
+            id: components["schemas"]["TextBlocks"];
+            en: components["schemas"]["TextBlocks"];
+        };
+        TextBlocks: components["schemas"]["TextBlock"][];
+        TextBlock: {
+            /** @enum {string} */
+            type: "paragraph";
+            text: components["schemas"]["TextLine"];
+        } | {
+            /** @enum {string} */
+            type: "heading";
+            /** @enum {integer} */
+            level: 1 | 2;
+            text: components["schemas"]["TextLine"];
+        } | {
+            /** @enum {string} */
+            type: "list";
+            /** @description Numbers instead of bullets. */
+            ordered: boolean;
+            items: components["schemas"]["TextLine"][];
+        } | {
+            /** @enum {string} */
+            type: "quote";
+            text: components["schemas"]["TextLine"];
+        };
+        /** @description The words of one block or list item, in pieces. Neighbours with the same `href` are one link. */
+        TextLine: components["schemas"]["TextSpan"][];
+        TextSpan: {
+            text: string;
+            /**
+             * @description Left out when it is not.
+             * @enum {boolean}
+             */
+            bold?: true;
+            /**
+             * @description Left out when it is not.
+             * @enum {boolean}
+             */
+            italic?: true;
+            href?: components["schemas"]["LinkAddress"];
         };
         /** @description Texts by the message key `web` uses. The disclaimer, interface text, the architecture diagram and the recording graph are not content and stay in code (decisions 176 and 257). `hero.local`, `links.note` and `links.localHint` are shown only when the apps run on the local machine (decision 256). */
         SiteTexts: {

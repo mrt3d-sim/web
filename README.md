@@ -55,7 +55,8 @@ leads to [GitHub Discussions](https://github.com/mrt3d-sim/.github/discussions),
 **Texts and facts** come from `src/content/bundle.json`: the texts, station facts, navigation, app cards, footer and
 story order. The content service [`cms`](https://github.com/mrt3d-sim/cms) commits this file here on every publish. Do
 not edit it by hand: the next publish replaces it. Its type, `src/content/schema.d.ts`, is generated from the contract in
-`platform`. Every station fact has a link to its public source.
+`platform`. Every station fact has a link to its public source. The formatted texts of `/tentang/` and `/aksesibilitas/` come
+with the bundle too once somebody has changed them in `cms`; until then the site shows its own, `src/content/pages.json`.
 
 **Other texts** stay in `src/i18n/`: the interface texts, the disclaimer, the architecture diagram and the recording
 graph.

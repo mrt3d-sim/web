@@ -1,19 +1,19 @@
 ---
 import type { MessageKey } from '../i18n/catalog';
+import type { Lang } from '../i18n/lang';
 import T from './T.astro';
 
-interface Props {
+type Props = {
   id: string;
-  titleKey: MessageKey;
   /** Without it the content stands between the tags. */
   bodyKey?: MessageKey;
-}
+} & ({ titleKey: MessageKey } | { title: Record<Lang, string> });
 
-const { id, titleKey, bodyKey } = Astro.props;
+const { id, bodyKey, ...title } = Astro.props;
 ---
 
 <section id={id} class="split" aria-labelledby={`${id}-title`}>
-  <h2 id={`${id}-title`}><T k={titleKey} /></h2>
+  <h2 id={`${id}-title`}>{'title' in title ? <T text={title.title} /> : <T k={title.titleKey} />}</h2>
   {
     bodyKey ? (
       <p class="body">

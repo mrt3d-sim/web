@@ -153,7 +153,7 @@ jobs:
           docker restart web
           curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://localhost:4321/ -o page.html
           grep -F '<link rel="canonical" href="https://sim.example.test/">' page.html
-          if docker exec web grep -rlE 'base-domain\.invalid|localhost' /www; then exit 1; fi
+          if docker exec web grep -rlE 'base-domain\.invalid|//localhost' /www; then exit 1; fi
       # ADR 0016: a new release of cms reaches the page without a new image, and the domain is set in it too.
       - name: The image follows the latest release of cms
         env:

@@ -1,22 +1,28 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import bundle from '../src/content/bundle.json';
+import type { TextBlock } from '../src/content/content';
+import own from '../src/content/pages.json';
 import en from '../src/i18n/en.json';
 import id from '../src/i18n/id.json';
-import { keysOf, messages, t, type MessageKey } from '../src/i18n/catalog';
-import { LANGS } from '../src/i18n/lang';
-import { broken, RULES, type Pair, type Part } from './content-rules';
+import { messages, t, type MessageKey } from '../src/i18n/catalog';
+import { LANGS, type Lang } from '../src/i18n/lang';
+import { broken, brokenRich, RULES, type Pair, type Part } from './content-rules';
 
+type Rich = Record<Lang, TextBlock[]>;
 // The rest of the bundle follows the same rules as its texts: every { id, en } in it, by its path.
-const pairs = (value: unknown, path: string): [string, Pair][] => {
+const pairs = (value: unknown, path: string): [string, Pair | Rich][] => {
   if (typeof value !== 'object' || value === null) return [];
-  if ('id' in value && 'en' in value) return [[path, value as Pair]];
+  if ('id' in value && 'en' in value) return [[path, value as Pair | Rich]];
   return Object.entries(value).flatMap(([k, v]) => pairs(v, `${path}.${k}`));
 };
-const ALL: [string, Pair][] = [
+const ALL: [string, Pair | Rich][] = [
   ...Object.keys(messages.id).map((k): [string, Pair] => [k, { id: messages.id[k]!, en: messages.en[k]! }]),
   ...pairs({ ...bundle, texts: {} }, 'bundle'),
+  // Ours too when the bundle has its own: they come back as soon as a release is without them.
+  ...pairs(own, 'pages'),
 ];
+const isRich = (text: Pair | Rich): text is Rich => typeof text.id !== 'string';
 const partOf = (path: string): Part | undefined => {
   if (Object.hasOwn(id, path)) return 'catalog';
   if (/^bundle\.app_links\.\d+\.description$/.test(path)) return 'card description';
@@ -53,7 +59,7 @@ describe('keys of the catalogs and the bundle', () => {
 describe('texts of the catalogs and the bundle', () => {
   // Only the two disclaimer texts of the catalogs speak about being official.
   it.each(RULES)('follow the rule %s of content-rules.json', (rule) => {
-    const keys = ALL.filter(([key, pair]) => broken(pair, partOf(key)).includes(rule)).map(([key]) => key);
+    const keys = ALL.filter(([key, text]) => (isRich(text) ? brokenRich(text) : broken(text, partOf(key))).includes(rule)).map(([key]) => key);
     expect(keys).toEqual(rule === 'official_claim' ? ['disclaimer.id', 'disclaimer.en'] : []);
   });
 
@@ -65,11 +71,8 @@ describe('texts of the catalogs and the bundle', () => {
   });
 });
 
-it('the changes on the about page are at most ten days, the newest first', () => {
-  const days = keysOf('about.changes.').map((key) => key.slice('about.changes.'.length));
-  expect(days.length).toBeGreaterThan(0);
-  expect(days.length).toBeLessThanOrEqual(10);
-  expect(days).toEqual(days.map((day) => new Date(day).toISOString().slice(0, 10)).sort().reverse());
+it('the pages have formatted texts among those checked here', () => {
+  expect(ALL.filter(([, text]) => isRich(text)).length).toBeGreaterThanOrEqual(12);
 });
 
 describe('t', () => {

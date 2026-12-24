@@ -3,11 +3,14 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import bundle from '../../src/content/bundle.json';
+import { linkOnSite } from '../../src/config/links';
+import { pages, type TextBlock, type TextSpan } from '../../src/content/content';
 import { BUILT, PAGES } from '../../src/i18n/addresses';
 import { messages, t, type MessageKey } from '../../src/i18n/catalog';
 import { LANGS } from '../../src/i18n/lang';
 import { TURNSTILE } from '../../src/scripts/feedback-values';
-import { decode, meta } from './html';
+import { linesOf } from '../content-rules';
+import { decode, meta, withoutLinks } from './html';
 
 const DIST = join(import.meta.dirname, '..', '..', 'dist');
 const DISCLAIMER_ID = 'Konsep/demo — bukan produk resmi MRT Jakarta; data disimulasikan.';
@@ -60,7 +63,7 @@ describe('dist output (WEB-07, NFR-17)', () => {
 
   it('has no player, no wasm, no lottie file or reference (decision 189)', () => {
     expect(files.filter((f) => /\.(wasm|lottie)$/.test(f))).toEqual([]);
-    for (const f of own) expect(read(f), f).not.toMatch(/lottie/i);
+    for (const f of own) expect(withoutLinks(read(f)), f).not.toMatch(/lottie/i);
   });
 
   it('ends the landing page with a question and a link to the feedback page of its language', () => {
@@ -101,14 +104,14 @@ describe('dist output (WEB-07, NFR-17)', () => {
 
   it('has no WebSocket, XHR or backend port in any file, and no fetch or API path but in the script of the feedback page', () => {
     for (const f of own) {
-      const text = read(f);
+      const text = withoutLinks(read(f));
       expect(text, f).not.toMatch(/new\s+WebSocket/);
       expect(text, f).not.toContain('XMLHttpRequest');
       expect(text, f).not.toContain(':8080');
       expect(text, f).not.toContain('jakartamrt.co.id/api');
     }
     for (const f of quiet) {
-      const text = read(f);
+      const text = withoutLinks(read(f));
       expect(text, f).not.toContain('fetch(');
       expect(text, f).not.toContain('/api/v1');
     }
@@ -139,7 +142,7 @@ describe('dist output (WEB-07, NFR-17)', () => {
       expect(page).not.toMatch(/<img[^>]+src=["']?(https?:)?\/\//i);
     }
     for (const f of [...html, ...css, ...js]) {
-      const text = read(f);
+      const text = withoutLinks(read(f));
       expect(text, f).not.toContain('fonts.googleapis');
       expect(text, f).not.toContain('fonts.gstatic');
     }
@@ -147,36 +150,75 @@ describe('dist output (WEB-07, NFR-17)', () => {
   });
 
   it('only references jakartamrt.co.id as anchor hrefs', () => {
-    for (const f of html) {
-      const stripped = read(f).replace(/href="https:\/\/(www|bisnis)\.jakartamrt\.co\.id\/[^"]*"/g, '');
-      expect(stripped, f).not.toContain('jakartamrt.co.id');
-    }
+    for (const f of html) expect(withoutLinks(read(f)), f).not.toContain('jakartamrt.co.id');
     for (const f of [...css, ...js]) expect(read(f), f).not.toContain('jakartamrt.co.id');
   });
 });
 
-it('the about page has every part in both languages, and no e-mail address (WEB-16)', () => {
+it('the about page has every part in both languages, and a contact without an e-mail address (WEB-16)', () => {
   for (const lang of LANGS) {
     const page = at(PAGES.about[lang]);
     expect([...page.matchAll(/<section id="(\w+)"/g)].map((m) => m[1]), lang).toEqual(['built', 'state', 'differences', 'sources', 'changes', 'contact']);
-    expect(page, lang).not.toMatch(/mailto:|[\w.+-]+@[\w-]+\.\w/);
+    expect(page.slice(page.indexOf('<section id="contact"'), page.indexOf('</main>')), lang).not.toMatch(/mailto:|[\w.+-]+@[\w-]+\.\w/);
+  }
+});
+
+describe('formatted text (CMS-17)', () => {
+  /** What the blocks are as HTML, with no attribute but the address of a link. Written without a look at the component. */
+  const drawn = (blocks: TextBlock[], under: number, home: string) => {
+    let isBelow = false;
+    const line = (spans: TextSpan[]) =>
+      spans
+        .map(({ text, bold, italic, href }, i) => {
+          const marked = [italic && 'em', bold && 'strong'].reduce<string>((inner, tag) => (tag ? `<${tag}>${inner}</${tag}>` : inner), text);
+          const [begins, ends] = [spans[i - 1]?.href !== href, spans[i + 1]?.href !== href];
+          return href ? `${begins ? `<a ${linkOnSite(href, home)}>` : ''}${marked}${ends ? '</a>' : ''}` : marked;
+        })
+        .join('');
+    const draw = (block: TextBlock) => {
+      if (block.type === 'list') return [block.ordered ? 'ol' : 'ul', block.items.map((item) => `<li>${line(item)}</li>`).join('')];
+      if (block.type !== 'heading') return [block.type === 'quote' ? 'blockquote' : 'p', line(block.text)];
+      // One of the second level is a step lower only below one of the first.
+      isBelow ||= block.level === 1;
+      return [`h${under + (block.level === 2 && isBelow ? 2 : 1)}`, line(block.text)];
+    };
+    return blocks.map(draw).map(([tag, inner]) => `<${tag}>${inner}</${tag}>`).join('');
+  };
+  const bare = (html: string) => decode(html.replace(/<(\w+)([^>]*)>/g, (_, tag, rest) => `<${tag}${tag === 'a' ? ` ${/href="([^"]*)"/.exec(rest)?.[1]}` : ''}>`));
+
+  for (const key of ['about', 'accessibility'] as const) {
+    for (const lang of LANGS) {
+      it(`${PAGES[key][lang]}: every word, format and address, in order`, () => {
+        const page = at(PAGES[key][lang]);
+        const { intro, sections } = pages[key];
+        const shown = bare(page.slice(page.indexOf('<main'), page.indexOf('</main>')));
+        expect(shown).toContain(`</h1>${drawn(intro[lang], 1, PAGES.home[lang])}</div>`);
+        for (const [id, { body }] of Object.entries(sections)) {
+          const start = page.indexOf(`<section id="${id}"`);
+          expect(bare(page.slice(start, page.indexOf('</section>', start))), id).toContain(drawn(body[lang], 2, PAGES.home[lang]));
+        }
+      });
+    }
   }
 });
 
 describe('a page per language, complete without a script (WEB-13)', () => {
-  type Pair = Record<(typeof LANGS)[number], string>;
-  const pairs = (value: unknown): Pair[] => {
+  type Shown = Partial<Record<(typeof LANGS)[number], string>> & { isLine?: true };
+  /** Every text; of a formatted one, whose languages may differ in their lines, each line beside nothing. */
+  const pairs = (value: unknown): Shown[] => {
     if (typeof value !== 'object' || value === null) return [];
-    if ('id' in value && 'en' in value) return [value as Pair];
-    return Object.values(value).flatMap(pairs);
+    if (!('id' in value && 'en' in value)) return Object.values(value).flatMap(pairs);
+    if (typeof value.id === 'string') return [value as Shown];
+    return LANGS.flatMap((lang) => linesOf((value as Record<typeof lang, TextBlock[]>)[lang]).map((line): Shown => ({ [lang]: line, isLine: true })));
   };
-  const ALL = [...pairs(bundle), ...Object.keys(messages.id).map((key) => ({ id: messages.id[key]!, en: messages.en[key]! }))];
+  const ALL: Shown[] = [...pairs({ ...bundle, pages }), ...Object.keys(messages.id).map((key) => ({ id: messages.id[key]!, en: messages.en[key]! }))];
   const DISCLAIMER = { id: DISCLAIMER_ID, en: DISCLAIMER_EN };
   const LOCALE = { id: 'id_ID', en: 'en_GB' };
 
   for (const { key, lang, address, page } of ALL_PAGES) {
     const other = lang === 'id' ? 'en' : 'id';
-    const text = (name: string) => t(lang, (key === 'home' ? `meta.${name}` : `${key}.meta.${name}`) as MessageKey);
+    const text = (name: 'title' | 'description') =>
+      key === 'about' || key === 'accessibility' ? pages[key][`meta_${name}`][lang] : t(lang, (key === 'home' ? `meta.${name}` : `${key}.meta.${name}`) as MessageKey);
     const body = page.slice(page.indexOf('<body')).replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/g, '');
 
     it(`${address}: language, one h1, title, description and link preview`, () => {
@@ -193,14 +235,16 @@ describe('a page per language, complete without a script (WEB-13)', () => {
 
     it(`${address}: no text of the other language, only its name in the menu`, () => {
       const own = new Set(ALL.map((pair) => pair[lang]));
-      const foreign = ALL.map((pair) => pair[other]).filter((text) => !own.has(text));
+      const foreign = ALL.flatMap(({ [other]: text, isLine }) => (text === undefined || own.has(text) ? [] : [{ text, isLine }]));
       expect(foreign.length).toBeGreaterThan(200);
       const whole = decode([page.slice(0, page.indexOf('<body')), body].join('').replace(/<[^>]+>/g, ''));
       const parts = new Set(
         [...page.matchAll(/ (?:alt|aria-label|title|content)="([^"]*)"/g), ...body.matchAll(/>([^<]+)</g)].map((m) => decode(m[1]!).trim()),
       );
+      const lines = new Set([...body.matchAll(/<(p|li|h[1-4]|blockquote)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => decode(m[2]!.replace(/<[^>]+>/g, '')).trim()));
       // A short word may be in both languages by chance, a sentence not; a figure in a text stands in an element of its own.
-      expect(foreign.filter((text) => parts.has(text) || (text.length > 25 && whole.includes(text)))).toEqual([]);
+      // So does a link: a piece of a formatted line is not the whole line that the other language has.
+      expect(foreign.filter(({ text, isLine }) => (isLine ? lines : parts).has(text) || (text.length > 25 && whole.includes(text)))).toEqual([]);
       expect(body).not.toContain(DISCLAIMER[other]);
     });
   }

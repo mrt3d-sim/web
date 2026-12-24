@@ -1,0 +1,75 @@
+---
+import { linkOnSite } from '../config/links';
+import { inLinks, type TextBlock, type TextSpan } from '../content/content';
+import { PAGES } from '../i18n/addresses';
+import type { Lang } from '../i18n/lang';
+
+interface Props {
+  blocks: TextBlock[];
+  /** The level of the heading above the text. */
+  under?: 1 | 2;
+}
+
+const { blocks, under = 2 } = Astro.props;
+const home = PAGES.home[Astro.currentLocale as Lang];
+
+/** `24 Des 2026` in bold at the start of an item; the list of changes has a column for it. */
+const isDated = ([first]: TextSpan[]) => first?.bold && !first.href && /^\d{1,2} \p{L}+ \d{4}$/u.test(first.text);
+const first = blocks.findIndex((b) => b.type === 'heading' && b.level === 1);
+/** The second level counts only below one of the first: a heading never leaves out a step. */
+const headingTag = (level: 1 | 2, at: number) => `h${under + (level === 2 && first >= 0 && first < at ? 2 : 1)}` as 'h2' | 'h3' | 'h4';
+---
+
+{
+  blocks.map((block, at) => {
+    const words = (line: TextSpan[]) =>
+      inLinks(line).map(({ href, spans }) => {
+        const pieces = spans.map(({ text, bold, italic }) => {
+          const piece = italic ? <em>{text}</em> : text;
+          return bold ? <strong>{piece}</strong> : piece;
+        });
+        return href ? <a href={linkOnSite(href, home)}>{pieces}</a> : pieces;
+      });
+    if (block.type === 'heading') {
+      const Tag = headingTag(block.level, at);
+      return <Tag class:list={{ minor: block.level === 2 }}>{words(block.text)}</Tag>;
+    }
+    if (block.type === 'list') {
+      const Tag = block.ordered ? 'ol' : 'ul';
+      // A list of days has no bullets, and Safari then reads no list aloud unless it is called one.
+      const role = !block.ordered && block.items.some(isDated) ? 'list' : undefined;
+      return <Tag role={role}>{block.items.map((item) => <li class:list={{ dated: isDated(item) }}>{words(item)}</li>)}</Tag>;
+    }
+    return block.type === 'quote' ? <blockquote>{words(block.text)}</blockquote> : <p>{words(block.text)}</p>;
+  })
+}
+
+<style>
+  h2,
+  h3,
+  h4 {
+    margin: var(--space-5) 0 var(--space-2);
+    font-size: var(--text-lg);
+    line-height: 1.3;
+    letter-spacing: normal;
+  }
+  .minor {
+    font-size: var(--text-md);
+    font-weight: 620;
+  }
+  /* Not `bolder`, which is the heaviest cut inside a heading. */
+  strong {
+    font-weight: 700;
+  }
+  :global(main.section) :is(ul, ol) {
+    margin-block: var(--space-4);
+  }
+  blockquote {
+    max-width: var(--measure);
+    margin: var(--space-4) 0;
+    padding-left: var(--space-4);
+    border-left: var(--hairline) solid var(--border-control);
+    color: var(--text-muted);
+    text-wrap: pretty;
+  }
+</style>

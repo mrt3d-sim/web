@@ -13,6 +13,11 @@ html {
   scroll-padding-bottom: 48px;
 }
 
+/* Larger text takes the bar to two or three lines, and a control with the focus stays above it. */
+html[data-text] {
+  scroll-padding-bottom: calc(3rem + 24px);
+}
+
 *,
 *::before,
 *::after {
@@ -127,7 +132,12 @@ main.section p {
   max-width: var(--measure);
 }
 
-main.section ul {
+/* A release can have a word that is wider than a phone. `break-word` would leave the grid as wide as that word. */
+main.section :is(h1, h2, h3, h4, p, li, blockquote) {
+  overflow-wrap: anywhere;
+}
+
+main.section :is(ul, ol) {
   max-width: var(--measure);
   margin: 0;
   padding-left: var(--space-5);
