@@ -120,6 +120,8 @@ The accessibility panel in the header offers larger text, high contrast, less mo
 and the 3D view as text. Its choices stand in the same cookie, and it follows what the device already asks for.
 `/aksesibilitas/` and `/en/accessibility/` say what works and what is still missing.
 
+`/tentang/` and `/en/about/` say who built this and how, with sources, licences, known faults of the model and a list of changes.
+
 The look is direction B "Grafik" of the shared design: a white (or graphite) page without boxes, one grid with the title
 on the left and its content beside it, and a tinted ground only under the track-occupancy graph. On a desktop the title,
 the clip and the whole graph are the first screen.

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import bundle from '../src/content/bundle.json';
 import en from '../src/i18n/en.json';
 import id from '../src/i18n/id.json';
-import { messages, t, type MessageKey } from '../src/i18n/catalog';
+import { keysOf, messages, t, type MessageKey } from '../src/i18n/catalog';
 import { LANGS } from '../src/i18n/lang';
 import { broken, RULES, type Pair, type Part } from './content-rules';
 
@@ -63,6 +63,13 @@ describe('texts of the catalogs and the bundle', () => {
       expect(cat['disclaimer.en']).toBe('Concept/demo — not an official MRT Jakarta product; data simulated.');
     }
   });
+});
+
+it('the changes on the about page are at most ten days, the newest first', () => {
+  const days = keysOf('about.changes.').map((key) => key.slice('about.changes.'.length));
+  expect(days.length).toBeGreaterThan(0);
+  expect(days.length).toBeLessThanOrEqual(10);
+  expect(days).toEqual(days.map((day) => new Date(day).toISOString().slice(0, 10)).sort().reverse());
 });
 
 describe('t', () => {

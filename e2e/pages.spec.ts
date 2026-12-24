@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { DISCUSSIONS } from '../src/config/links';
+import { footer } from '../src/content/content';
 import { BUILT, PAGES } from '../src/i18n/addresses';
 import { t } from '../src/i18n/catalog';
 import { LANGS } from '../src/i18n/lang';
@@ -108,6 +109,18 @@ for (const lang of LANGS) {
     await page.goto(PAGES.accessibility[lang]);
     const report = page.getByRole('region', { name: t(lang, 'accessibility.report') });
     expect(await report.getByRole('link').evaluateAll((links) => links.map((a) => a.getAttribute('href')))).toEqual([`${PAGES.feedback[lang]}?kind=bug&app=other`, DISCUSSIONS]);
+  });
+}
+
+for (const lang of LANGS) {
+  test(`about page: contact by the feedback page, GitHub or LinkedIn, and no e-mail address, ${lang}`, async ({ page }) => {
+    await page.goto(PAGES.about[lang]);
+    const contact = page.getByRole('region', { name: t(lang, 'about.contact') });
+    const { github_org, linkedin } = footer.profiles ?? {};
+    expect(await contact.getByRole('link').evaluateAll((links) => links.map((a) => a.getAttribute('href')))).toEqual([PAGES.feedback[lang], github_org, linkedin].filter(Boolean));
+    expect(await page.locator('main').innerHTML()).not.toMatch(/mailto:|[\w.+-]+@[\w-]+\.\w/);
+    // `platform` is private: a link to it would lead nowhere.
+    await expect(page.locator('main a[href*="/platform"]')).toHaveCount(0);
   });
 }
 

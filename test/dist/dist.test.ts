@@ -146,6 +146,14 @@ describe('dist output (WEB-07, NFR-17)', () => {
   });
 });
 
+it('the about page has every part in both languages, and no e-mail address (WEB-16)', () => {
+  for (const lang of LANGS) {
+    const page = at(PAGES.about[lang]);
+    expect([...page.matchAll(/<section id="(\w+)"/g)].map((m) => m[1]), lang).toEqual(['built', 'state', 'differences', 'sources', 'changes', 'contact']);
+    expect(page, lang).not.toMatch(/mailto:|[\w.+-]+@[\w-]+\.\w/);
+  }
+});
+
 describe('a page per language, complete without a script (WEB-13)', () => {
   type Pair = Record<(typeof LANGS)[number], string>;
   const pairs = (value: unknown): Pair[] => {
