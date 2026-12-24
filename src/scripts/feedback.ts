@@ -194,7 +194,8 @@ function showProblem(text: string, fields: Partial<Record<Field, string>> = {}):
     link.textContent = wrong;
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      (chosen(field) ?? control.querySelector('input') ?? control).focus();
+      // Without it a press with a mouse or a finger leaves a radio input without a ring. TypeScript does not know it yet.
+      (chosen(field) ?? control.querySelector('input') ?? control).focus({ focusVisible: true } as FocusOptions);
     });
     const item = document.createElement('li');
     item.append(link);

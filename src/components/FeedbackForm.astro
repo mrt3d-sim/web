@@ -254,6 +254,13 @@ const ICONS = {
   .card b {
     grid-area: mark;
   }
+  /* Over the input, not the input behind them: a tool that measures contrast can then see what they lie on. */
+  .card :global(svg),
+  .card b,
+  .word {
+    position: relative;
+    z-index: 1;
+  }
   .card :global(svg) {
     color: var(--text-muted);
   }
@@ -275,7 +282,6 @@ const ICONS = {
   /* The input is the card: what can be pressed, the look of each state and the focus ring. */
   .card input {
     position: absolute;
-    z-index: -1;
     inset: 0;
     width: 100%;
     height: 100%;
@@ -289,7 +295,8 @@ const ICONS = {
   .card input:hover {
     background: var(--surface-2);
   }
-  [aria-invalid='true'] .card input:not(:checked) {
+  /* Until one is chosen; the text below stays until the next try, like that of every field. */
+  [aria-invalid='true'] .cards:not(:has(:checked)) input {
     border-color: var(--crit-text);
   }
   .card input:checked {

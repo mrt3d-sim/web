@@ -76,7 +76,20 @@ const ui = (page: Page, lang: Lang = 'id') => {
 const check = <T,>(page: Page, read: (check: { mode: string; resets: number; options: Record<string, unknown> & Record<string, (value?: string) => unknown> }) => T) =>
   page.evaluate(`(${read.toString()})(window.check)`) as Promise<T>;
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-const violations = async (page: Page) => (await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+/** `strict`: with the texts whose contrast axe cannot judge, because something lies over them or between them and their ground. */
+const violations = async (page: Page, strict = false) => {
+  const found = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+  return [...found.violations, ...found.incomplete.filter((v) => strict && v.id === 'color-contrast')].map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+};
+/** What the browser makes of a colour, a token or a system colour. */
+const colour = (page: Page, value: string) =>
+  page.evaluate((value) => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    probe.style.cssText = `color: ${value}; forced-color-adjust: none`;
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  }, value);
 /** The link to the forum in the intro, whatever the form does. */
 const forum = (page: Page) => page.locator('main').getByRole('link', { name: new RegExp(LANGS.map((lang) => t(lang, 'feedback.discussions')).join('|')) });
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -205,7 +218,9 @@ test('what is missing or wrong is said beside the field and in a summary with th
     await expect(page.locator(`#${field}`)).toHaveAttribute('aria-invalid', 'true');
     await expect(page.locator(`#${field}`)).toHaveAccessibleDescription(new RegExp(texts[i]!.replace(/[.?]/g, '\\$&')));
     await problem.getByRole('link').nth(i).click();
-    await expect(['kind', 'app'].includes(field) ? page.locator(`[name=${field}]`).first() : page.locator(`#${field}`)).toBeFocused();
+    const control = ['kind', 'app'].includes(field) ? page.locator(`[name=${field}]`).first() : page.locator(`#${field}`);
+    await expect(control).toBeFocused();
+    await expect(control).toHaveCSS('outline-style', 'solid');
   }
   expect(await violations(page)).toEqual([]);
   // To the card that somebody has chosen meanwhile.
@@ -617,6 +632,13 @@ for (const [text, rows] of [
             if (Math.min(box.width, box.height) < 44) faults.push(`${word.innerText} is small`);
             const text = document.createRange();
             text.selectNodeContents(word);
+            const letters = document.createTreeWalker(word, NodeFilter.SHOW_TEXT).nextNode()!;
+            for (const { 0: whole, index } of letters.textContent!.matchAll(/\S+/g)) {
+              const range = document.createRange();
+              range.setStart(letters, index);
+              range.setEnd(letters, index + whole.length);
+              if (range.getClientRects().length > 1) faults.push(`${whole} is broken`);
+            }
             // 2 px are the border of a chosen card.
             for (const part of [text, card.querySelector('svg, b')!].map((p) => p.getBoundingClientRect())) {
               if (part.left < box.left + 2 || part.right > box.right - 2 || part.top < box.top + 2 || part.bottom > box.bottom - 2) faults.push(`${word.innerText} sticks out`);
@@ -634,17 +656,36 @@ for (const [text, rows] of [
   });
 }
 
+test('a group without an answer is red until one of its cards is chosen, and only that card looks chosen', async ({ page }) => {
+  await serve(page);
+  const { kind, send, problem } = ui(page);
+  await page.goto('/masukan/');
+  await send.click();
+  await expect(problem).toBeFocused();
+  const [red, line, accent, ground, soft, quiet] = await Promise.all(['--crit-text', '--border-control', '--accent', '--surface', '--accent-soft', '--text-muted'].map((name) => colour(page, `var(${name})`)));
+  const looks = (name: string) =>
+    page.locator(`[name=${name}]`).evaluateAll((all) =>
+      all.map((input) => {
+        const [word, icon] = ['.word', 'svg'].map((part) => getComputedStyle(input.parentElement!.querySelector(part)!)) as [CSSStyleDeclaration, CSSStyleDeclaration];
+        const { borderTopColor, backgroundColor } = getComputedStyle(input);
+        return [borderTopColor, backgroundColor, word.fontWeight, icon.color];
+      }),
+    );
+  const wrong = [red, ground, '400', quiet];
+  expect(await looks('kind')).toEqual(Array(6).fill(wrong));
+  await kind('looks_wrong').check();
+  expect(await looks('kind')).toEqual([[accent, soft, '600', accent], ...Array(5).fill([line, ground, '400', quiet])]);
+  expect(await looks('app')).toEqual(Array(5).fill(wrong));
+});
+
 test('in forced colours the chosen card has the ground and the text of a chosen item', async ({ page }) => {
   await serve(page);
   await page.emulateMedia({ forcedColors: 'active' });
   const { kind } = ui(page);
   await page.goto('/masukan/');
-  await kind('bug').check();
-  const [ground, text] = await page.evaluate(() => {
-    const probe = document.body.appendChild(document.createElement('i'));
-    probe.style.cssText = 'background: SelectedItem; color: SelectedItemText; forced-color-adjust: none';
-    return [getComputedStyle(probe).backgroundColor, getComputedStyle(probe).color];
-  });
+  await kind('bug').press('Space');
+  await expect(kind('bug')).toHaveCSS('outline-color', await colour(page, 'CanvasText'));
+  const [ground, text] = [await colour(page, 'SelectedItem'), await colour(page, 'SelectedItemText')];
   const look = (value: string) =>
     kind(value).evaluate((input) => [getComputedStyle(input).backgroundColor, ...[...input.parentElement!.querySelectorAll('svg, .word')].map((el) => getComputedStyle(el).color)]);
   expect(await look('bug')).toEqual([ground, text, text]);
@@ -664,7 +705,9 @@ for (const theme of ['light', 'dark'] as const) {
       await kind('idea').check();
       await page.locator('[name=rating][value="3"]').check();
       await expect(page.locator('#app')).toHaveAttribute('aria-invalid', 'true');
-      expect(await violations(page)).toEqual([]);
+      // Higher than the page, so that nothing lies under the header or the bar at the bottom.
+      await page.setViewportSize({ width: 1280, height: 6000 });
+      expect(await violations(page, true)).toEqual([]);
     });
   }
 }
