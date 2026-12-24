@@ -26,10 +26,12 @@ import T from './T.astro';
             <ul role="list" class:list={{ copy: isCopy }} aria-hidden={isCopy ? 'true' : undefined}>
               {STACK.map((s) => (
                 <li>
-                  {'shape' in s && (
+                  {'shape' in s ? (
                     <svg width="28" height="28" fill="currentColor" aria-hidden="true">
                       <use href={`#logo-${s.key}`} />
                     </svg>
+                  ) : (
+                    <Icon name={s.icon} size={28} />
                   )}
                   <div>
                     <p class="name">{s.name}</p>
@@ -91,7 +93,7 @@ import T from './T.astro';
     color: var(--text);
   }
   /* In the middle of the name and the first line under it, so the names of a row stand in line. */
-  li svg {
+  li :global(svg) {
     flex: none;
     margin-top: calc((2.375rem - 28px) / 2);
   }
