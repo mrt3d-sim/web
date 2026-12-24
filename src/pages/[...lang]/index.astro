@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
+import StackBand from '../../components/StackBand.astro';
 import Story from '../../components/Story.astro';
 import AppLinks from '../../components/AppLinks.astro';
 import TextSection from '../../components/TextSection.astro';
@@ -20,6 +21,7 @@ Astro.csp?.insertScriptHash(EAGER_STILL_HASH);
 <Base>
   <main id="main" tabindex="-1">
     <Hero />
+    <StackBand />
     <Story />
     <div class="about section">
       <TextSection id="why" titleKey="why.title" bodyKey="why.body" />

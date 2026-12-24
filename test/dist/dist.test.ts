@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import bundle from '../../src/content/bundle.json';
 import { linkOnSite } from '../../src/config/links';
 import { pages, type TextBlock, type TextSpan } from '../../src/content/content';
+import { STACK } from '../../src/data/stack';
 import { BUILT, PAGES } from '../../src/i18n/addresses';
 import { messages, t, type MessageKey } from '../../src/i18n/catalog';
 import { LANGS } from '../../src/i18n/lang';
@@ -72,6 +73,19 @@ describe('dist output (WEB-07, NFR-17)', () => {
       const links = [...page.slice(page.indexOf('<main'), page.indexOf('</main>')).matchAll(/<a [^>]*?href="([^"]*)"/g)].map((m) => m[1]!);
       expect(links.at(-1)).toBe(PAGES.feedback[lang]);
       expect(page).toContain(`${t(lang, 'feedback.call')} <a `);
+    }
+  });
+
+  it('has the shape of each logo once, on the landing page only, and draws it in both copies of the band', () => {
+    const count = (page: string, part: string) => page.split(part).length - 1;
+    const logos = STACK.flatMap((s) => ('shape' in s ? [s] : []));
+    for (const { key, address, page } of ALL_PAGES) {
+      const times = key === 'home' ? 1 : 0;
+      for (const { key: logo, shape } of logos) {
+        expect(count(page, shape), `${address} ${logo}`).toBe(times);
+        expect(count(page, `href="#logo-${logo}"`), `${address} ${logo}`).toBe(2 * times);
+      }
+      expect(count(page, 'href="#logo-'), address).toBe(2 * times * logos.length);
     }
   });
 

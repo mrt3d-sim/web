@@ -31,6 +31,9 @@ const contacts = profileLinks(footer.profiles).filter((p) => p.name === 'github_
                 <T k="about.sources.facts" />{' '}
                 {STATION.sources.map((s, i) => <>{i > 0 && ', '}<a href={s.url}><T text={s.label} /></a></>)}.
               </li>
+              <li>
+                <T k="about.sources.logos" /> <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+              </li>
             </ul>
           )}
           <RichText blocks={sections[id].body[lang]} />
