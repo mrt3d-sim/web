@@ -75,10 +75,10 @@ describe('dist output (WEB-07, NFR-17)', () => {
     }
   });
 
-  it('has a 404 page with the disclaimers and a way home, served by httpd', () => {
+  it('has a 404 page with the disclaimers, a way home and the English form, served by httpd', () => {
     const page = read(join(DIST, '404.html'));
     for (const text of [DISCLAIMER_ID, DISCLAIMER_EN]) expect(page).toContain(text);
-    expect(page).toMatch(/<a class="home"[^>]* href="\/"/);
+    for (const address of ['/', PAGES.feedback.en]) expect(page).toMatch(new RegExp(`<a class="home"[^>]* href="${address}"`));
     expect(read(join(DIST, '..', 'httpd.conf'))).toMatch(/^E404:\/www\/404\.html$/m);
   });
 
