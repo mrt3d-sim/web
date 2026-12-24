@@ -53,7 +53,7 @@
             {"type": "list", "ordered": false, "items": [
               [{"text": "Patung Selamat Datang tidak dibuat, karena itu karya seni yang dilindungi. Di tempatnya berdiri sebuah tiang polos."}],
               [{"text": "Nama gedung ditulis sebagai teks biasa. Tidak ada logo, warna merek, atau nama sponsor."}],
-              [{"text": "Orang di model berdiri diam, dan tidak ada mobil atau bus yang lewat di jalan."}],
+              [{"text": "Orang di model berdiri diam. Mobil dan bus di jalan bergerak menurut pola tetap, bukan lalu lintas yang sebenarnya."}],
               [{"text": "Kereta mengikuti jadwal publik. Jumlah penumpang, keterlambatan, dan gangguan dibuat oleh simulator."}]
             ]}
           ],
@@ -67,7 +67,7 @@
             {"type": "list", "ordered": false, "items": [
               [{"text": "The Selamat Datang statue is left out, because it is a protected work of art. A plain column stands in its place."}],
               [{"text": "The buildings carry their names as plain text. There are no logos, brand colours or names of sponsors."}],
-              [{"text": "The people in the model stand still, and no cars or buses drive in the streets."}],
+              [{"text": "The people in the model stand still. The cars and buses in the streets follow a fixed pattern, not real traffic."}],
               [{"text": "The trains follow the public timetable. Passenger numbers, delays and faults are made up by the simulator."}]
             ]}
           ]
@@ -103,7 +103,7 @@
         "body": {
           "id": [
             {"type": "list", "ordered": false, "items": [
-              [{"text": "25 Des 2026", "bold": true}, {"text": " Pintu masuk B, E, dan F serta kedua lift dari jalan dipindahkan mengikuti peta publik, dan Pintu masuk B kini selebar aslinya. Satu tangga dari peron kini naik ke arah yang benar. Di halaman utama ada deretan teknologi yang dipakai. Formulir masukan dan bagian akhir setiap halaman dibuat ulang."}],
+              [{"text": "25 Des 2026", "bold": true}, {"text": " Pintu masuk B, E, dan F serta kedua lift dari jalan dipindahkan mengikuti peta publik, dan Pintu masuk B kini selebar aslinya. Satu tangga dari peron kini naik ke arah yang benar. Mobil dan bus lewat di jalan. Di halaman utama ada deretan teknologi yang dipakai. Formulir masukan dan bagian akhir setiap halaman dibuat ulang."}],
               [{"text": "24 Des 2026", "bold": true}, {"text": " Jalan di sekitar stasiun untuk semua pengunjung. Jalur bus, halte, gedung, dan atap pintu masuk kini mengikuti peta dan foto publik. Pintu masuk A, C, dan D dipindahkan mengikuti peta publik. Panel aksesibilitas, halaman masukan, sinematik bundaran, dan halaman ini."}],
               [{"text": "23 Des 2026", "bold": true}, {"text": " Pemilih lantai, dan alamat sendiri untuk halaman utama berbahasa Inggris. Timur dan barat stasiun, yang tertukar, diperbaiki."}],
               [{"text": "22 Des 2026", "bold": true}, {"text": " Tur singkat di tampilan 3D, dan pemuatan yang lebih cepat."}],
@@ -117,7 +117,7 @@
           ],
           "en": [
             {"type": "list", "ordered": false, "items": [
-              [{"text": "25 Dec 2026", "bold": true}, {"text": " Entrances B, E and F and both lifts from the street moved, following the public map, and Entrance B is now as wide as the real one. One stair from the platform now rises the right way. On the home page: the things this is built with. The feedback form and the end of every page were redone."}],
+              [{"text": "25 Dec 2026", "bold": true}, {"text": " Entrances B, E and F and both lifts from the street moved, following the public map, and Entrance B is now as wide as the real one. One stair from the platform now rises the right way. Cars and buses drive in the streets. On the home page: the things this is built with. The feedback form and the end of every page were redone."}],
               [{"text": "24 Dec 2026", "bold": true}, {"text": " The streets around the station for everybody. The bus lanes, the bus station, the buildings and the roofs of the entrances now follow public maps and photos. Entrances A, C and D moved, following the public map. An accessibility panel, a feedback page, a cinematic shot of the roundabout and this page."}],
               [{"text": "23 Dec 2026", "bold": true}, {"text": " Floor switch, and an address of its own for the home page in English. East and west of the station, which were swapped, were put right."}],
               [{"text": "22 Dec 2026", "bold": true}, {"text": " A short tour of the 3D view, and faster loading."}],
