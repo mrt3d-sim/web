@@ -31,6 +31,7 @@ for (const javaScriptEnabled of [true, false]) {
       await region.scrollIntoViewIfNeeded();
       const start = await left();
       await expect.poll(left).toBeLessThan(start);
+      await expect(window).toHaveCSS('mask-image', /^linear-gradient/);
 
       await window.hover();
       await expect.poll(motion).toEqual(['paused']);
@@ -63,6 +64,7 @@ for (const javaScriptEnabled of [true, false]) {
 async function expectStill(page: Page, lang: Lang = 'id'): Promise<void> {
   const { window, lists, pause, motion } = band(page, lang);
   expect(await motion()).toEqual([]);
+  await expect(window).toHaveCSS('mask-image', 'none');
   await expect(lists.last()).toBeHidden();
   await expect(pause).toBeHidden();
   const cut = await window.evaluate((el) => {
@@ -110,6 +112,43 @@ test('one round takes 70 s and ends where it began', async ({ page }) => {
   });
   expect(round.timing).toMatchObject({ duration: 70_000, iterations: Infinity, easing: 'linear' });
   expect(round.length).toBeCloseTo(second!.left - first!.left, 0);
+  // From the last item to the copy of the first it is as far as between two neighbours.
+  const gaps = await lists.locator('li').evaluateAll((all) => {
+    const boxes = all.map((li) => li.getBoundingClientRect());
+    return boxes.slice(1).map((box, i) => box.left - boxes[i]!.right);
+  });
+  expect(gaps).toHaveLength(2 * STACK.length - 1);
+  expect(Math.min(...gaps)).toBeGreaterThan(24);
+  expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(0.1);
+});
+
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('a tap on the row leaves it moving, and the button pauses it', async ({ page }) => {
+    await page.goto('/');
+    const { window, pause, motion } = band(page);
+    await window.tap();
+    await page.waitForTimeout(200);
+    expect(await motion()).toEqual(['running']);
+    await pause.tap();
+    await expect.poll(motion).toEqual(['paused']);
+  });
+});
+
+test('the pause button shows its name, whole on a narrow phone with the largest text', async ({ page }) => {
+  await setPrefs(page, 'text=larger');
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  const { region, pause } = band(page);
+  const tip = region.locator('.tip');
+  await expect(tip).toBeHidden();
+  await pause.press('Space');
+  await expect(tip).toBeVisible();
+  await expect(tip).toHaveText(t('id', 'stack.pause'));
+  const box = (await tip.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
 });
 
 for (const lang of LANGS) {
@@ -120,19 +159,26 @@ for (const lang of LANGS) {
     await expect(region.getByRole('link')).toHaveCount(0);
   });
 
-  test(`the row stays in the window with every size of text, ${lang}`, async ({ page }) => {
+  test(`every item fits into the window with every size of text, ${lang}`, async ({ page }) => {
     for (const text of ['', 'larger']) {
       await setPrefs(page, `text=${text}&lang=${lang}`);
       await page.goto(HOME[lang]);
-      const { region, window, pause } = band(page, lang);
+      const { region, window, lists, pause } = band(page, lang);
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 800 });
+        const at = `${width} px, text=${text}`;
         const [title, seen, button] = await Promise.all([region.getByRole('heading'), window, pause].map((part) => part.boundingBox()));
-        expect(title!.x + title!.width, `${width} px, text=${text}`).toBeLessThan(seen!.x);
-        expect(seen!.width, `${width} px, text=${text}`).toBeGreaterThan(100);
-        expect(seen!.x + seen!.width).toBeLessThan(button!.x);
-        expect(button!.x + button!.width).toBeLessThanOrEqual(width);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+        const widest = await lists.first().locator('li').evaluateAll((all) => Math.max(...all.map((li) => li.getBoundingClientRect().width)));
+        expect(seen!.width, at).toBeGreaterThanOrEqual(widest);
+        expect(title!.x + title!.width, at).toBeLessThanOrEqual(button!.x);
+        // On a phone the row has a line of its own.
+        if (width < 600) expect(seen!.y, at).toBeGreaterThanOrEqual(button!.y + button!.height);
+        else {
+          expect(title!.x + title!.width, at).toBeLessThan(seen!.x);
+          expect(seen!.x + seen!.width, at).toBeLessThan(button!.x);
+        }
+        expect(button!.x + button!.width, at).toBeLessThanOrEqual(width);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), at).toBe(0);
       }
     }
   });

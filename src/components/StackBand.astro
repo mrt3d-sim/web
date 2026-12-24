@@ -45,9 +45,11 @@ import T from './T.astro';
       </div>
     </div>
     <div class="pause">
+      {/* A checkbox works without a script; it answers to Space only, not to Enter. */}
       <input type="checkbox" aria-label={t(Astro.currentLocale as Lang, 'stack.pause')} />
       <Icon name="pause" size={18} class="moves" />
       <Icon name="play" size={18} class="rests" />
+      <span class="tip" aria-hidden="true"><T k="stack.pause" /></span>
     </div>
   </div>
 </section>
@@ -125,26 +127,34 @@ import T from './T.astro';
      a script nothing sets `data-motion`. */
   @media (prefers-reduced-motion: no-preference) {
     :global(:root:not([data-motion='less'])) .stack {
+      /* On a phone the row has the whole width, so that every item fits into it. */
       .row {
-        grid-template-columns: min-content minmax(0, 1fr) auto;
+        grid-template: 'title pause' 'window window' / minmax(0, 1fr) auto;
         align-items: center;
+        padding-block: var(--space-4);
       }
       h2 {
-        width: min-content;
+        grid-area: title;
       }
       .window {
+        grid-area: window;
         /* Not `hidden`, which a search on the page could still scroll. */
         overflow: clip;
-        mask-image: linear-gradient(to right, transparent, black min(var(--space-7), 15%), black max(100% - var(--space-7), 85%), transparent);
+        mask-image: linear-gradient(to right, transparent, black var(--space-5), black calc(100% - var(--space-5)), transparent);
       }
       .track {
         display: flex;
         width: max-content;
         animation: stack 70s linear infinite;
       }
-      .window:hover .track,
       .row:has(:checked) .track {
         animation-play-state: paused;
+      }
+      /* A finger leaves its hover behind, and the button would not say why the row stands. */
+      @media (hover: hover) {
+        .window:hover .track {
+          animation-play-state: paused;
+        }
       }
       /* The space after the last one is part of the copy, so half the track is one round. */
       ul {
@@ -154,6 +164,7 @@ import T from './T.astro';
         white-space: nowrap;
       }
       .pause {
+        grid-area: pause;
         position: relative;
         display: grid;
         place-items: center;
@@ -162,7 +173,14 @@ import T from './T.astro';
       }
       @media (width >= 600px) {
         .row {
-          grid-template-columns: 6rem minmax(0, 1fr) auto;
+          grid-template: 'title window pause' / 6rem minmax(0, 1fr) auto;
+          padding-block: var(--space-5);
+        }
+        h2 {
+          width: min-content;
+        }
+        .window {
+          mask-image: linear-gradient(to right, transparent, black var(--space-7), black calc(100% - var(--space-7)), transparent);
         }
       }
     }
@@ -195,5 +213,15 @@ import T from './T.astro';
   input:not(:checked) ~ :global(.rests),
   input:checked ~ :global(.moves) {
     display: none;
+  }
+  /* The tooltip of the buttons in the header, which has its styles. */
+  input:focus-visible ~ .tip {
+    display: block;
+  }
+  @media (hover: hover) {
+    input:hover ~ .tip {
+      display: block;
+      animation: tip-in var(--dur-fast) var(--ease-enter) 300ms both;
+    }
   }
 </style>
