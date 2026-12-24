@@ -127,6 +127,16 @@ main.section p {
   max-width: var(--measure);
 }
 
+main.section ul {
+  max-width: var(--measure);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+main.section li + li {
+  margin-top: var(--space-2);
+}
+
 /* The one grid of the page: a title, and its content on two thirds beside it. */
 .split {
   display: grid;

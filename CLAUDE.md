@@ -91,7 +91,7 @@ Standalone mode (NFR-17): static build needs no backend; `pnpm preview` or any s
 | WEB-12 | Link preview picture drawn by the build from the bundle, 1200×630 (decision 277); site address from the environment (decision 284) |
 | WEB-13 | Every page in both languages, Indonesian from `/` and English below `/en/`, complete without JavaScript, with its own title, description, canonical and reciprocal `hreflang`; an Indonesian page opened from outside the site leads to its English one for somebody who chose English in any app (decision 581); `/robots.txt` and `/sitemap.xml` with all of them |
 | WEB-14 | Feedback page: a form that needs no account and no name, the state of an entry by its code, and what was published, all from `cms` in the browser (decision 630). Closed or without an answer: a line that leads to GitHub Discussions. What others wrote gets in with `textContent` only. Cloudflare's check loads once somebody fills in the form |
-| WEB-15 | Accessibility panel behind one header button on every page, kept for every app; a choice only adds to what the device asks for (decision 635) |
+| WEB-15 | Accessibility panel behind one header button on every page, kept for every app; a choice only adds to what the device asks for (decision 635). `/aksesibilitas/` and `/en/accessibility/` say what works and what is missing, in all apps: whoever changes that changes the list and its date |
 
 Applicable NFRs: NFR-09 (i18n ID/EN), NFR-10 (disclaimer), NFR-12 (data
 provenance), NFR-13 (no credentials), NFR-14 (public, hosted), NFR-16 (one framework), NFR-17
