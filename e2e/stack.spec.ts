@@ -127,12 +127,12 @@ test('every item begins with a drawing of one size in the colour of its text, a 
   const drawn = await band(page).lists.first().locator('li').evaluateAll((all) =>
     all.map((li) => {
       const [svg, ...more] = li.querySelectorAll('svg');
-      const { width, height } = svg!.getBoundingClientRect();
-      const { fill, stroke } = getComputedStyle(svg!);
-      return { size: [width, height], more: more.length, isOfTheText: [fill, stroke].includes(getComputedStyle(li).color) };
+      // Not the measured box: it is a hair off while the row moves.
+      const { width, height, marginTop, fill, stroke } = getComputedStyle(svg!);
+      return { width, height, marginTop, more: more.length, isOfTheText: [fill, stroke].includes(getComputedStyle(li).color) };
     }),
   );
-  expect(drawn).toEqual(STACK.map(() => ({ size: [28, 28], more: 0, isOfTheText: true })));
+  expect(drawn).toEqual(STACK.map(() => ({ width: '28px', height: '28px', marginTop: '5px', more: 0, isOfTheText: true })));
 });
 
 test.describe('with a finger', () => {

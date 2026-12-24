@@ -4,7 +4,8 @@ For [`stack.ts`](stack.ts). The shapes are those of [Simple Icons](https://simpl
 CC0 1.0, but its disclaimer says that this does not make every logo in it CC0. Date of access: 2026-12-24.
 
 **The ten things with "icon" in the last column have no logo here.** What stands before their names is a neutral line icon for what the
-thing does, the same for any product of its kind, from [Lucide](https://lucide.dev) (ISC, in [`Icon.astro`](../components/Icon.astro)):
+thing does, the same for any product of its kind, from [Lucide](https://lucide.dev)
+(ISC; `server`, `database` and `panels-top-left` come from Feather, MIT; in [`Icon.astro`](../components/Icon.astro)):
 Go `server`, React `component`, Astro `panels-top-left`, PostgreSQL `database`, RabbitMQ `arrow-left-right`, Blender `box`,
 Docker `container`, Cloudflare `globe`, GitHub Actions `workflow`, Claude Code `square-terminal`.
 
