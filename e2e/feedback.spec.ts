@@ -20,9 +20,9 @@ const REPORT = 'kind=looks_wrong&app=viewer&floor=concourse&camera=12.5,3.2,-40,
 /** Stands in for Cloudflare: gives a token at once, and a new one after each reset. `check.mode` makes it fail. */
 const TURNSTILE = `
   window.check ??= { mode: 'pass', resets: 0, tokens: 0 };
-  check.go = () => setTimeout(() => {
-    if (check.mode === 'pass') check.options.callback('token-' + ++check.tokens);
-    if (check.mode === 'fail') check.options['error-callback']('300010');
+  check.go = (mode = check.mode) => setTimeout(() => {
+    if (mode === 'pass') check.options.callback('token-' + ++check.tokens);
+    if (mode === 'fail') check.options['error-callback']('300010');
   });
   window.turnstile = {
     render(box, options) { check.options = options; box.append('Turnstile'); check.go(); return 'widget-1'; },
