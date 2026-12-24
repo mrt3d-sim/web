@@ -45,7 +45,7 @@ const contacts = profileLinks(footer.profiles).filter((p) => p.name === 'github_
     }
     <TextSection id="contact" titleKey="about.contact">
       <ul>
-        <li><a href={PAGES.feedback[lang]}><T k="footer.page.feedback" /></a></li>
+        <li><a href={PAGES.feedback[lang]}><T k="feedback.title" /></a></li>
         {contacts.map((p) => <li><a href={p.href}><T k={p.labelKey} /></a></li>)}
       </ul>
     </TextSection>

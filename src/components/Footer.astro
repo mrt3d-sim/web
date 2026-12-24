@@ -8,6 +8,7 @@ import { profileGroups } from '../content/profiles';
 import { BUILT, PAGES } from '../i18n/addresses';
 import { t } from '../i18n/catalog';
 import type { Lang } from '../i18n/lang';
+import Icon from './Icon.astro';
 import T from './T.astro';
 
 const lang = Astro.currentLocale as Lang;
@@ -16,7 +17,9 @@ const groups = footer.groups
   .filter((g) => g.visible)
   .map((g) => ({ ...g, links: g.links.filter((l) => l.visible) }))
   .filter((g) => g.links.length > 0);
-const pages = BUILT.filter((key) => key !== 'home');
+/** A new page does not compile without its icon. The feedback page is in the band above. */
+const ICONS = { accessibility: 'person', about: 'info' } as const;
+const pages = BUILT.filter((key) => key !== 'home' && key !== 'feedback');
 const profiles = profileGroups(footer.profiles);
 const alt = t(lang, 'brand.logo.alt');
 ---
@@ -51,44 +54,45 @@ const alt = t(lang, 'brand.logo.alt');
         ))
       }
     </div>
-    {
-      pages.length > 0 && (
-        <ul class="pages" role="list" aria-label={t(lang, 'footer.pages')}>
-          {pages.map((key) => (
+    <div class="last">
+      {
+        profiles.length > 0 && (
+          <div class="profiles" role="group" aria-label={t(lang, 'footer.profiles')}>
+            {profiles.map((g) => (
+              <div>
+                <p class="whose" id={`profiles-${g.key}`}>
+                  <T k={g.titleKey} />
+                </p>
+                <ul role="list" aria-labelledby={`profiles-${g.key}`}>
+                  {g.links.map((p) => (
+                    <li>
+                      <a class="profile" href={p.href} rel="me noopener" aria-label={t(lang, p.labelKey)}>
+                        <svg width="20" height="20" viewBox={p.glyph.viewBox} fill="currentColor" aria-hidden="true">
+                          <path d={p.glyph.d} />
+                        </svg>
+                        <span>{p.network}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )
+      }
+      <ul class="pages" role="list" aria-label={t(lang, 'footer.pages')}>
+        {
+          pages.map((key) => (
             <li>
               <a href={PAGES[key][lang]}>
-                <T k={`footer.page.${key}`} />
+                <Icon name={ICONS[key]} size={20} />
+                <span><T k={`footer.page.${key}`} /></span>
               </a>
             </li>
-          ))}
-        </ul>
-      )
-    }
-    {
-      profiles.length > 0 && (
-        <div class="profiles" role="group" aria-label={t(lang, 'footer.profiles')}>
-          {profiles.map((g) => (
-            <div>
-              <p class="whose" id={`profiles-${g.key}`}>
-                <T k={g.titleKey} />
-              </p>
-              <ul role="list" aria-labelledby={`profiles-${g.key}`}>
-                {g.links.map((p) => (
-                  <li>
-                    <a class="profile" href={p.href} rel="me noopener" aria-label={t(lang, p.labelKey)}>
-                      <svg width="20" height="20" viewBox={p.glyph.viewBox} fill="currentColor" aria-hidden="true">
-                        <path d={p.glyph.d} />
-                      </svg>
-                      <span>{p.network}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      )
-    }
+          ))
+        }
+      </ul>
+    </div>
   </div>
 </footer>
 
@@ -119,27 +123,26 @@ const alt = t(lang, 'brand.logo.alt');
   .disclaimer-note {
     color: var(--text-muted);
   }
-  /* Rows of their own. The profiles have quiet labels: their "Proyek" is not the column of that name. */
-  .pages,
+  .last,
   .profiles {
     display: flex;
     flex-wrap: wrap;
-    grid-column: 1 / -1;
     gap: var(--space-4) var(--space-8);
+  }
+  /* The pages at the end, on the line of the profile links; where they do not fit, at the start of the next one. */
+  .last {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    align-items: end;
     padding-top: var(--space-5);
     border-top: var(--hairline) solid var(--grid);
   }
-  .pages {
-    row-gap: 0;
-    margin: 0;
-    padding: var(--space-5) 0 0;
-    list-style: none;
-  }
+  /* Quiet: this "Proyek" is not the column of that name. */
   .whose {
     margin: 0;
     color: var(--text-muted);
   }
-  .profiles ul {
+  .last ul {
     display: flex;
     gap: 0 var(--space-5);
     margin: 0;
@@ -147,7 +150,8 @@ const alt = t(lang, 'brand.logo.alt');
     list-style: none;
   }
   /* One colour, the text's, as each brand's rules allow; 44 px to touch. */
-  .profile {
+  .profile,
+  .pages a {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
@@ -155,7 +159,11 @@ const alt = t(lang, 'brand.logo.alt');
     color: var(--text);
     text-decoration: none;
   }
-  .profile:hover {
+  .last :global(svg) {
+    flex: none;
+  }
+  .profile:hover,
+  .pages a:hover {
     text-decoration: underline;
   }
   .columns {
@@ -174,8 +182,7 @@ const alt = t(lang, 'brand.logo.alt');
     padding: 0;
     list-style: none;
   }
-  .nav a,
-  .pages a {
+  .nav a {
     display: inline-flex;
     align-items: center;
     min-height: 32px;
@@ -188,18 +195,26 @@ const alt = t(lang, 'brand.logo.alt');
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     /* The two columns of the groups above; one link per row, so a missing profile leaves no gap. */
+    .last,
     .profiles {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-5);
+    }
+    .profiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .profiles ul {
       flex-direction: column;
     }
+    /* The same two, but never narrower than a word. */
+    .last .pages {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(min-content, 1fr));
+    }
   }
   @media (pointer: coarse), (width < 600px) {
-    .nav a,
-    .pages a {
+    .nav a {
       min-width: var(--target-min);
       min-height: var(--target-min);
     }

@@ -1,6 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Base from '../layouts/Base.astro';
+import { PAGES } from '../i18n/addresses';
 import { t } from '../i18n/catalog';
 import { LANGS } from '../i18n/lang';
 
@@ -16,6 +17,8 @@ import { LANGS } from '../i18n/lang';
       <h2>{t('en', 'notFound.title')}</h2>
       <p>{t('en', 'notFound.body')}</p>
       <a class="home" href={getRelativeLocaleUrl('en')}>{t('en', 'notFound.home')}</a>
+      {/* The band below speaks Indonesian only. */}
+      <a class="home" href={PAGES.feedback.en}>{t('en', 'feedback.title')}</a>
       <p class="disclaimer-note">{t('en', 'disclaimer.en')}</p>
     </div>
   </main>
@@ -26,6 +29,7 @@ import { LANGS } from '../i18n/lang';
     display: inline-flex;
     align-items: center;
     min-height: var(--target-min);
+    margin-right: var(--space-5);
   }
   .en {
     margin-top: var(--space-6);

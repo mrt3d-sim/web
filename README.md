@@ -20,7 +20,8 @@ the same state live.
 This repo is the front door: one page, in Bahasa Indonesia at `/` and in English at `/en/`. It says what the project is, how
 the parts fit together and where the station facts come from. It links to the viewer, the dashboard, the API docs and
 the content admin. The page is static: it has no server, calls no API and shows at once, without a splash screen. Beside it are a few smaller
-pages, linked in the footer. Feedback (`/masukan/`, `/en/feedback/`) is linked at the end of the page too, and is the only one that calls a service.
+pages. Two are linked in the footer. Feedback (`/masukan/`, `/en/feedback/`) is linked in a band above the footer of every other page, and is the
+only one that calls a service.
 
 All repos: [github.com/mrt3d-sim](https://github.com/mrt3d-sim).
 
@@ -78,7 +79,8 @@ languages (`hreflang`), `og:url`, `og:image`, `/sitemap.xml` and `/robots.txt` f
 a picture of the 3D view.
 
 **The footer** has the link groups of the bundle and, in a row of their own, the profiles in two groups: Proyek / Project (the GitHub
-organisation) and Pembuat / Author (GitHub, LinkedIn, Threads, Instagram). A profile that is not set is left out.
+organisation) and Pembuat / Author (GitHub, LinkedIn, Threads, Instagram). A profile that is not set is left out. The pages
+about accessibility and about the project stand at the end of that row.
 
 **Hosting.** CI publishes the image `ghcr.io/mrt3d-sim/web` from green `main`. It takes its domain from `BASE_DOMAIN` when the
 container starts; see "Hosting" in [SETUP.md](SETUP.md).
@@ -123,7 +125,7 @@ and the 3D view as text. Its choices stand in the same cookie, and it follows wh
 `/tentang/` and `/en/about/` say who built this and how, with sources, licences, known faults of the model and a list of changes.
 
 The look is direction B "Grafik" of the shared design: a white (or graphite) page without boxes, one grid with the title
-on the left and its content beside it, and a tinted ground only under the track-occupancy graph. On a desktop the title,
+on the left and its content beside it, and a tinted ground only under the track-occupancy graph and the band that asks for feedback. On a desktop the title,
 the clip and the whole graph are the first screen.
 
 ## Licence
