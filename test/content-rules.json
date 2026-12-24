@@ -1,5 +1,5 @@
 {
-  "about": "What the texts of the landing page may not say. cms refuses a document that breaks a rule and web refuses the bundle in its tests; each has a copy of this file and runs the cases. A rule judges one text in both languages. Change it here first.",
+  "about": "What the texts of `web` may not say. cms refuses a document that breaks a rule and web refuses the bundle in its tests; each has a copy of this file and runs the cases. A rule judges one text in both languages. Change it here first.",
   "rules": {
     "empty": {
       "about": "Both languages have a text that is not only white space."
@@ -47,7 +47,7 @@
       ]
     },
     "sign_in": {
-      "about": "The landing page has no sign-in (decision 251). No text begins with one of these, except the description of an app card, which always stands after its label. Whole words, any case, white space around the text left out.",
+      "about": "No page of web has a sign-in (decision 251). No text begins with one of these, except the description of an app card, which always stands after its label. Whole words, any case, white space around the text left out.",
       "words": [
         "masuk",
         "sign in"
@@ -93,7 +93,7 @@
     }
   },
   "rich_text": {
-    "about": "Formatted text (`RichText`) follows the same rules line by line: the words of a paragraph, heading, quote or list item, with all its pieces joined. The languages may differ in their lines, so each is judged alone; only placeholders compares the two, over the whole text. The address of a link is no text."
+    "about": "Formatted text (`RichText`) follows the same rules line by line: the words of a paragraph, heading, quote or list item, with all its pieces joined. The words of a link also count as a line of their own. The languages may differ in their lines, so each is judged alone; only placeholders compares the two, over the whole text. A language without a line is empty, and so is a link of white space. The address of a link is no text. Nobody fills in a placeholder on these pages: a visitor reads it as it stands."
   },
   "navbar_labels": {
     "about": "Characters of all visible navbar labels together, in each language.",
@@ -196,6 +196,26 @@
     {"id": "Buka localhost:4321", "en": "Open", "broken": []}
   ],
   "rich_text_cases": [
+    {
+      "id": [{"type": "paragraph", "text": [{"text": "Buka dulu "}, {"text": "Masuk", "href": "/", "bold": true}, {"text": " di sana"}]}],
+      "en": [{"type": "paragraph", "text": [{"text": "Open it first"}]}],
+      "broken": ["sign_in"]
+    },
+    {
+      "id": [{"type": "paragraph", "text": [{"text": "Satu"}, {"text": " ", "href": "/"}, {"text": "dua"}]}],
+      "en": [{"type": "paragraph", "text": [{"text": "One two"}]}],
+      "broken": ["empty"]
+    },
+    {
+      "id": [{"type": "paragraph", "text": [{"text": "Selang antar keberangkatan 5 menit"}]}],
+      "en": [{"type": "paragraph", "text": [{"text": "Headway 5 min"}]}],
+      "broken": []
+    },
+    {
+      "id": [{"type": "paragraph", "text": [{"text": "Satu"}]}],
+      "en": [],
+      "broken": ["empty"]
+    },
     {
       "id": [{"type": "paragraph", "text": [{"text": "Satu, "}, {"text": "dua", "bold": true}, {"text": "."}]}],
       "en": [{"type": "heading", "level": 1, "text": [{"text": "One"}]}, {"type": "list", "ordered": false, "items": [[{"text": "Two"}], [{"text": "Three"}]]}],

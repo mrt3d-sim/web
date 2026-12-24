@@ -249,7 +249,7 @@ export interface components {
             id: string;
             en: string;
         };
-        /** @description Everything the landing page takes from the cms. It carries no release number or date, so publishing unchanged content gives an identical file. */
+        /** @description Everything `web` takes from the cms. It carries no release number or date, so publishing unchanged content gives an identical file. */
         Bundle: {
             /** @enum {integer} */
             schema_version: 2;
@@ -281,6 +281,7 @@ export interface components {
         } | {
             href: components["schemas"]["LinkAddress"];
         };
+        /** @description An https address or a path on this site. `/` and `/#…` lead to the landing page in the language of the text. Every other path stays as it is, so an English text links to `/en/feedback/` and not to `/masukan/`. */
         LinkAddress: string;
         NavLink: {
             /** @description Unique in its list. */
@@ -322,15 +323,13 @@ export interface components {
             links: components["schemas"]["NavLink"][];
             visible: boolean;
         };
-        /** @description Texts of the pages beside the landing page. Optional: a page is here once its texts differ from the ones that `web` has itself, which are also the first draft in the admin. For a page that is not here, `web` shows its own. So either of the two can be deployed or rolled back first. */
+        /** @description Texts of the pages beside the landing page. Optional: a page is here once somebody has changed it in the admin. For a page that is not here, `web` shows its own texts (`src/content/pages.json` there); the admin has a copy of them as the first draft. */
         Pages: {
-            /** @description The page about the project. Its sections are `built`, `state`, `differences`, `sources` and `changes`. */
-            about?: components["schemas"]["Page"];
-            /** @description The page about accessibility. Its sections are `panel`, `works`, `missing`, `aim` and `report`. */
-            accessibility?: components["schemas"]["Page"];
+            about?: components["schemas"]["AboutPage"];
+            accessibility?: components["schemas"]["AccessibilityPage"];
         };
-        /** @description The texts of one page. `web` adds what it makes itself: the sources of the station facts, the contact and profile links, the accessibility form. */
-        Page: {
+        /** @description The page about the project, `/tentang/` and `/en/about/`. `web` adds the sources of the station facts to `sources`, and a section with the contact and profile links. In `changes`, a list item that begins with a day in bold (`24 Des 2026`) has that day in a column of its own. */
+        AboutPage: {
             /** @description The heading of the page. */
             title: components["schemas"]["LocalizedText"];
             /** @description The title in the tab of the browser and in search results. */
@@ -338,19 +337,38 @@ export interface components {
             /** @description The description in search results. */
             meta_description: components["schemas"]["LocalizedText"];
             intro: components["schemas"]["RichText"];
-            /** @description The sections of this page, each once, always in the same order. */
-            sections: components["schemas"]["PageSection"][];
+            /** @description In this order on the page. The key is also the anchor, such as `/tentang/#sources`. */
+            sections: {
+                built: components["schemas"]["PageSection"];
+                state: components["schemas"]["PageSection"];
+                differences: components["schemas"]["PageSection"];
+                sources: components["schemas"]["PageSection"];
+                changes: components["schemas"]["PageSection"];
+            };
+        };
+        /** @description The page about accessibility, `/aksesibilitas/` and `/en/accessibility/`. `web` adds the accessibility form to `panel`. */
+        AccessibilityPage: {
+            /** @description The heading of the page. */
+            title: components["schemas"]["LocalizedText"];
+            /** @description The title in the tab of the browser and in search results. */
+            meta_title: components["schemas"]["LocalizedText"];
+            /** @description The description in search results. */
+            meta_description: components["schemas"]["LocalizedText"];
+            intro: components["schemas"]["RichText"];
+            /** @description In this order on the page. The key is also the anchor, such as `/aksesibilitas/#panel`. */
+            sections: {
+                panel: components["schemas"]["PageSection"];
+                works: components["schemas"]["PageSection"];
+                missing: components["schemas"]["PageSection"];
+                aim: components["schemas"]["PageSection"];
+                report: components["schemas"]["PageSection"];
+            };
         };
         PageSection: {
-            /**
-             * @description Also the anchor of the section, such as `/tentang/#sources`.
-             * @enum {string}
-             */
-            key: "built" | "state" | "differences" | "sources" | "changes" | "panel" | "works" | "missing" | "aim" | "report";
             title: components["schemas"]["LocalizedText"];
             body: components["schemas"]["RichText"];
         };
-        /** @description Formatted text in both languages (NFR-09), which may differ in their blocks. A tree of plain pieces: no HTML, colours, fonts, sizes or pictures. */
+        /** @description Formatted text in both languages (NFR-09), which may differ in their blocks. A tree of plain pieces: no HTML, colours, fonts, sizes or pictures. The same text is always the same tree, and `cms` brings it into this form when it saves: neighbouring pieces differ in more than their text; no white space stands at the ends of a line; white space has `bold`, `italic` or `href` only where the words on both sides of it have it; two lists of one kind never follow each other. */
         RichText: {
             id: components["schemas"]["TextBlocks"];
             en: components["schemas"]["TextBlocks"];

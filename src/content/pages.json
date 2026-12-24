@@ -11,9 +11,8 @@
         {"type": "paragraph", "text": [{"text": "MRT3D Sim shows the underground MRT station Bundaran HI in Jakarta as a 3D model in the browser. The trains, passengers and faults on the screen are simulated. It is a concept built by one person, Dida Patria, and not a product of MRT Jakarta."}]}
       ]
     },
-    "sections": [
-      {
-        "key": "built",
+    "sections": {
+      "built": {
         "title": {"id": "Cara proyek ini dibuat", "en": "How it was built"},
         "body": {
           "id": [
@@ -28,8 +27,7 @@
           ]
         }
       },
-      {
-        "key": "state",
+      "state": {
         "title": {"id": "Stasiun di model ini", "en": "The station in the model"},
         "body": {
           "id": [
@@ -42,8 +40,7 @@
           ]
         }
       },
-      {
-        "key": "differences",
+      "differences": {
         "title": {"id": "Beda dengan aslinya", "en": "How it differs from the real one"},
         "body": {
           "id": [
@@ -80,8 +77,7 @@
           ]
         }
       },
-      {
-        "key": "sources",
+      "sources": {
         "title": {"id": "Sumber dan lisensi", "en": "Sources and licences"},
         "body": {
           "id": [
@@ -106,8 +102,7 @@
           ]
         }
       },
-      {
-        "key": "changes",
+      "changes": {
         "title": {"id": "Riwayat perubahan", "en": "Changes so far"},
         "body": {
           "id": [
@@ -140,7 +135,7 @@
           ]
         }
       }
-    ]
+    }
   },
   "accessibility": {
     "title": {"id": "Aksesibilitas", "en": "Accessibility"},
@@ -154,9 +149,8 @@
         {"type": "paragraph", "text": [{"text": "Everybody should be able to use MRT3D Sim: without a mouse, with large text or with a screen reader. This page says what works and what is still missing."}]}
       ]
     },
-    "sections": [
-      {
-        "key": "panel",
+    "sections": {
+      "panel": {
         "title": {"id": "Atur tampilannya", "en": "Set it your way"},
         "body": {
           "id": [
@@ -167,8 +161,7 @@
           ]
         }
       },
-      {
-        "key": "works",
+      "works": {
         "title": {"id": "Yang sudah bisa", "en": "What works today"},
         "body": {
           "id": [
@@ -197,8 +190,7 @@
           ]
         }
       },
-      {
-        "key": "missing",
+      "missing": {
         "title": {"id": "Yang masih kurang", "en": "What is still missing"},
         "body": {
           "id": [
@@ -225,8 +217,7 @@
           ]
         }
       },
-      {
-        "key": "aim",
+      "aim": {
         "title": {"id": "Sasarannya", "en": "The aim"},
         "body": {
           "id": [
@@ -239,8 +230,7 @@
           ]
         }
       },
-      {
-        "key": "report",
+      "report": {
         "title": {"id": "Laporkan masalah", "en": "Report a problem"},
         "body": {
           "id": [
@@ -259,6 +249,6 @@
           ]
         }
       }
-    ]
+    }
   }
 }

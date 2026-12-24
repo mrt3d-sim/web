@@ -167,7 +167,7 @@ it('formatted text is there word for word, with its links, and nothing else of i
   for (const key of ['about', 'accessibility'] as const) {
     for (const lang of LANGS) {
       const page = at(PAGES[key][lang]);
-      for (const { key: id, body } of pages[key].sections) {
+      for (const [id, { body }] of Object.entries(pages[key].sections)) {
         const section = page.slice(page.indexOf(`<section id="${id}"`), page.indexOf('</section>', page.indexOf(`<section id="${id}"`)));
         const shown = words(section);
         expect(linesOf(body[lang]).filter((line) => !shown.includes(line.trim())), `${key} ${id} ${lang}`).toEqual([]);

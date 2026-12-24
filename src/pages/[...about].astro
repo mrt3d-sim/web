@@ -23,9 +23,9 @@ const contacts = profileLinks(footer.profiles).filter((p) => p.name === 'github_
       <RichText blocks={intro[lang]} under={1} />
     </div>
     {
-      sections.map((section) => (
-        <TextSection id={section.key} title={section.title}>
-          {section.key === 'sources' && (
+      (['built', 'state', 'differences', 'sources', 'changes'] as const).map((id) => (
+        <TextSection id={id} title={sections[id].title}>
+          {id === 'sources' && (
             <ul class="facts">
               <li>
                 <T k="about.sources.facts" />{' '}
@@ -33,7 +33,7 @@ const contacts = profileLinks(footer.profiles).filter((p) => p.name === 'github_
               </li>
             </ul>
           )}
-          <RichText blocks={section.body[lang]} />
+          <RichText blocks={sections[id].body[lang]} />
         </TextSection>
       ))
     }

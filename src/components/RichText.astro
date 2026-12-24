@@ -1,6 +1,6 @@
 ---
 import { linkOnSite } from '../config/links';
-import type { TextBlock, TextSpan } from '../content/content';
+import { inLinks, type TextBlock, type TextSpan } from '../content/content';
 import { PAGES } from '../i18n/addresses';
 import type { Lang } from '../i18n/lang';
 
@@ -13,15 +13,8 @@ interface Props {
 const { blocks, under = 2 } = Astro.props;
 const home = PAGES.home[Astro.currentLocale as Lang];
 
-/** Neighbours with the same address are one link. */
-const inLinks = (line: TextSpan[]) =>
-  line.reduce<{ href: string | undefined; spans: TextSpan[] }[]>((runs, span) => {
-    const last = runs.at(-1);
-    if (last?.href === span.href && last) last.spans.push(span);
-    else runs.push({ href: span.href, spans: [span] });
-    return runs;
-  }, []);
-
+/** `24 Des 2026` in bold at the start of an item; the list of changes has a column for it. */
+const isDated = ([first]: TextSpan[]) => first?.bold && /^\d{1,2} \p{L}+ \d{4}$/u.test(first.text);
 const first = blocks.findIndex((b) => b.type === 'heading' && b.level === 1);
 /** The second level counts only below one of the first: a heading never leaves out a step. */
 const headingTag = (level: 1 | 2, at: number) => `h${under + (level === 2 && first >= 0 && first < at ? 2 : 1)}` as 'h2' | 'h3' | 'h4';
@@ -43,7 +36,7 @@ const headingTag = (level: 1 | 2, at: number) => `h${under + (level === 2 && fir
     }
     if (block.type === 'list') {
       const Tag = block.ordered ? 'ol' : 'ul';
-      return <Tag>{block.items.map((item) => <li class:list={{ dated: item[0]?.bold }}>{words(item)}</li>)}</Tag>;
+      return <Tag>{block.items.map((item) => <li class:list={{ dated: isDated(item) }}>{words(item)}</li>)}</Tag>;
     }
     return block.type === 'quote' ? <blockquote>{words(block.text)}</blockquote> : <p>{words(block.text)}</p>;
   })

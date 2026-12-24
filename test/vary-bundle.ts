@@ -6,7 +6,7 @@ import type { components } from '../src/content/schema';
 import rules from './content-rules.json' with { type: 'json' };
 
 type Bundle = components['schemas']['Bundle'];
-type Page = components['schemas']['Page'];
+type AboutPage = components['schemas']['AboutPage'];
 type TextBlock = components['schemas']['TextBlock'];
 
 const FILE = new URL('../src/content/bundle.json', import.meta.url);
@@ -36,7 +36,7 @@ const everything = (word: string, href: string): TextBlock[] => [
   { type: 'list', ordered: true, items: [[{ text: word, href, bold: true, italic: true }, { text: ' 3', href }, { text: ' 4', href: '/#facts' }], [{ text: `${word} 5` }]] },
   { type: 'list', ordered: false, items: [[{ text: '1 Jan 2027', bold: true }, { text: ` ${word} 6.` }]] },
 ];
-const about = own.about as Page;
+const about = own.about as AboutPage;
 const body = { id: everything('Kata uji', '/masukan/'), en: everything('Test word', 'https://jakartamrt.co.id/api/v1') };
 // One page only: the other keeps the texts of `web`.
 bundle.pages = {
@@ -45,7 +45,7 @@ bundle.pages = {
     title: { id: 'Halaman uji', en: 'Test page' },
     meta_title: { id: 'Judul halaman uji', en: 'Title of the test page' },
     intro: body,
-    sections: about.sections.map((section) => ({ ...section, title: { id: `Bagian ${section.key}`, en: `Part ${section.key}` }, body })),
+    sections: Object.fromEntries(Object.keys(about.sections).map((key) => [key, { title: { id: `Bagian ${key}`, en: `Part ${key}` }, body }])) as AboutPage['sections'],
   },
 };
 

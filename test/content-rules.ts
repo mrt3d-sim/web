@@ -1,4 +1,4 @@
-import type { TextBlock } from '../src/content/content';
+import { inLinks, type TextBlock, type TextSpan } from '../src/content/content';
 import { LANGS, type Lang } from '../src/i18n/lang';
 import shared from './content-rules.json' with { type: 'json' };
 
@@ -50,14 +50,16 @@ export function broken(pair: Pair, part?: Part): RuleName[] {
   return RULES.filter((rule) => applies(rule, part) && BREAKS[rule](pair));
 }
 
+const linesIn = (blocks: TextBlock[]) => blocks.flatMap((block) => (block.type === 'list' ? block.items : [block.text]));
+const words = (spans: TextSpan[]) => spans.map((span) => span.text).join('');
 /** The words of each paragraph, heading, quote and list item. */
-export const linesOf = (blocks: TextBlock[]): string[] =>
-  blocks.flatMap((block) => (block.type === 'list' ? block.items : [block.text])).map((line) => line.map((span) => span.text).join(''));
+export const linesOf = (blocks: TextBlock[]): string[] => linesIn(blocks).map(words);
+const linkWords = (blocks: TextBlock[]) => linesIn(blocks).flatMap((line) => inLinks(line).filter((run) => run.href !== undefined).map((run) => words(run.spans)));
 
-/** The rules a formatted text breaks: each line for itself, only the placeholders over the whole text. */
+/** The rules a formatted text breaks: each line and each link for itself, only the placeholders over the whole text. */
 export function brokenRich(text: Record<Lang, TextBlock[]>): RuleName[] {
   const whole = { id: linesOf(text.id).join(' '), en: linesOf(text.en).join(' ') };
-  const found = new Set(LANGS.flatMap((lang) => linesOf(text[lang]).flatMap((line) => broken({ id: 'x', en: 'x', [lang]: line }))));
+  const found = new Set(LANGS.flatMap((lang) => [...linesOf(text[lang]), ...linkWords(text[lang])].flatMap((line) => broken({ id: 'x', en: 'x', [lang]: line }))));
   found.delete('placeholders');
   for (const rule of broken(whole)) if (rule === 'placeholders' || rule === 'empty') found.add(rule);
   return [...found];

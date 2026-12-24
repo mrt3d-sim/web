@@ -44,11 +44,11 @@ const hrefs = (blocks: TextBlock[]) => blocks.flatMap((block) => (block.type ===
 
 describe('texts of the other pages', () => {
   // Of the release and our own, which come back as soon as a release is without them.
-  it.each([['shown', pages], ['our own', own as typeof pages]] as const)('have every section once, in order, and links that lead somewhere: %s', (_, { about, accessibility }) => {
-    expect(about.sections.map((s) => s.key)).toEqual(['built', 'state', 'differences', 'sources', 'changes']);
-    expect(accessibility.sections.map((s) => s.key)).toEqual(['panel', 'works', 'missing', 'aim', 'report']);
+  it.each([['shown', pages], ['our own', own as typeof pages]] as const)('have every section and links that lead somewhere: %s', (_, { about, accessibility }) => {
+    expect(Object.keys(about.sections).sort()).toEqual(['built', 'changes', 'differences', 'sources', 'state']);
+    expect(Object.keys(accessibility.sections).sort()).toEqual(['aim', 'missing', 'panel', 'report', 'works']);
     for (const lang of LANGS) {
-      for (const text of [about, accessibility].flatMap((page) => [page.intro, ...page.sections.map((s) => s.body)])) {
+      for (const text of [about, accessibility].flatMap((page) => [page.intro, ...Object.values(page.sections).map((s) => s.body)])) {
         for (const href of hrefs(text[lang])) expect(linkOnSite(href, PAGES.home[lang])).toMatch(ADDRESS);
       }
     }
@@ -57,11 +57,10 @@ describe('texts of the other pages', () => {
   // Ours only: what the release says is up to who publishes it.
   it('of our own agree with the site: the way to report a problem, the name of the text view, no link to the private repo, at most ten changes', () => {
     const { about, accessibility } = own as typeof pages;
-    const body = (page: typeof about, key: string) => page.sections.find((s) => s.key === key)!.body;
     for (const lang of LANGS) {
-      expect(hrefs(body(accessibility, 'report')[lang])).toEqual([`${PAGES.feedback[lang]}?kind=bug&app=other`, DISCUSSIONS]);
-      expect(JSON.stringify(body(accessibility, 'works')[lang])).toContain(`“${t(lang, 'a11y.view')}”`);
-      const [changes] = body(about, 'changes')[lang];
+      expect(hrefs(accessibility.sections.report.body[lang])).toEqual([`${PAGES.feedback[lang]}?kind=bug&app=other`, DISCUSSIONS]);
+      expect(JSON.stringify(accessibility.sections.works.body[lang])).toContain(`“${t(lang, 'a11y.view')}”`);
+      const [changes] = about.sections.changes.body[lang];
       expect(changes!.type === 'list' && changes!.items.length).toBeLessThanOrEqual(10);
     }
     expect(JSON.stringify(own)).not.toMatch(/mrt3d-sim\/platform|mailto:|[\w.+-]+@[\w-]+\.\w/);
