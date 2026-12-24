@@ -49,7 +49,11 @@ for (const key of BUILT.filter((page) => page !== 'home')) {
       test(`axe finds no WCAG A/AA violations on ${address}: ${cookie}`, async ({ page }) => {
         await setPrefs(page, `${cookie}&lang=${lang}`);
         await page.goto(address);
-        const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+        // The accessibility page promises 7:1 with high contrast.
+        const { violations } = await new AxeBuilder({ page })
+          .options({ rules: { 'color-contrast-enhanced': { enabled: cookie.includes('contrast=more') } } })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
         expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
       });
     }
