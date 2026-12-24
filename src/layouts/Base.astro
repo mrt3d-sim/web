@@ -56,6 +56,7 @@ const LOCALES = { id: 'id_ID', en: 'en_GB' };
         .header-toggle,
         .lang-button,
         [data-menu='theme'],
+        .a11y,
         [data-menu='lang'] [aria-checked='true'] {
           display: none !important;
         }
@@ -86,19 +87,25 @@ const LOCALES = { id: 'id_ID', en: 'en_GB' };
       </style>
     </noscript>
     <script is:inline>
-      if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
-        document.documentElement.classList.add('motion');
-      }
       // One choice of theme and language for all apps (decision 580): a parameter of the address (once, then it leaves the
       // address bar; other parameters stay), else the cookie, else the own copy of the theme. Unknown values are ignored.
+      // The accessibility choices (decision 635) stand in the same cookie only; one that is not there is as the device says.
       (() => {
         const d = document.documentElement;
         const q = new URLSearchParams(location.search);
         const known = { theme: ['light', 'dark', 'system'], lang: ['id', 'en'] };
+        const a11y = { text: ['large', 'larger'], contrast: ['more'], motion: ['less'], links: ['underline'], focus: ['strong'], view: ['text'] };
+        const device = { contrast: '(prefers-contrast: more)', motion: '(prefers-reduced-motion: reduce)' };
+        // What was chosen on this page, for a browser that keeps no cookie.
+        const here = new URLSearchParams();
+        if ('IntersectionObserver' in window) d.classList.add('motion');
         const shared = () => new URLSearchParams(/(?:^|; )mrt3d_prefs=([^;]*)/.exec(document.cookie)?.[1]);
         window.sharePref = (name, value) => {
           const prefs = shared();
-          prefs.set(name, value);
+          for (const p of [prefs, here]) {
+            if (value) p.set(name, value);
+            else p.delete(name);
+          }
           document.cookie =
             `mrt3d_prefs=${prefs}; path=/; max-age=31536000; samesite=lax` +
             (location.hostname.includes('.') ? `; domain=${location.hostname}` : '') +
@@ -140,6 +147,13 @@ const LOCALES = { id: 'id_ID', en: 'en_GB' };
           }
           if (theme === 'light' || theme === 'dark') d.dataset.theme = theme;
           else delete d.dataset.theme;
+          const prefs = document.cookie.includes('mrt3d_prefs=') ? shared() : here;
+          for (const name in a11y) {
+            const value = device[name] && matchMedia(device[name]).matches ? a11y[name][0] : prefs.get(name);
+            if (a11y[name].includes(value)) d.dataset[name] = value;
+            else delete d.dataset[name];
+          }
+          if (d.dataset.motion) d.classList.remove('motion');
         };
         takePrefs(back);
         if (q.has('theme') || q.has('lang')) history.replaceState(history.state, '', without(location.pathname, 'theme', 'lang'));

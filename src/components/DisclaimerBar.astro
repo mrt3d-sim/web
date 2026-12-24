@@ -26,7 +26,7 @@ const lang = Astro.currentLocale as Lang;
     background: var(--disclaimer-bg);
     color: var(--disclaimer-text);
     font-size: var(--text-ui);
-    line-height: 20px;
+    line-height: 1.25rem;
     font-weight: 500;
     white-space: nowrap;
   }
@@ -36,9 +36,16 @@ const lang = Astro.currentLocale as Lang;
       gap: var(--space-1);
       padding-inline: var(--space-3);
       font-size: var(--text-xs);
-      line-height: 16px;
+      line-height: 1rem;
       font-stretch: 75%;
     }
+  }
+  /* Larger text may wrap at any width. */
+  :global(:root[data-text]) .disclaimer {
+    height: auto;
+    min-height: 32px;
+    padding-block: var(--space-1);
+    white-space: normal;
   }
   /* Decision 151: below the 360 px floor the line may wrap to two, in the same condensed cut. */
   @media (width < 360px) {

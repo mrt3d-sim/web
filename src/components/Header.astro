@@ -7,6 +7,7 @@ import { navbar } from '../content/content';
 import { GITHUB } from '../content/profiles';
 import { t } from '../i18n/catalog';
 import type { Lang } from '../i18n/lang';
+import AccessibilityForm from './AccessibilityForm.astro';
 import Icon from './Icon.astro';
 import PrefMenu from './PrefMenu.astro';
 import T from './T.astro';
@@ -55,6 +56,18 @@ const alt = t(lang, 'brand.logo.alt');
         }
         <PrefMenu pref="lang" />
         <PrefMenu pref="theme" />
+        <div class="menu-root a11y">
+          <button type="button" class="header-control a11y-button" aria-expanded="false" aria-controls="menu-a11y">
+            <Icon name="person" size={18} />
+            <span class="tool-label"><T k="a11y.title" /></span>
+            <Icon name="chevron" class="menu-chevron" />
+            <span class="tip" aria-hidden="true"><T k="a11y.title" /></span>
+          </button>
+          <div class="menu a11y-menu" id="menu-a11y" data-open="false" role="group" aria-labelledby="a11y-title">
+            <h2 id="a11y-title"><T k="a11y.title" /></h2>
+            <AccessibilityForm />
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -79,7 +92,7 @@ const alt = t(lang, 'brand.logo.alt');
     background: var(--page);
     border-bottom: var(--hairline) solid var(--grid);
     font-size: var(--text-ui);
-    line-height: 20px;
+    line-height: 1.25rem;
   }
   .brand {
     display: flex;
@@ -124,8 +137,8 @@ const alt = t(lang, 'brand.logo.alt');
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
-    height: 36px;
     min-width: 36px;
+    min-height: 36px;
     padding: 0 var(--space-2);
     border: var(--hairline) solid transparent;
     border-radius: var(--radius-control);
@@ -148,8 +161,8 @@ const alt = t(lang, 'brand.logo.alt');
     border-color: var(--grid);
     background: var(--surface);
   }
-  .lang-button,
-  .theme-button {
+  .header-control,
+  .menu-root {
     position: relative;
   }
   .tip {
@@ -162,7 +175,7 @@ const alt = t(lang, 'brand.logo.alt');
     background: var(--text);
     color: var(--page);
     font-size: var(--text-xs);
-    line-height: 16px;
+    line-height: 1rem;
     font-weight: 500;
     white-space: nowrap;
     pointer-events: none;
@@ -201,6 +214,7 @@ const alt = t(lang, 'brand.logo.alt');
     display: none;
   }
   .menu-chevron {
+    flex: none;
     color: var(--text-muted);
     transition: transform var(--dur-fast) var(--ease-standard);
   }
@@ -217,8 +231,8 @@ const alt = t(lang, 'brand.logo.alt');
   }
   .menu {
     position: absolute;
-    top: calc(100% + 6px);
-    right: var(--gutter);
+    top: calc(100% + 14px);
+    right: 0;
     min-width: 220px;
     padding: 6px;
     border: var(--hairline) solid var(--grid);
@@ -227,9 +241,18 @@ const alt = t(lang, 'brand.logo.alt');
     box-shadow: var(--shadow-pop);
     animation: menu-in var(--dur-base) var(--ease-enter);
   }
-  [data-menu='lang'] .menu {
-    /* Right edge under its own trigger: past the 36 px theme button and the gap. */
-    right: calc(var(--gutter) + 36px + var(--space-2));
+  .a11y-menu {
+    width: 20rem;
+    /* room for the header above and the disclaimer bar below */
+    max-height: calc(100dvh - 6.875rem);
+    overflow: auto;
+    padding: var(--space-3) var(--space-4) var(--space-2);
+  }
+  .a11y-menu h2 {
+    margin-bottom: var(--space-2);
+    font-size: var(--text-md);
+    line-height: 1.5rem;
+    letter-spacing: 0;
   }
   .menu[data-open='false'] {
     display: none;
@@ -273,7 +296,7 @@ const alt = t(lang, 'brand.logo.alt');
     border-top: var(--hairline) solid var(--grid);
     color: var(--text-muted);
     font-size: var(--text-xs);
-    line-height: 16px;
+    line-height: 1rem;
   }
 
   .panel-hint {
@@ -282,7 +305,7 @@ const alt = t(lang, 'brand.logo.alt');
     border-bottom: var(--hairline) solid var(--grid);
     color: var(--text-muted);
     font-size: var(--text-sm);
-    line-height: 18px;
+    line-height: 1.125rem;
   }
   .panel-hint a {
     /* 44 px touch target without growing the line */
@@ -317,9 +340,8 @@ const alt = t(lang, 'brand.logo.alt');
     .brand {
       min-width: var(--target-min);
       min-height: var(--target-min);
-    }
-    [data-menu='lang'] .menu {
-      right: calc(var(--gutter) + var(--target-min) + var(--space-2));
+      /* 44 px in the 52 px header leave no room for the strong ring around it. */
+      --focus-offset: -1px;
     }
   }
   /* Narrower, the row would leave the Indonesian labels less than 25 % to grow. */
@@ -334,9 +356,8 @@ const alt = t(lang, 'brand.logo.alt');
       position: absolute;
       top: calc(100% + 6px);
       right: var(--space-2);
-      width: min(300px, calc(100vw - 2 * var(--space-2)));
-      /* room for the header above and the 32 px disclaimer bar below */
-      max-height: calc(100dvh - 110px);
+      width: min(18.75rem, calc(100vw - 2 * var(--space-2)));
+      max-height: calc(100dvh - 6.875rem);
       overflow: auto;
       padding: var(--space-2);
       flex-direction: column;
@@ -352,6 +373,7 @@ const alt = t(lang, 'brand.logo.alt');
     .header-tools .header-control {
       width: 100%;
       justify-content: flex-start;
+      white-space: normal;
     }
     .app-nav {
       flex-direction: column;
@@ -375,6 +397,8 @@ const alt = t(lang, 'brand.logo.alt');
     }
     .header-tools .menu {
       position: static;
+      width: auto;
+      max-height: none;
       margin-top: var(--space-1);
       box-shadow: none;
     }
