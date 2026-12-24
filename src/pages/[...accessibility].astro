@@ -25,7 +25,8 @@ const lang = Astro.currentLocale as Lang;
       <AccessibilityForm />
     </TextSection>
     <TextSection id="works" titleKey="accessibility.works">
-      <ul>{keysOf('accessibility.works.').map((key) => <li><T k={key} /></li>)}</ul>
+      <p><T k="accessibility.where" /></p>
+      <ul>{keysOf('accessibility.works.').map((key) => <li><T k={key} params={{ view: t(lang, 'a11y.view') }} /></li>)}</ul>
     </TextSection>
     <TextSection id="missing" titleKey="accessibility.missing">
       <ul>{keysOf('accessibility.missing.').map((key) => <li><T k={key} /></li>)}</ul>
@@ -35,7 +36,7 @@ const lang = Astro.currentLocale as Lang;
       <p><T k="accessibility.aim.checked" /></p>
     </TextSection>
     <TextSection id="report" titleKey="accessibility.report">
-      <p><T k="accessibility.report.body" /></p>
+      <p><T k="accessibility.report.body" /> <T k="accessibility.report.how" /></p>
       <ul>
         <li><a href={`${PAGES.feedback[lang]}?kind=bug&app=other`}><T k="accessibility.report.form" /></a></li>
         <li><a href={DISCUSSIONS}><T k="accessibility.report.github" /></a></li>
