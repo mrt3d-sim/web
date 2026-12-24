@@ -5,6 +5,7 @@ import logoLight from '../assets/brand/logo-light.png';
 import { isLocal, linkAttrs, readLinks, RUN_GUIDE, SOURCE } from '../config/links';
 import { navbar } from '../content/content';
 import { GITHUB } from '../content/profiles';
+import { PAGES } from '../i18n/addresses';
 import { t } from '../i18n/catalog';
 import type { Lang } from '../i18n/lang';
 import AccessibilityForm from './AccessibilityForm.astro';
@@ -66,6 +67,7 @@ const alt = t(lang, 'brand.logo.alt');
           <div class="menu a11y-menu" id="menu-a11y" data-open="false" role="group" aria-labelledby="a11y-title">
             <h2 id="a11y-title"><T k="a11y.title" /></h2>
             <AccessibilityForm />
+            <a class="a11y-more" href={PAGES.accessibility[lang]}><T k="a11y.more" /></a>
           </div>
         </div>
       </div>
@@ -253,6 +255,12 @@ const alt = t(lang, 'brand.logo.alt');
     font-size: var(--text-md);
     line-height: 1.5rem;
     letter-spacing: 0;
+  }
+  .a11y-more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: var(--text-ui);
   }
   .menu[data-open='false'] {
     display: none;
