@@ -1,0 +1,108 @@
+---
+import T from '../components/T.astro';
+import TextSection from '../components/TextSection.astro';
+import { SOURCE } from '../config/links';
+import { footer } from '../content/content';
+import { profileLinks } from '../content/profiles';
+import { formatAccessed, STATION } from '../data/station-facts';
+import { PAGES, staticPaths } from '../i18n/addresses';
+import { keysOf, t } from '../i18n/catalog';
+import type { Lang } from '../i18n/lang';
+import Base from '../layouts/Base.astro';
+
+export const getStaticPaths = () => staticPaths('about');
+
+const lang = Astro.currentLocale as Lang;
+const CHANGES = 'about.changes.';
+const contacts = profileLinks(footer.profiles).filter((p) => p.name === 'github_org' || p.name === 'linkedin');
+---
+
+<Base title={t(lang, 'about.meta.title')} description={t(lang, 'about.meta.description')}>
+  <main id="main" class="section" tabindex="-1">
+    <div>
+      <h1><T k="footer.page.about" /></h1>
+      <p><T k="about.intro" /></p>
+    </div>
+    <TextSection id="built" titleKey="about.built">
+      <p><T k="how.body" /> <a href={`${PAGES.home[lang]}#architecture`}><T k="about.built.architecture" /></a>.</p>
+      <p><T k="about.built.ai" /></p>
+    </TextSection>
+    <TextSection id="state" titleKey="about.state">
+      <p><T k="about.state.body" /></p>
+      <p><a href="https://money.kompas.com/read/2026/02/18/170755026/ada-proyek-jalur-transit-pintu-masuk-mrt-bundaran-hi-bank-jakarta-ditutup"><T k="about.state.source" /></a></p>
+    </TextSection>
+    <TextSection id="differences" titleKey="about.differences">
+      <p><T k="about.faults" /></p>
+      <ul>{keysOf('about.faults.').map((key) => <li><T k={key} /></li>)}</ul>
+      <p><T k="about.choices" /></p>
+      <ul>{keysOf('about.choices.').map((key) => <li><T k={key} /></li>)}</ul>
+    </TextSection>
+    <TextSection id="sources" titleKey="about.sources">
+      <ul>
+        <li>
+          <T k="about.sources.facts" />{' '}
+          {STATION.sources.map((s, i) => <>{i > 0 && ', '}<a href={s.url}><T text={s.label} /></a></>)}.
+        </li>
+        <li><T k="about.sources.streets" /> <a href="https://www.openstreetmap.org/copyright" lang="en"><T k="map.credit" /></a>.</li>
+        <li><T k="about.sources.models" /></li>
+        <li><T k="about.sources.licences" /> <a href={SOURCE}><T k="about.sources.repos" /></a>.</li>
+        <li><T k="about.sources.fonts" /></li>
+        <li><T k="about.sources.icons" /></li>
+        <li><T k="about.sources.names" /></li>
+      </ul>
+    </TextSection>
+    <TextSection id="changes" titleKey="about.changes">
+      <dl>
+        {
+          keysOf(CHANGES).map((key) => (
+            <>
+              <dt>{formatAccessed(key.slice(CHANGES.length), lang)}</dt>
+              <dd>
+                <T k={key} />
+              </dd>
+            </>
+          ))
+        }
+      </dl>
+    </TextSection>
+    <TextSection id="contact" titleKey="about.contact">
+      <ul>
+        <li><a href={PAGES.feedback[lang]}><T k="footer.page.feedback" /></a></li>
+        {contacts.map((p) => <li><a href={p.href}><T k={p.labelKey} /></a></li>)}
+      </ul>
+    </TextSection>
+  </main>
+</Base>
+
+<style>
+  main {
+    display: grid;
+    align-content: start;
+    gap: var(--space-7);
+  }
+  /* A name moves to the next line as a whole. */
+  li a {
+    display: inline-block;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--space-2) var(--space-5);
+    max-width: 60ch;
+    margin: 0;
+  }
+  dt {
+    color: var(--text-muted);
+  }
+  dd {
+    margin: 0;
+  }
+  @media (width < 600px) {
+    dl {
+      display: block;
+    }
+    dd {
+      margin-bottom: var(--space-3);
+    }
+  }
+</style>
