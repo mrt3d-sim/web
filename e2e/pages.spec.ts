@@ -15,6 +15,8 @@ for (const key of BUILT) {
         await setPrefs(page, `text=${text}&lang=${lang}`);
         await page.goto(PAGES[key][lang]);
         await page.addStyleTag({ content: SPACED });
+        // The lists that a reader can open are the widest part of the diagram.
+        await page.evaluate(() => { for (const list of document.querySelectorAll('details')) list.open = true; });
         for (const width of [320, 340, 360, 390, 430, 443, 600, 618]) {
           await page.setViewportSize({ width, height: 800 });
           expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width} px, text=${text}`).toBe(0);
