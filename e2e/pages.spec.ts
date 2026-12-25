@@ -6,6 +6,26 @@ import { t } from '../src/i18n/catalog';
 import { LANGS } from '../src/i18n/lang';
 import { openTools, prefs, setPrefs } from './helpers';
 
+// WCAG 1.4.12: what a reader's own style sheet may ask for.
+const SPACED = '* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; line-height: 1.5 !important } p { margin-bottom: 2em !important }';
+for (const key of BUILT) {
+  for (const lang of LANGS) {
+    test(`${PAGES[key][lang]}: with wider spacing of letters, words and lines it does not scroll sideways`, async ({ page }) => {
+      for (const text of ['', 'larger']) {
+        await setPrefs(page, `text=${text}&lang=${lang}`);
+        await page.goto(PAGES[key][lang]);
+        await page.addStyleTag({ content: SPACED });
+        // The lists that a reader can open are the widest part of the diagram.
+        await page.evaluate(() => { for (const list of document.querySelectorAll('details')) list.open = true; });
+        for (const width of [320, 340, 360, 390, 430, 443, 600, 618]) {
+          await page.setViewportSize({ width, height: 800 });
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width} px, text=${text}`).toBe(0);
+        }
+      }
+    });
+  }
+}
+
 // What every page of text beside the landing page has to keep.
 for (const key of BUILT.filter((page) => page !== 'home')) {
   for (const lang of LANGS) {

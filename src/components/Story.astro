@@ -260,7 +260,8 @@ const daylight = [
     align-items: baseline;
     gap: 0 var(--space-3);
     margin: var(--space-1) 0 var(--space-6);
-    font-size: clamp(2.75rem, 1.6rem + 4.6vw, 5.5rem);
+    /* Its eight figures in one line at 320 px too, with the largest text and wider spacing. */
+    font-size: min(clamp(2.75rem, 1.6rem + 4.6vw, 5.5rem), 15.5vw);
     line-height: 1;
     font-weight: 500;
     letter-spacing: -0.03em;

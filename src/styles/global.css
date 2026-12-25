@@ -8,13 +8,8 @@ html {
   --measure: 47ch;
   /* 1200 px of content, for the sections and the full-width bars alike */
   --gutter: max(var(--space-5), calc((100% - 1200px) / 2));
-  /* sticky 52 px header + air; the 32 px disclaimer bar is pinned at the bottom */
+  /* sticky 52 px header + air; the disclaimer bar is pinned at the bottom, with two or three lines when the text is larger or spaced wider */
   scroll-padding-top: 68px;
-  scroll-padding-bottom: 48px;
-}
-
-/* Larger text takes the bar to two or three lines, and a control with the focus stays above it. */
-html[data-text] {
   scroll-padding-bottom: calc(3rem + 24px);
 }
 
