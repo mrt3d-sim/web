@@ -12,7 +12,8 @@ const lang = Astro.currentLocale as Lang;
 </div>
 
 <style>
-  /* Decision 142: one line, 32 px down to 360 px; never truncates.
+  /* Decision 142: one line, 32 px down to 360 px; never truncates. It wraps below that (decision 151), with larger text and with
+     wider spacing of letters and words.
      Sticks to the bottom of the viewport (decision 131); last in the page flow, so it never covers the footer. */
   .disclaimer {
     position: sticky;
@@ -21,14 +22,13 @@ const lang = Astro.currentLocale as Lang;
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    height: 32px;
-    padding: 0 var(--gutter);
+    min-height: 32px;
+    padding: var(--space-1) var(--gutter);
     background: var(--disclaimer-bg);
     color: var(--disclaimer-text);
     font-size: var(--text-ui);
     line-height: 1.25rem;
     font-weight: 500;
-    white-space: nowrap;
   }
   /* Narrow screens take the condensed cut of Archivo instead of wrapping. */
   @media (width < 600px) {
@@ -38,22 +38,6 @@ const lang = Astro.currentLocale as Lang;
       font-size: var(--text-xs);
       line-height: 1rem;
       font-stretch: 75%;
-    }
-  }
-  /* Larger text may wrap at any width. */
-  :global(:root[data-text]) .disclaimer {
-    height: auto;
-    min-height: 32px;
-    padding-block: var(--space-1);
-    white-space: normal;
-  }
-  /* Decision 151: below the 360 px floor the line may wrap to two, in the same condensed cut. */
-  @media (width < 360px) {
-    .disclaimer {
-      height: auto;
-      min-height: 32px;
-      padding-block: var(--space-1);
-      white-space: normal;
     }
   }
   .disclaimer :global(.disclaimer-icon) {

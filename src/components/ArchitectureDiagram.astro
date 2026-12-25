@@ -528,7 +528,8 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
   @media (600px <= width < 1200px) {
     .body {
       display: grid;
-      grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+      /* The diagram gives way to the longest word of the list. */
+      grid-template-columns: minmax(0, 400px) minmax(min-content, 1fr);
       gap: var(--space-6);
       align-items: start;
     }
