@@ -8,9 +8,14 @@ html {
   --measure: 47ch;
   /* 1200 px of content, for the sections and the full-width bars alike */
   --gutter: max(var(--space-5), calc((100% - 1200px) / 2));
-  /* sticky 52 px header + air; the disclaimer bar is pinned at the bottom, with two or three lines when the text is larger or spaced wider */
+  /* sticky 52 px header + air; the disclaimer bar is pinned at the bottom. Not in rem: WebKit counts one with the normal size of the text here. */
   scroll-padding-top: 68px;
-  scroll-padding-bottom: calc(3rem + 24px);
+  scroll-padding-bottom: 72px;
+}
+
+/* The bar has up to three lines of larger text or wider letters, 87 px. */
+:root:is([data-text], [data-read]) {
+  scroll-padding-bottom: 112px;
 }
 
 *,
@@ -191,6 +196,11 @@ main.section li + li {
   padding-block: 10px;
   color: var(--accent);
   cursor: pointer;
+}
+
+/* As long as the paragraphs of a11y.css. */
+:root[data-read='easy'] .more > summary {
+  max-width: 39em;
 }
 
 .num {

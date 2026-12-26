@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { SOURCE } from '../src/config/links';
 import { navbar } from '../src/content/content';
 import { t } from '../src/i18n/catalog';
+import { WORDS } from '../src/scripts/a11y.js';
 import { HOME, openTools, pick, prefs, setPrefs } from './helpers';
 
 const LIGHT = 'rgb(255, 255, 255)';
@@ -25,14 +26,16 @@ test('language menu: flag only on the trigger, named and tooltipped; flag and en
   }
 });
 
-// Decision 156: language then theme; language a 36 px framed square with a 20 × 14 flag, theme a ghost; app-drawn tooltips.
+// Decisions 156, 788: language, theme, accessibility; language a 36 px framed square with a 20 × 14 flag, the others ghosts; app-drawn tooltips.
 test('header controls: order, style and app-drawn tooltips', async ({ page }) => {
   await page.goto('/');
   const lang = page.locator('.lang-button');
   const theme = page.locator('.theme-button');
-  const [l, th] = [(await lang.boundingBox())!, (await theme.boundingBox())!];
+  const a11y = page.locator('.a11y-button');
+  const [l, th, a] = [(await lang.boundingBox())!, (await theme.boundingBox())!, (await a11y.boundingBox())!];
   expect(l.x + l.width).toBeLessThanOrEqual(th.x);
-  expect([l.width, l.height, th.width, th.height]).toEqual([36, 36, 36, 36]);
+  expect(th.x + th.width).toBeLessThanOrEqual(a.x);
+  expect([l.width, l.height, th.width, th.height, a.width, a.height]).toEqual([36, 36, 36, 36, 36, 36]);
   const flag = (await lang.locator('svg.flag:visible').boundingBox())!;
   expect([flag.width, flag.height]).toEqual([20, 14]);
   const style = await page.evaluate(() => {
@@ -40,14 +43,14 @@ test('header controls: order, style and app-drawn tooltips', async ({ page }) =>
     probe.style.cssText = 'border: 1px solid var(--grid); background: var(--surface)';
     document.body.append(probe);
     const want = getComputedStyle(probe);
-    const [lang, theme] = ['.lang-button', '.theme-button'].map((s) => getComputedStyle(document.querySelector(s)!));
+    const [lang, theme, a11y] = ['.lang-button', '.theme-button', '.a11y-button'].map((s) => getComputedStyle(document.querySelector(s)!));
     return {
-      lang: [lang.borderTopWidth, lang.borderTopColor === want.borderTopColor, lang.backgroundColor === want.backgroundColor],
-      theme: [theme.borderTopColor, theme.backgroundColor],
+      lang: [lang!.borderTopWidth, lang!.borderTopColor === want.borderTopColor, lang!.backgroundColor === want.backgroundColor],
+      ghosts: [theme, a11y].flatMap((button) => [button!.borderTopColor, button!.backgroundColor]),
     };
   });
-  expect(style).toEqual({ lang: ['1px', true, true], theme: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'] });
-  for (const button of [lang, theme]) await expect(button).not.toHaveAttribute('title');
+  expect(style).toEqual({ lang: ['1px', true, true], ghosts: Array(4).fill('rgba(0, 0, 0, 0)') });
+  for (const button of [lang, theme, a11y]) await expect(button).not.toHaveAttribute('title');
   await expect(lang.locator('.tip')).toBeHidden();
   await lang.focus();
   await expect(lang.locator('.tip')).toBeVisible();
@@ -57,6 +60,8 @@ test('header controls: order, style and app-drawn tooltips', async ({ page }) =>
   await expect(theme.locator('.tip')).toHaveText('Tema: Ikuti sistem', { useInnerText: true });
   await theme.click();
   await expect(theme.locator('.tip')).toBeHidden();
+  await a11y.hover();
+  await expect(a11y.locator('.tip')).toHaveText(WORDS.id.title!, { useInnerText: true });
 });
 
 test('header controls are 44 px below 600 px, without tooltips in the panel', async ({ page }) => {
@@ -78,7 +83,8 @@ for (const width of [1440, 1080, 390, 360, 320]) {
     const link = page.locator('header').getByRole('link', { name: t('id', 'footer.profile.github_org') });
     await expect(link).toBeInViewport({ ratio: 1 });
     await expect(link).toHaveAttribute('href', SOURCE);
-    await expect(link).toHaveText('GitHub');
+    // Its word gives way to the accessibility button on a narrow phone.
+    await expect(link.getByText('GitHub')).toBeVisible({ visible: width >= 380 });
     await pick(page, 'lang', 'English');
     await expect(link).toHaveCount(0);
     await expect(page.locator('header').getByRole('link', { name: t('en', 'footer.profile.github_org') })).toBeVisible();
@@ -212,6 +218,27 @@ for (const [theme, os, ground, cookie] of [
   });
 }
 
+for (const width of [390, 320]) {
+  test(`at ${width} px the accessibility button stands in the header itself, before the menu button: 44 px, beside its neighbours, in both languages`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 640 });
+    for (const lang of ['id', 'en'] as const) {
+      for (const choices of ['', 'text=larger&read=easy']) {
+        await setPrefs(page, choices);
+        await page.goto(HOME[lang]);
+        const row = [page.locator('.brand'), page.locator('.github'), page.getByRole('button', { name: WORDS[lang].title }), page.locator('.header-toggle')];
+        let end = 0;
+        for (const one of row) {
+          await expect(one).toBeInViewport({ ratio: 1 });
+          const box = (await one.boundingBox())!;
+          expect(box.x, `${lang} ${choices}`).toBeGreaterThanOrEqual(end);
+          expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+          end = box.x + box.width;
+        }
+      }
+    }
+  });
+}
+
 for (const width of [390, 1079]) test.describe(`menu button at ${width} px`, () => {
   test.use({ viewport: { width, height: 844 } });
 
@@ -221,6 +248,8 @@ for (const width of [390, 1079]) test.describe(`menu button at ${width} px`, () 
     const tools = page.locator('.header-tools');
     await expect(tools).toBeHidden();
     await openTools(page);
+    // The panel stands before its button in the page, as on a desktop.
+    await expect(tools.getByRole('link').first()).toBeFocused();
     await expect(page.locator('.theme-button')).toHaveText('Tema: Ikuti sistem', { useInnerText: true });
     await expect(page.locator('.theme-button .control-label')).toHaveCSS('clip-path', 'none');
     await expect(page.locator('.lang-button')).toHaveText('Bahasa: Bahasa Indonesia', { useInnerText: true });
@@ -232,6 +261,11 @@ for (const width of [390, 1079]) test.describe(`menu button at ${width} px`, () 
     await page.keyboard.press('Escape');
     await expect(tools).toBeHidden();
     await expect(toggle).toBeFocused();
+    await toggle.click();
+    await page.locator('.theme-button').focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.a11y-button')).toBeFocused();
+    await expect(tools).toBeHidden();
   });
 
   test('language and theme can be changed from the panel', async ({ page }) => {

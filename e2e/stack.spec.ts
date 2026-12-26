@@ -4,7 +4,9 @@ import { expect, type Page, test } from '@playwright/test';
 import { STACK } from '../src/data/stack';
 import { t } from '../src/i18n/catalog';
 import { LANGS, type Lang } from '../src/i18n/lang';
-import { HOME, openTools, setPrefs } from './helpers';
+import { WORDS } from '../src/scripts/a11y.js';
+import { HOME, openPanel, panel, setPrefs } from './helpers';
+import { fakeVoice, listen } from './voice';
 
 const WIDTHS = [320, 360, 390, 600, 768, 900, 1080, 1280, 1440];
 const LINKS = STACK.flatMap((s) => ('href' in s ? [s] : []));
@@ -85,9 +87,8 @@ async function expectStill(page: Page, lang: Lang = 'id'): Promise<void> {
 
 test('less motion chosen in the panel stops it at once, and the items stand in rows at every width and size of text', async ({ page }) => {
   await page.goto('/');
-  await openTools(page);
-  await page.locator('.a11y-button').click();
-  await page.getByRole('checkbox', { name: t('id', 'a11y.motion') }).check();
+  await openPanel(page);
+  await panel(page).getByRole('switch', { name: WORDS.id.motion }).check();
   await expectStill(page);
   for (const lang of LANGS) {
     for (const text of ['', 'larger']) {
@@ -180,6 +181,30 @@ for (const [width, text] of [[320, 'larger'], [390, ''], [1280, '']] as const) {
     await expect.poll(motion).toEqual(['running']);
   });
 }
+
+test('"Bacakan" stops the row too, and what it reads is in view', async ({ page }) => {
+  await fakeVoice(page, { waits: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  // Nothing else is read.
+  await page.locator('main').evaluate((main) => main.replaceChildren(main.querySelector('.stack')!));
+  const { lists, motion } = band(page);
+  const finish = () => page.evaluate(() => window.finish());
+  await listen(page);
+  // The title.
+  await finish();
+  for (const { key } of STACK) {
+    const item = lists.first().getByRole('listitem').filter({ hasText: t('id', `stack.${key}`) });
+    for (const part of await item.locator('p').all()) {
+      await expect(part, key).toHaveAttribute('data-spoken');
+      await expect(part, key).toBeInViewport({ ratio: 1 });
+      expect(await motion(), key).toEqual([]);
+      await finish();
+    }
+  }
+  await page.mouse.move(0, 0);
+  await expect.poll(motion).toEqual(['running']);
+});
 
 test.describe('with a finger', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });

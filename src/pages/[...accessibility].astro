@@ -1,5 +1,4 @@
 ---
-import AccessibilityForm from '../components/AccessibilityForm.astro';
 import RichText from '../components/RichText.astro';
 import T from '../components/T.astro';
 import TextSection from '../components/TextSection.astro';
@@ -27,7 +26,7 @@ const { title, meta_title, meta_description, intro, sections } = pages.accessibi
           {id === 'panel' && (
             <>
               <noscript><p><T k="accessibility.panel.noscript" /></p></noscript>
-              <AccessibilityForm />
+              <div class="a11y-panel" />
             </>
           )}
         </TextSection>
@@ -46,7 +45,7 @@ const { title, meta_title, meta_description, intro, sections } = pages.accessibi
   main h1 {
     font-size: min(var(--text-display), 14vw);
   }
-  main :global(.a11y-form) {
+  .a11y-panel {
     max-width: 24rem;
     padding: var(--space-4);
     border: var(--hairline) solid var(--border-control);

@@ -16,9 +16,11 @@ import { LANGS } from '../i18n/lang';
     <div class="en" lang="en">
       <h2>{t('en', 'notFound.title')}</h2>
       <p>{t('en', 'notFound.body')}</p>
-      <a class="home" href={getRelativeLocaleUrl('en')}>{t('en', 'notFound.home')}</a>
-      {/* The band below speaks Indonesian only. */}
-      <a class="home" href={PAGES.feedback.en}>{t('en', 'feedback.title')}</a>
+      <div class="ways">
+        <a class="home" href={getRelativeLocaleUrl('en')}>{t('en', 'notFound.home')}</a>
+        {/* The band below speaks Indonesian only. */}
+        <a class="home" href={PAGES.feedback.en}>{t('en', 'feedback.title')}</a>
+      </div>
       <p class="disclaimer-note">{t('en', 'disclaimer.en')}</p>
     </div>
   </main>
@@ -29,7 +31,11 @@ import { LANGS } from '../i18n/lang';
     display: inline-flex;
     align-items: center;
     min-height: var(--target-min);
-    margin-right: var(--space-5);
+  }
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-5);
   }
   .en {
     margin-top: var(--space-6);

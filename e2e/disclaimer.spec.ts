@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { DISCLAIMER_EN, DISCLAIMER_ID, HOME, openTools, VIEWPORTS } from './helpers';
+import { DISCLAIMER_EN, DISCLAIMER_ID, HOME, openPanel, openTools, panel, VIEWPORTS } from './helpers';
 
 for (const viewport of VIEWPORTS) {
   for (const lang of ['id', 'en'] as const) {
@@ -60,6 +60,10 @@ for (const viewport of VIEWPORTS) {
           expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
           await page.keyboard.press('Escape');
         }
+        await openPanel(page);
+        await expect(panel(page, lang)).toBeInViewport({ ratio: 1 });
+        const box = (await panel(page, lang).boundingBox())!;
+        expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         expect(overflow).toBeLessThanOrEqual(0);
       });

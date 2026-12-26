@@ -100,7 +100,7 @@ pnpm lint && pnpm check && pnpm test
 pnpm build               # static output in dist/
 pnpm test:dist           # guard the build: no fetch/WebSocket/backend outside the feedback page, assets served locally; local and hosted mode
 pnpm e2e                 # Playwright; previews dist/ on :4331 (PW_MOCK_PORT=<port> to change it)
-pnpm sync:upstream       # copy design tokens and logos from the sibling repos
+pnpm sync:upstream       # copy design tokens, the accessibility panel and logos from the sibling repos
 pnpm sync:upstream:check # fail when a copy differs from its source (runs in CI)
 pnpm gen:types           # generate the bundle type from ../platform/contracts/cms (CI fails on drift)
 pnpm content:pull        # fetch the latest release from CMS_URL by hand; --preview fetches the drafts, never commit those
@@ -118,8 +118,10 @@ goes into the cookie `mrt3d_prefs`, which all apps of the domain read and write,
 the theme comes from a copy in `localStorage`. A small script in the head applies it before the first paint. Pictures and
 clips load only for the active theme.
 
-The accessibility panel in the header offers larger text, high contrast, less motion, underlined links, a strong focus ring
-and the 3D view as text. Its choices stand in the same cookie, and it follows what the device already asks for.
+The accessibility panel in the header reads the page aloud with a voice of the browser. It also offers larger text, wider spacing
+("Mudah dibaca" / "Easier to read"), high contrast, less motion, underlined links, a strong focus ring and the 3D view as text. Its
+choices stand in the same cookie, and it follows what the device already asks for. All five apps have the same panel:
+`src/scripts/a11y.js` and `src/styles/a11y.css` are synced copies too.
 `/aksesibilitas/` and `/en/accessibility/` say what works and what is still missing.
 
 `/tentang/` and `/en/about/` say who built this and how, with sources, licences, known faults of the model and a list of changes.

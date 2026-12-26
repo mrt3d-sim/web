@@ -4,6 +4,7 @@ import { STACK } from '../src/data/stack';
 import { STATION } from '../src/data/station-facts';
 import { messages, t, type MessageKey } from '../src/i18n/catalog';
 import { LANGS } from '../src/i18n/lang';
+import { WORDS } from '../src/scripts/a11y.js';
 import { DISCLAIMER_EN, DISCLAIMER_ID, HOME, pick, prefs, setPrefs, VIEWPORTS } from './helpers';
 
 const DISCLAIMER = { id: DISCLAIMER_ID, en: DISCLAIMER_EN };
@@ -138,6 +139,7 @@ test('every text comes from the bundle or the catalogs: what both pages say is t
   const both = [...new Set(await texts(page))].filter((text) => id.has(text));
   const pairs = [
     ...Object.entries(messages.id).map(([key, text]) => [text, t('en', key as MessageKey)]),
+    ...Object.entries(WORDS.id).map(([key, text]) => [text, WORDS.en[key]]),
     ...[...navbar, ...app_links, ...footer.groups.flatMap((g) => g.links)].map((l) => [l.label.id, l.label.en]),
     ...footer.groups.map((g) => [g.title.id, g.title.en]),
     ...STATION.groups.flatMap((g) => [g.title, ...g.facts.flatMap((f) => [f.label, f.value])]).map((p) => [p.id, p.en]),

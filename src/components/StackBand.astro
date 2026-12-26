@@ -185,15 +185,15 @@ import T from './T.astro';
           animation-play-state: paused;
         }
       }
-      /* For the keyboard it stands at its start, with the link that has the focus in the middle. */
-      .window:has(:focus-visible) {
+      /* For the keyboard and for "Bacakan" it stands at its start, with the link that has the focus, or what is read, in the middle. */
+      .window:has(:focus-visible, [data-spoken]) {
         overflow: hidden;
         scroll-snap-type: x mandatory;
         .track {
           animation: none;
         }
       }
-      li:has(:focus-visible) {
+      li:has(:focus-visible, [data-spoken]) {
         scroll-snap-align: center;
       }
       /* The space after the last one is part of the copy, so half the track is one round. */
