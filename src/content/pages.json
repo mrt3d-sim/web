@@ -46,7 +46,7 @@
           "id": [
             {"type": "paragraph", "text": [{"text": "Pada 24 Desember 2026 model ini dibandingkan dengan peta dan foto publik. Sejak itu banyak yang sudah diperbaiki. Ini kesalahan terbesar yang masih ada."}]},
             {"type": "list", "ordered": false, "items": [
-              [{"text": "Musala dan pos kesehatan hanya berupa pintu dengan tanda, tanpa ruangan di baliknya. Jumlah gerbang tiket, jarak antarpilar, dan letak toko serta lift ke peron adalah perkiraan dari foto dan denah publik. Tangga dari peron kira-kira 4 sampai 5 meter lebih panjang dari aslinya, karena jarak antarlantai di model 8 meter."}],
+              [{"text": "Musala dan pos kesehatan hanya berupa pintu dengan tanda, tanpa ruangan di baliknya. Jumlah gerbang tiket, jarak antarpilar, dan letak toko serta lift ke peron adalah perkiraan dari peta, foto, dan denah publik. Tangga dari peron kira-kira 3 sampai 5 meter lebih panjang daripada di peta publik. Tangga dan eskalator di bagian selatan peron berada 7 sampai 11 meter lebih ke selatan daripada di peta itu."}],
               [{"text": "Di Pintu masuk B, tangga dan eskalatornya lurus, padahal yang asli berbalik arah di tengah. Di pintu masuk lain, tangga ke jalan sedikit lebih panjang dari aslinya."}]
             ]},
             {"type": "paragraph", "text": [{"text": "Yang ini sengaja berbeda:"}]},
@@ -60,7 +60,7 @@
           "en": [
             {"type": "paragraph", "text": [{"text": "On 24 December 2026 the model was compared with public maps and photos. Much has been fixed since then. These are the largest mistakes that remain."}]},
             {"type": "list", "ordered": false, "items": [
-              [{"text": "The prayer room and the health post are only doors with a sign, without rooms behind them. The number of ticket gates, the distance between the columns and the places of the shops and of the lift to the platform are estimates from public photos and plans. The stairs from the platform are about 4 to 5 metres longer than the real ones, because the floors of the model are 8 metres apart."}],
+              [{"text": "The prayer room and the health post are only doors with a sign, without rooms behind them. The number of ticket gates, the distance between the columns and the places of the shops and of the lift to the platform are estimates from public maps, photos and plans. The stairs from the platform are about 3 to 5 metres longer than on the public map. The stair and the escalator in the south part of the platform stand 7 to 11 metres farther south than on that map."}],
               [{"text": "At Entrance B the stair and the escalator run in one straight line, but the real ones turn back half way. At the other entrances the stairs to the street are a little longer than the real ones."}]
             ]},
             {"type": "paragraph", "text": [{"text": "These differ on purpose:"}]},
@@ -78,7 +78,7 @@
         "body": {
           "id": [
             {"type": "list", "ordered": false, "items": [
-              [{"text": "Jalan, gedung, dan pohon di sekitar stasiun, serta letak pintu masuk dan lift dari jalan, berasal dari OpenStreetMap, dengan lisensi ODbL: "}, {"text": "© OpenStreetMap contributors", "href": "https://www.openstreetmap.org/copyright"}, {"text": "."}],
+              [{"text": "Jalan, gedung, dan pohon di sekitar stasiun, serta letak pintu masuk dan lift dari jalan, berasal dari OpenStreetMap. Panjang lantai tiket, serta letak tangga, eskalator, dan lift di antara lantai tiket dan peron, juga didasarkan pada peta itu. Lisensinya ODbL: "}, {"text": "© OpenStreetMap contributors", "href": "https://www.openstreetmap.org/copyright"}, {"text": "."}],
               [{"text": "Stasiunnya dibuat dengan skrip Blender, dan jalan di sekitarnya dengan kode tampilan 3D, dengan foto publik sebagai acuan. Beberapa benda, seperti bangku dan mesin tiket, dan figur orang dibuat dengan AI (Tripo3D) menurut ketentuan layanannya."}],
               [{"text": "Kode: MIT. Dokumen, gambar, dan model 3D buatan proyek ini: CC BY 4.0. "}, {"text": "Repositorinya di GitHub", "href": "https://github.com/mrt3d-sim"}, {"text": "."}],
               [{"text": "Huruf Archivo dan Sometype Mono: SIL Open Font License 1.1."}],
@@ -88,7 +88,7 @@
           ],
           "en": [
             {"type": "list", "ordered": false, "items": [
-              [{"text": "The streets, buildings and trees around the station, and the places of the entrances and of the lifts from the street, are from OpenStreetMap, under the ODbL: "}, {"text": "© OpenStreetMap contributors", "href": "https://www.openstreetmap.org/copyright"}, {"text": "."}],
+              [{"text": "The streets, buildings and trees around the station, and the places of the entrances and of the lifts from the street, are from OpenStreetMap. The length of the ticket hall, and the places of the stairs, escalators and lift between it and the platform, are based on that map too. Its licence is the ODbL: "}, {"text": "© OpenStreetMap contributors", "href": "https://www.openstreetmap.org/copyright"}, {"text": "."}],
               [{"text": "The station is made by Blender scripts, and the streets by the code of the 3D view, with public photos as a guide. Some objects, such as the benches and the ticket machines, and the figures of people were made with AI (Tripo3D) under its terms of use."}],
               [{"text": "Code: MIT. Docs, pictures and the 3D models of this project: CC BY 4.0. "}, {"text": "The repositories on GitHub", "href": "https://github.com/mrt3d-sim"}, {"text": "."}],
               [{"text": "The fonts Archivo and Sometype Mono: SIL Open Font License 1.1."}],
@@ -103,7 +103,7 @@
         "body": {
           "id": [
             {"type": "list", "ordered": false, "items": [
-              [{"text": "26 Des 2026", "bold": true}, {"text": " Bagian dalam stasiun dibuat ulang mengikuti foto dan denah publik: lantai tiket dan peron kini kira-kira sepanjang aslinya, dengan pilar, langit-langit lengkung, dan loket di tengah deretan gerbang tiket. Tangga utara dan lift ke peron dipindahkan. Rambu kini menunjukkan arah ke kedua lift menuju jalan. Kamera berhenti sebelum menembus dinding, menu tampilan muat di jendela kecil, dan garis putih di sudut ruangan hilang."}],
+              [{"text": "26 Des 2026", "bold": true}, {"text": " Bagian dalam stasiun dibuat ulang mengikuti peta, foto, dan denah publik: lantai tiket dan peron kini kira-kira sepanjang aslinya, dengan pilar, langit-langit lengkung, dan loket di tengah setiap deretan gerbang tiket. Tangga utara dan lift ke peron dipindahkan. Rambu kini menunjukkan arah ke kedua lift menuju jalan. Kamera berhenti sebelum menembus dinding saat diputar dengan tombol, menu tampilan muat di jendela kecil, dan garis putih di sudut ruangan hilang."}],
               [{"text": "25 Des 2026", "bold": true}, {"text": " Pintu masuk B, E, dan F serta kedua lift dari jalan dipindahkan mengikuti peta publik, dan Pintu masuk B kini selebar aslinya. Di Pintu masuk A, eskalator dan tangganya tidak lagi tertukar. Satu tangga dari peron kini naik ke arah yang benar. Mobil dan bus lewat di jalan. Halaman utama kini menampilkan teknologi yang dipakai. Formulir masukan dan bagian bawah setiap halaman dibuat ulang."}],
               [{"text": "24 Des 2026", "bold": true}, {"text": " Jalan di sekitar stasiun untuk semua pengunjung. Jalur bus, halte, gedung, dan atap pintu masuk kini mengikuti peta dan foto publik. Pintu masuk A, C, dan D dipindahkan mengikuti peta publik. Panel aksesibilitas, halaman masukan, sinematik bundaran, dan halaman ini."}],
               [{"text": "23 Des 2026", "bold": true}, {"text": " Pemilih lantai, dan alamat sendiri untuk halaman utama berbahasa Inggris. Timur dan barat stasiun, yang tertukar, diperbaiki."}],
@@ -117,7 +117,7 @@
           ],
           "en": [
             {"type": "list", "ordered": false, "items": [
-              [{"text": "26 Dec 2026", "bold": true}, {"text": " The inside of the station was rebuilt after public photos and plans: the hall and the platform are now about as long as the real ones, with columns, vaulted ceilings and a ticket office in the middle of each row of ticket gates. The north stair and the lift to the platform moved. Signs now lead to both lifts to the street. The camera stops before it goes through a wall, the views menu fits into small windows, and the white lines in the corners of rooms are gone."}],
+              [{"text": "26 Dec 2026", "bold": true}, {"text": " The inside of the station was rebuilt after public maps, photos and plans: the ticket hall and the platform are now about as long as the real ones, with columns, vaulted ceilings and a ticket office in the middle of each row of ticket gates. The north stair and the lift to the platform moved. Signs now lead to both lifts to the street. The camera stops before it goes through a wall when you turn it with the buttons, the views menu fits into small windows, and the white lines in the corners of rooms are gone."}],
               [{"text": "25 Dec 2026", "bold": true}, {"text": " Entrances B, E and F and both lifts from the street moved, following the public map, and Entrance B is now as wide as the real one. At Entrance A the escalator and the stair are no longer swapped. One of the stairs from the platform now goes up the right way. Cars and buses drive in the streets. The home page now shows what this is built with. The feedback form and the bottom of every page were redone."}],
               [{"text": "24 Dec 2026", "bold": true}, {"text": " The streets around the station for everybody. The bus lanes, the bus station, the buildings and the roofs of the entrances now follow public maps and photos. Entrances A, C and D moved, following the public map. An accessibility panel, a feedback page, a cinematic shot of the roundabout and this page."}],
               [{"text": "23 Dec 2026", "bold": true}, {"text": " Floor switch, and an address of its own for the home page in English. East and west of the station, which were swapped, were put right."}],
