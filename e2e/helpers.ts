@@ -1,4 +1,6 @@
 import { expect, type Page } from '@playwright/test';
+import type { Lang } from '../src/i18n/lang';
+import { WORDS } from '../src/scripts/a11y.js';
 
 export const DISCLAIMER_EN = 'Concept/demo — not an official MRT Jakarta product; data simulated.';
 export const DISCLAIMER_ID = 'Konsep/demo — bukan produk resmi MRT Jakarta; data disimulasikan.';
@@ -18,6 +20,10 @@ export async function openTools(page: Page): Promise<void> {
   const toggle = page.locator('.header-toggle');
   if ((await toggle.isVisible()) && (await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
 }
+
+/** The accessibility panel under its button, which stands in the header itself; the accessibility page has it once more, open. */
+export const panel = (page: Page, lang: Lang = 'id') => page.getByRole('dialog', { name: WORDS[lang].title });
+export const openPanel = (page: Page) => page.locator('.a11y-button').click();
 
 /** What stands in the cookie of all apps (decision 580); `null` without one. */
 export async function prefs(page: Page): Promise<Record<string, string> | null> {

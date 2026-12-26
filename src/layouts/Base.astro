@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { alternates, pageAt, PAGES } from '../i18n/addresses';
 import { t } from '../i18n/catalog';
 import type { Lang } from '../i18n/lang';
+import { CHOICES } from '../scripts/a11y.js';
 import FeedbackCall from '../components/FeedbackCall.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -57,8 +58,8 @@ const LOCALES = { id: 'id_ID', en: 'en_GB' };
         .header-toggle,
         .lang-button,
         [data-menu='theme'],
-        .a11y,
-        .a11y-form,
+        .a11y-root,
+        .a11y-panel,
         [data-menu='lang'] [aria-checked='true'] {
           display: none !important;
         }
@@ -88,7 +89,7 @@ const LOCALES = { id: 'id_ID', en: 'en_GB' };
         }
       </style>
     </noscript>
-    <script is:inline>
+    <script is:inline define:vars={{ CHOICES }}>
       // One choice of theme and language for all apps (decision 580): a parameter of the address (once, then it leaves the
       // address bar; other parameters stay), else the cookie, else the own copy of the theme. Unknown values are ignored.
       // The accessibility choices (decision 635) stand in the same cookie only; one that is not there is as the device says.
@@ -96,12 +97,23 @@ const LOCALES = { id: 'id_ID', en: 'en_GB' };
         const d = document.documentElement;
         const q = new URLSearchParams(location.search);
         const known = { theme: ['light', 'dark', 'system'], lang: ['id', 'en'] };
-        const a11y = { text: ['large', 'larger'], contrast: ['more'], motion: ['less'], links: ['underline'], focus: ['strong'], view: ['text'] };
-        const device = { contrast: '(prefers-contrast: more)', motion: '(prefers-reduced-motion: reduce)' };
+        const device = { contrast: matchMedia('(prefers-contrast: more)'), motion: matchMedia('(prefers-reduced-motion: reduce)') };
         // What was chosen on this page, for a browser that keeps no cookie.
         const here = new URLSearchParams();
         if ('IntersectionObserver' in window) d.classList.add('motion');
         const shared = () => new URLSearchParams(/(?:^|; )mrt3d_prefs=([^;]*)/.exec(document.cookie)?.[1]);
+        // The cookie as this page knows it: what else stands there was chosen in another tab or app.
+        let seen = String(shared());
+        const mark = () => {
+          const prefs = document.cookie.includes('mrt3d_prefs=') ? shared() : here;
+          for (const name in CHOICES) {
+            const value = device[name]?.matches ? CHOICES[name][0] : prefs.get(name);
+            if (CHOICES[name].includes(value)) d.dataset[name] = value;
+            else delete d.dataset[name];
+          }
+          if (d.dataset.motion) d.classList.remove('motion');
+        };
+        for (const asks of Object.values(device)) asks.addEventListener('change', mark);
         window.sharePref = (name, value) => {
           const prefs = shared();
           for (const p of [prefs, here]) {
@@ -112,6 +124,8 @@ const LOCALES = { id: 'id_ID', en: 'en_GB' };
             `mrt3d_prefs=${prefs}; path=/; max-age=31536000; samesite=lax` +
             (location.hostname.includes('.') ? `; domain=${location.hostname}` : '') +
             (location.protocol === 'https:' ? '; secure' : '');
+          seen = String(shared());
+          mark();
         };
         const valid = (name, value) => (known[name].includes(value) ? value : undefined);
         const choice = (name) => valid(name, q.get(name)) ?? valid(name, shared().get(name));
@@ -136,8 +150,11 @@ const LOCALES = { id: 'id_ID', en: 'en_GB' };
         }
 
         window.takePrefs = (back) => {
+          const now = String(shared());
+          back ||= now !== seen;
+          seen = now;
           // The links to the apps carry the last choice, also where the page has another language: after Back, on `/` by a link inside
-          // the site, and on the 404 page, which speaks both. `/en/` opened by its address speaks for itself.
+          // the site, and on the 404 page, which speaks both. `/en/` opened by its address speaks for itself until somebody chooses.
           if (back || d.lang === 'id') d.dataset.lang = choice('lang') ?? d.lang;
           let theme = choice('theme');
           try {
@@ -149,13 +166,7 @@ const LOCALES = { id: 'id_ID', en: 'en_GB' };
           }
           if (theme === 'light' || theme === 'dark') d.dataset.theme = theme;
           else delete d.dataset.theme;
-          const prefs = document.cookie.includes('mrt3d_prefs=') ? shared() : here;
-          for (const name in a11y) {
-            const value = device[name] && matchMedia(device[name]).matches ? a11y[name][0] : prefs.get(name);
-            if (a11y[name].includes(value)) d.dataset[name] = value;
-            else delete d.dataset[name];
-          }
-          if (d.dataset.motion) d.classList.remove('motion');
+          mark();
         };
         takePrefs(back);
         if (q.has('theme') || q.has('lang')) history.replaceState(history.state, '', without(location.pathname, 'theme', 'lang'));

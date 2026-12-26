@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const FILES = [
-  ...['tokens.css', 'a11y.css'].map((name) => ({ from: resolve(root, '../platform/design', name), to: resolve(root, 'src/styles', name) })),
+  ...['styles/tokens.css', 'styles/a11y.css', 'scripts/a11y.js'].map((copy) => ({ from: resolve(root, '../platform/design', basename(copy)), to: resolve(root, 'src', copy) })),
   ...['logo-light.png', 'logo-light.provenance.json', 'logo-dark.png', 'logo-dark.provenance.json'].map((name) => ({
     from: resolve(root, '../assets/dist/brand', name),
     to: resolve(root, 'src/assets/brand', name),

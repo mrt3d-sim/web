@@ -8,7 +8,7 @@ import { GITHUB } from '../content/profiles';
 import { PAGES } from '../i18n/addresses';
 import { t } from '../i18n/catalog';
 import type { Lang } from '../i18n/lang';
-import AccessibilityForm from './AccessibilityForm.astro';
+import { WORDS } from '../scripts/a11y.js';
 import Icon from './Icon.astro';
 import PrefMenu from './PrefMenu.astro';
 import T from './T.astro';
@@ -31,11 +31,6 @@ const alt = t(lang, 'brand.logo.alt');
         <svg width="18" height="18" viewBox={GITHUB.viewBox} fill="currentColor" aria-hidden="true"><path d={GITHUB.d} /></svg>
         <span>GitHub</span>
       </a>
-      <button type="button" class="header-control header-toggle" aria-expanded="false" aria-controls="header-tools">
-        <span class="sr-only"><T k="header.menu" /></span>
-        <Icon name="menu" size={20} class="icon-open" />
-        <Icon name="close" size={20} class="icon-close" />
-      </button>
       <div class="header-tools" id="header-tools" data-open="false">
         <nav class="app-nav" aria-label={t(lang, 'links.title')}>
           {
@@ -57,20 +52,20 @@ const alt = t(lang, 'brand.logo.alt');
         }
         <PrefMenu pref="lang" />
         <PrefMenu pref="theme" />
-        <div class="menu-root a11y">
-          <button type="button" class="header-control a11y-button" aria-expanded="false" aria-controls="menu-a11y">
-            <Icon name="person" size={18} />
-            <span class="tool-label"><T k="a11y.title" /></span>
-            <Icon name="chevron" class="menu-chevron" />
-            <span class="tip" aria-hidden="true"><T k="a11y.title" /></span>
-          </button>
-          <div class="menu a11y-menu" id="menu-a11y" data-open="false" role="group" aria-labelledby="a11y-title">
-            <h2 id="a11y-title"><T k="a11y.title" /></h2>
-            <AccessibilityForm />
-            <a class="a11y-more" href={PAGES.accessibility[lang]}><T k="a11y.more" /></a>
-          </div>
-        </div>
       </div>
+      <div class="a11y-root">
+        <button type="button" class="header-control a11y-button" aria-label={WORDS[lang].title} aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-a11y">
+          <Icon name="person" size={18} />
+          <span class="tip" aria-hidden="true">{WORDS[lang].title}</span>
+        </button>
+        {/* scripts/a11y.js fills it. */}
+        <div class="a11y-menu a11y-panel" id="menu-a11y" data-open="false" role="dialog" data-more={PAGES.accessibility[lang]}></div>
+      </div>
+      <button type="button" class="header-control header-toggle" aria-expanded="false" aria-controls="header-tools">
+        <span class="sr-only"><T k="header.menu" /></span>
+        <Icon name="menu" size={20} class="icon-open" />
+        <Icon name="close" size={20} class="icon-close" />
+      </button>
     </div>
   </div>
 </header>
@@ -243,26 +238,11 @@ const alt = t(lang, 'brand.logo.alt');
     box-shadow: var(--shadow-pop);
     animation: menu-in var(--dur-base) var(--ease-enter);
   }
-  .a11y-menu {
-    width: 20rem;
-    /* room for the header above and the disclaimer bar below */
-    max-height: calc(100dvh - 6.875rem);
-    overflow: auto;
-    padding: var(--space-3) var(--space-4) var(--space-2);
+  .a11y-root {
+    --a11y-gap: 14px;
   }
-  .a11y-menu h2 {
-    margin-bottom: var(--space-2);
-    font-size: var(--text-md);
-    line-height: 1.5rem;
-    letter-spacing: 0;
-  }
-  .a11y-more {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    font-size: var(--text-ui);
-  }
-  .menu[data-open='false'] {
+  .menu[data-open='false'],
+  .a11y-menu[data-open='false'] {
     display: none;
   }
   @keyframes menu-in {
@@ -415,6 +395,15 @@ const alt = t(lang, 'brand.logo.alt');
   @media (width < 600px) {
     .header-tools {
       width: calc(100vw - 2 * var(--space-2));
+    }
+    .a11y-root {
+      --a11y-gap: 6px;
+    }
+  }
+  /* Four things in a row: with the largest text the word has no room here. The link keeps its name for screen readers. */
+  @media (width < 380px) {
+    .github span {
+      display: none;
     }
   }
 </style>

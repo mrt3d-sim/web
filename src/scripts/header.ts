@@ -1,4 +1,5 @@
 import { carryPrefs } from '../config/links';
+import { a11yPanel } from './a11y.js';
 
 // From the head script (decision 580): the first keeps a choice for all apps, or drops it without a value; the second applies what counts now.
 declare function sharePref(name: string, value: string): void;
@@ -20,24 +21,22 @@ function applyTheme(theme: string): void {
   else document.startViewTransition(() => setTheme(theme));
 }
 
-let linked: string;
 /** Links to the other apps carry the current theme and language (decision 144). */
 function updateAppLinks(): void {
-  linked = document.cookie;
   for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-app-link]')) {
     a.href = carryPrefs(a.dataset.appLink!, themePref, html.dataset.lang ?? html.lang);
   }
 }
 
-/** Closes on Escape (focus back to the trigger) and when a press or the focus leaves `root`; an inner layer consumes Escape first. */
-function popup(trigger: HTMLElement, panel: HTMLElement, root: HTMLElement) {
+/** Closes on Escape (focus back to the trigger) and when a press or the focus leaves both; an inner layer consumes Escape first. */
+function popup(trigger: HTMLElement, panel: HTMLElement) {
   const isOpen = () => trigger.getAttribute('aria-expanded') === 'true';
   const setOpen = (open: boolean) => {
     trigger.setAttribute('aria-expanded', String(open));
     panel.dataset.open = String(open);
   };
   const outside = (e: Event) => {
-    if (isOpen() && !root.contains(e.target as Node)) setOpen(false);
+    if (isOpen() && ![trigger, panel].some((part) => part.contains(e.target as Node))) setOpen(false);
   };
   document.addEventListener('pointerdown', outside);
   document.addEventListener('focusin', outside);
@@ -57,7 +56,7 @@ function popup(trigger: HTMLElement, panel: HTMLElement, root: HTMLElement) {
 function initMenu(root: HTMLElement): void {
   const button = root.querySelector<HTMLElement>('button')!;
   const items = [...root.querySelectorAll<HTMLElement>('[role=menuitemradio]')];
-  const { isOpen, setOpen } = popup(button, root.querySelector<HTMLElement>('.menu')!, root);
+  const { isOpen, setOpen } = popup(button, root.querySelector<HTMLElement>('.menu')!);
   const checked = (item: HTMLElement) => item.getAttribute('aria-checked') === 'true';
   const open = () => {
     for (const item of items) {
@@ -114,59 +113,37 @@ function initMenu(root: HTMLElement): void {
   });
 }
 
-const forms = document.querySelectorAll<HTMLFormElement>('.a11y-form');
-/** The panel shows what counts on this page; what the device asks for is on and stays on (decision 635). */
-function showChoices(): void {
-  for (const form of forms) {
-    for (const input of form.querySelectorAll('input')) {
-      input.checked = input.value === (html.dataset[input.name] ?? '');
-      input.disabled = !!input.dataset.device && matchMedia(input.dataset.device).matches;
-    }
-  }
-}
-for (const form of forms) {
-  const done = form.querySelector<HTMLElement>('[role=status]')!;
-  form.addEventListener('change', (e) => {
-    const input = e.target as HTMLInputElement;
-    sharePref(input.name, input.checked ? input.value : '');
-    done.textContent = '';
-    follow(false);
-    // Larger text may have moved it out of sight.
-    input.scrollIntoView({ block: 'nearest' });
-  });
-  form.addEventListener('reset', (e) => {
-    e.preventDefault();
-    for (const { name } of form.querySelectorAll('input')) sharePref(name, '');
-    follow(false);
-    done.textContent = done.dataset.text!;
-  });
-}
-
 updateAppLinks();
-showChoices();
 // Another tab may have chosen something since, and Back may show this page as it was left. No reload: Firefox would take that for
 // opened from outside, and lead from `/` to `/en/` (decision 581).
 function follow(back: boolean): void {
   takePrefs(back);
   themePref = html.dataset.theme ?? 'system';
   updateAppLinks();
-  showChoices();
 }
 addEventListener('pageshow', (e) => e.persisted && follow(true));
-// An `/en/` page opened by its address speaks for itself until somebody chooses.
-addEventListener('focus', () => follow(document.cookie !== linked));
-for (const { dataset } of document.querySelectorAll<HTMLElement>('.a11y-form [data-device]')) matchMedia(dataset.device!).addEventListener('change', () => follow(false));
+addEventListener('focus', () => follow(false));
 // Before the phone panel, so Escape closes an inner menu first.
 for (const root of document.querySelectorAll<HTMLElement>('[data-menu]')) initMenu(root);
 const panel = document.querySelector<HTMLElement>('.header-tools')!;
-const a11yButton = document.querySelector<HTMLElement>('.a11y-button')!;
-const a11y = popup(a11yButton, document.querySelector<HTMLElement>('.a11y-menu')!, a11yButton.parentElement!);
-a11yButton.addEventListener('click', () => {
-  a11y.setOpen(!a11y.isOpen());
-  // Below the last row of the phone panel, so out of sight without this; 8 px is the padding of that panel.
-  panel.scrollTop = a11yButton.parentElement!.offsetTop - 8;
+const toggle = document.querySelector<HTMLElement>('.header-toggle')!;
+const tools = popup(toggle, panel);
+toggle.addEventListener('click', () => {
+  tools.setOpen(!tools.isOpen());
+  // It stands before its button, as on a desktop: Tab goes on from its first link.
+  if (tools.isOpen()) panel.querySelector('a')!.focus();
 });
 
-const toggle = document.querySelector<HTMLElement>('.header-toggle')!;
-const tools = popup(toggle, panel, toggle.parentElement!);
-toggle.addEventListener('click', () => tools.setOpen(!tools.isOpen()));
+const a11yButton = document.querySelector<HTMLElement>('.a11y-button')!;
+const a11yMenu = document.querySelector<HTMLElement>('.a11y-menu')!;
+const a11y = popup(a11yButton, a11yMenu);
+a11yButton.addEventListener('click', () => a11y.setOpen(!a11y.isOpen()));
+a11yPanel(a11yMenu, {
+  more: () => a11yMenu.dataset.more!,
+  close: () => {
+    a11y.setOpen(false);
+    a11yButton.focus();
+  },
+});
+// The accessibility page has it once more, open.
+for (const open of document.querySelectorAll<HTMLElement>('main .a11y-panel')) a11yPanel(open);

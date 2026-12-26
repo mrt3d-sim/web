@@ -221,17 +221,20 @@ describe('address of the site (decision 284)', () => {
   }, 120_000);
 });
 
-it('lets only its own scripts run: every inline one after the policy has its hash in it, in both modes', () => {
-  for (const page of [...local, ...hosted]) {
+it('lets only its own scripts run: files of the site, and every inline one after the policy by its hash, in both modes', () => {
+  const found = [...local, ...hosted].map((page) => {
     const policy = /<meta http-equiv="content-security-policy" content="([^"]*)">/.exec(page)!;
     const script = /script-src ([^;]*);/.exec(policy[1]!)![1]!;
     expect(script).not.toContain('unsafe');
+    expect([...page.matchAll(/<script[^>]*\ssrc="([^"]*)"/g)].filter(([, src]) => !src!.startsWith('/_astro/'))).toEqual([]);
     const inline = [...page.slice(policy.index).matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]!);
-    expect(inline.length).toBeGreaterThan(0);
     for (const code of inline) {
       expect(script).toContain(`'sha256-${createHash('sha256').update(code).digest('base64')}'`);
     }
-  }
+    return inline.length;
+  });
+  // Astro makes a file of a script that is too long to stand in every page, like the one of the header.
+  expect(Math.max(...found)).toBeGreaterThan(0);
 });
 
 // start.sh puts the real domain in after the build: a script with an address in it would no longer match its hash, and be dead only there.
