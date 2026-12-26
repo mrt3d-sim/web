@@ -6,19 +6,24 @@ import Icon from './Icon.astro';
 const lang = Astro.currentLocale as Lang;
 ---
 
-<div class="disclaimer" role="note" data-testid="disclaimer">
-  <Icon name="info" class="disclaimer-icon" />
-  <span>{t(lang, `disclaimer.${lang}`)}</span>
+<div class="bottom">
+  <slot />
+  <div class="disclaimer" role="note" data-testid="disclaimer">
+    <Icon name="info" class="disclaimer-icon" />
+    <span>{t(lang, `disclaimer.${lang}`)}</span>
+  </div>
 </div>
 
 <style>
-  /* Decision 142: one line, 32 px down to 360 px; never truncates. It wraps below that (decision 151), with larger text and with
-     wider spacing of letters and words.
-     Sticks to the bottom of the viewport (decision 131); last in the page flow, so it never covers the footer. */
-  .disclaimer {
+  /* Sticks to the bottom of the viewport (decision 131); last in the page flow, so it never covers the footer. */
+  .bottom {
     position: sticky;
     bottom: 0;
     z-index: var(--z-disclaimer);
+  }
+  /* Decision 142: one line, 32 px down to 360 px; never truncates. It wraps below that (decision 151), with larger text and with
+     wider spacing of letters and words. */
+  .disclaimer {
     display: flex;
     align-items: center;
     gap: var(--space-2);

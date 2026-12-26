@@ -389,6 +389,29 @@ for (const [name, turnstile] of [['is blocked', null], ['is empty', '']] as cons
   });
 }
 
+test('the button back to the top hides when the focus goes under it inside the frame of the check', async ({ page }) => {
+  const FRAME = 'https://challenges.cloudflare.com/frame';
+  await serve(page, { turnstile: `window.turnstile = { render(box) { box.innerHTML = '<iframe src="${FRAME}" style="width: 100%; height: 65px"></iframe>'; } };` });
+  await page.route(FRAME, (route) => route.fulfill({ contentType: 'text/html', body: '<a href="#" style="position: fixed; right: 0; bottom: 0">Cloudflare</a>' }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(PAGES.feedback.id);
+  const { fill, send } = ui(page);
+  await fill();
+  const button = page.locator('.to-top');
+  const link = page.locator('#turnstile iframe').contentFrame().getByRole('link');
+  await page.locator('[name=public]').focus();
+  // At the height of the button already, and after the event of this scroll: the focus comes there without another one.
+  const by = (await link.boundingBox())!.y - (await button.boundingBox())!.y;
+  await page.evaluate((top) => (scrollBy({ top, behavior: 'instant' }), new Promise(requestAnimationFrame)), by);
+  await expect(button).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(link).toBeFocused();
+  await expect(button).toBeHidden();
+  await page.keyboard.press('Tab');
+  await expect(send).toBeFocused();
+  await expect(button).toBeVisible();
+});
+
 test('the report link of the 3D view fills in the form, shows what is sent along and leaves the address bar', async ({ page }) => {
   const asked = await serve(page, { send: [refused(503, 'unavailable'), { status: 201, json: { reference: CODE } }] });
   for (const [lang, time] of [['id', '22 Desember 2025 pukul 07.35 WIB'], ['en', '22 December 2025 at 07:35 WIB']] as const) {

@@ -4,6 +4,7 @@ import { alternates, pageAt, PAGES } from '../i18n/addresses';
 import { t } from '../i18n/catalog';
 import type { Lang } from '../i18n/lang';
 import { CHOICES } from '../scripts/a11y.js';
+import BackToTop from '../components/BackToTop.astro';
 import FeedbackCall from '../components/FeedbackCall.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -179,6 +180,6 @@ const LOCALES = { id: 'id_ID', en: 'en_GB' };
     <slot />
     {page !== 'feedback' && <FeedbackCall />}
     <Footer />
-    <DisclaimerBar />
+    <DisclaimerBar><BackToTop /></DisclaimerBar>
   </body>
 </html>

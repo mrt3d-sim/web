@@ -1,0 +1,68 @@
+---
+import { t } from '../i18n/catalog';
+import type { Lang } from '../i18n/lang';
+import Icon from './Icon.astro';
+import T from './T.astro';
+---
+
+{/* The script shows it. Without one it is not there: the header with its links stays in view anyway. */}
+<a class="to-top" href="#top" aria-label={t(Astro.currentLocale as Lang, 'top.back')}>
+  <Icon name="arrowUp" size={20} />
+  <span class="tip" aria-hidden="true"><T k="top.back" /></span>
+</a>
+
+<script>
+  import '../scripts/top';
+</script>
+
+<style>
+  .to-top {
+    position: absolute;
+    right: var(--space-4);
+    bottom: calc(100% + 12px);
+    display: grid;
+    place-items: center;
+    width: var(--target-min);
+    height: var(--target-min);
+    border: var(--hairline) solid var(--border-control);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-pop);
+    /* Hidden it keeps its place, which the script compares with what it would cover. So it fades in, but never moves. */
+    visibility: hidden;
+    opacity: 0;
+  }
+  .to-top[data-shown] {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity var(--dur-fast) var(--ease-enter);
+  }
+  .to-top:hover {
+    background: var(--surface-2);
+  }
+  /* An open menu of the header reaches down to here. */
+  :global(:root:has([aria-expanded='true'])) .to-top {
+    visibility: hidden;
+  }
+  /* The tooltip of the header buttons, but beside the button: above it are the last links of the footer. */
+  .tip {
+    inset: 0 calc(100% + var(--space-2)) 0 auto;
+    height: max-content;
+    margin-block: auto;
+  }
+  .to-top:focus-visible .tip {
+    display: block;
+  }
+  @media (hover: hover) {
+    .to-top:hover .tip {
+      display: block;
+      animation: tip-in var(--dur-fast) var(--ease-enter) 300ms both;
+    }
+  }
+  @media print {
+    .to-top {
+      display: none;
+    }
+  }
+</style>

@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 import { STACK } from '../src/data/stack';
@@ -7,6 +8,9 @@ import { WORDS } from '../src/scripts/a11y.js';
 import { HOME, openPanel, panel, setPrefs } from './helpers';
 
 const WIDTHS = [320, 360, 390, 600, 768, 900, 1080, 1280, 1440];
+const LINKS = STACK.flatMap((s) => ('href' in s ? [s] : []));
+/** `rust-light.svg` and `rust-dark.svg` are one logo; the `.DS_Store` of the Finder is none. */
+const LOGOS = new Set(readdirSync('src/assets/stack').filter((file) => !file.startsWith('.')).map((file) => file.split(/[-.]/)[0]));
 
 const band = (page: Page, lang: Lang = 'id') => {
   const region = page.getByRole('region', { name: t(lang, 'stack.title') });
@@ -122,18 +126,60 @@ test('one round takes 70 s and ends where it began', async ({ page }) => {
   expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(0.1);
 });
 
-test('every item begins with a drawing of one size in the colour of its text, a logo or an icon', async ({ page }) => {
-  await page.goto('/');
-  const drawn = await band(page).lists.first().locator('li').evaluateAll((all) =>
-    all.map((li) => {
-      const [svg, ...more] = li.querySelectorAll('svg');
-      // Not the measured box: it is a hair off while the row moves.
-      const { width, height, marginTop, fill, stroke } = getComputedStyle(svg!);
-      return { width, height, marginTop, more: more.length, isOfTheText: [fill, stroke].includes(getComputedStyle(li).color) };
-    }),
-  );
-  expect(drawn).toEqual(STACK.map(() => ({ width: '28px', height: '28px', marginTop: '5px', more: 0, isOfTheText: true })));
-});
+for (const theme of ['light', 'dark']) {
+  test(`the logos of the ${theme} page stand there unstretched, at one optical height, and no others are fetched`, async ({ page }) => {
+    const fetched: string[] = [];
+    page.on('request', (request) => fetched.push(request.url()));
+    await setPrefs(page, `theme=${theme}&motion=less`);
+    await page.goto('/');
+    const logos = band(page).lists.first().locator('.logo');
+    const drawn = await logos.filter({ visible: true }).evaluateAll((all) =>
+      Promise.all(
+        all.map(async (logo) => {
+          const img = logo.querySelector('img')!;
+          img.scrollIntoView();
+          await img.decode();
+          const { width, height } = img.getBoundingClientRect();
+          return { src: img.currentSrc, height: logo.getBoundingClientRect().height, stretch: width / height / (img.naturalWidth / img.naturalHeight) };
+        }),
+      ),
+    );
+    expect(drawn).toHaveLength(LOGOS.size);
+    for (const { src, height, stretch } of drawn) {
+      expect(height, src).toBeGreaterThanOrEqual(24);
+      expect(height, src).toBeLessThanOrEqual(28);
+      // The browser rounds the natural size to whole pixels.
+      expect(Math.abs(stretch - 1), src).toBeLessThan(0.01);
+    }
+    const others = await logos.filter({ visible: false }).locator('img').evaluateAll((all) => all.map((img) => (img as HTMLImageElement).src));
+    expect(others.length).toBeGreaterThan(0);
+    expect(fetched.filter((url) => others.includes(url))).toEqual([]);
+  });
+}
+
+for (const [width, text] of [[320, 'larger'], [390, ''], [1280, '']] as const) {
+  test(`the keyboard stops the row and brings each link to its middle, whole with a strong ring, ${width} px`, async ({ page }) => {
+    await setPrefs(page, `text=${text}&focus=strong`);
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const { window, lists, pause, motion } = band(page);
+    await pause.focus();
+    for (const { name } of LINKS.toReversed()) {
+      await page.keyboard.press('Shift+Tab');
+      const link = lists.first().getByRole('link', { name });
+      await expect(link).toBeFocused();
+      expect(await motion(), name).toEqual([]);
+      const [seen, box] = await Promise.all([window, link].map((part) => part.boundingBox()));
+      expect(Math.abs(box!.x + box!.width / 2 - seen!.x - seen!.width / 2), name).toBeLessThan(2);
+      // Clear of the fade at both ends, and room for the ring above and below.
+      expect(box!.width, name).toBeLessThan(seen!.width - (width < 600 ? 48 : 96));
+      expect(box!.y, name).toBeGreaterThanOrEqual(seen!.y + 6);
+      expect(box!.y + box!.height, name).toBeLessThanOrEqual(seen!.y + seen!.height - 6);
+    }
+    await page.keyboard.press('Shift+Tab');
+    await expect.poll(motion).toEqual(['running']);
+  });
+}
 
 test.describe('with a finger', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
@@ -165,11 +211,14 @@ test('the pause button shows its name, whole on a narrow phone with the largest 
 });
 
 for (const lang of LANGS) {
-  test(`a screen reader gets each thing once with what it does, and no links, ${lang}`, async ({ page }) => {
+  test(`a screen reader gets each thing once with what it does, and only our four links, ${lang}`, async ({ page }) => {
     await page.goto(HOME[lang]);
     const { region } = band(page, lang);
     await expect(region.getByRole('listitem')).toHaveText(STACK.map((s) => s.name + t(lang, `stack.${s.key}`)));
-    await expect(region.getByRole('link')).toHaveCount(0);
+    await expect(region.getByRole('link')).toHaveCount(LINKS.length);
+    for (const s of LINKS) {
+      await expect(region.getByRole('link', { name: `${s.name} ${t(lang, `stack.${s.key}`)}`, exact: true })).toHaveAttribute('href', s.href);
+    }
   });
 
   test(`every item fits into the window with every size of text, ${lang}`, async ({ page }) => {
@@ -215,4 +264,13 @@ test('in forced colours the button shows its frame and its state', async ({ page
   expect(await icon()).toEqual([false]);
   await pause.check();
   expect(await icon()).toEqual([true]);
+});
+
+test('in forced colours a logo keeps the ground of the theme it is for', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' });
+  await setPrefs(page, 'theme=light');
+  await page.goto('/');
+  const logos = await band(page).lists.first().locator('.logo').filter({ visible: true }).all();
+  expect(logos).toHaveLength(LOGOS.size);
+  for (const logo of logos) await expect(logo).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });

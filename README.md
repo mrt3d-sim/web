@@ -111,8 +111,8 @@ its publishing.
 
 ## Design
 
-The site uses Astro with strict TypeScript. It has little client JavaScript: menus, theme, hero video, a clock and one
-scroll reveal. `src/styles/tokens.css` is a synced copy of the shared design tokens; never edit it here. Both
+The site uses Astro with strict TypeScript. It has little client JavaScript: menus, theme, hero video, a clock, one
+scroll reveal and the button back to the top, which hides where it would cover a link of the footer or what has the focus. `src/styles/tokens.css` is a synced copy of the shared design tokens; never edit it here. Both
 fonts are self-hosted: Archivo for words, Sometype Mono for figures. A choice of theme (light / dark / system) or language
 goes into the cookie `mrt3d_prefs`, which all apps of the domain read and write, so it holds in each of them. Without a cookie
 the theme comes from a copy in `localStorage`. A small script in the head applies it before the first paint. Pictures and
@@ -135,7 +135,8 @@ the clip and the whole graph are the first screen.
 Code: MIT ([LICENSE](LICENSE)). Docs and generated media: CC BY 4.0 ([LICENSE-docs](LICENSE-docs)). Third-party
 parts keep their own licence: the fonts Archivo and Sometype Mono (SIL Open Font License 1.1), the icons of the footer (GitHub, Threads and
 Instagram from Simple Icons, CC0 1.0; LinkedIn from Bootstrap Icons, MIT, © The Bootstrap Authors), all other icons ([Lucide](https://lucide.dev), ISC, © Lucide Icons and
-Contributors, some of them from Feather, MIT, © Cole Bemis) and npm dependencies under theirs. The logos of the band "Built with" are from Simple Icons too; [stack-logos.md](src/data/stack-logos.md) has the source,
-licence and brand rule of each, and the Rust logo is CC BY-SA 4.0. All these names and logos are their owners' trademarks.
+Contributors, some of them from Feather, MIT, © Cole Bemis) and npm dependencies under theirs. The logos of the band "Built with" are their brands' own files, unaltered;
+[stack-logos.md](src/data/stack-logos.md) has the source, licence and brand rule of each. The Go gopher is by Renee French and the Rust logo by the
+Rust Foundation, both CC BY 4.0. All these names and logos are their owners' trademarks.
 The streets on the four pictures of Entrance A are ©
 [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL 1.0).

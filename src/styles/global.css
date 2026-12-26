@@ -235,7 +235,8 @@ main.section li + li {
   transform: translateY(-200%);
 }
 
-.skip-link:focus {
+/* Not after a mouse or a finger, whose press on "back to top" leads the focus here. */
+.skip-link:focus-visible {
   transform: none;
 }
 
