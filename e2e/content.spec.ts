@@ -4,7 +4,7 @@ import { app_links, footer, type LinkTarget, navbar, story_order } from '../src/
 import { STATION } from '../src/data/station-facts';
 import { t } from '../src/i18n/catalog';
 import type { Lang } from '../src/i18n/lang';
-import { DISCLAIMER_EN, DISCLAIMER_ID, HOME, openTools, pick } from './helpers';
+import { DISCLAIMER_EN, DISCLAIMER_ID, HOME, openTools, pick, setPrefs } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -416,7 +416,7 @@ for (const viewport of [
         const result = await page.evaluate(() => {
           const svg = document.querySelector<SVGSVGElement>('[data-testid=arch-diagram]')!;
           const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
-          const visible = [...svg.querySelectorAll<SVGTextElement>('text')].filter(
+          const visible = [...svg.querySelectorAll('text, .words > span')].filter(
             (el) => el.getClientRects().length > 0,
           );
           const sizes = visible.map((el) => parseFloat(getComputedStyle(el).fontSize) * scale);
@@ -463,6 +463,16 @@ for (const viewport of [
     });
   }
 }
+
+// The shapes keep the colours of the theme there, so the words in them must too.
+test('in forced colours the names in the diagram keep the colours of the drawing', async ({ page }) => {
+  await setPrefs(page, 'theme=light&lang=id');
+  await page.goto('/');
+  const colours = () => page.locator('.words > span').evaluateAll((words) => words.map((el) => getComputedStyle(el).color));
+  const usual = await colours();
+  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' });
+  expect(await colours()).toEqual(usual);
+});
 
 // Decision 401: the release poll runs on the inner network, so cms -> web never crosses the Caddy band.
 for (const [width, id] of [
