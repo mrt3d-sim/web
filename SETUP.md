@@ -18,7 +18,7 @@ Full MacBook bootstrap (Homebrew, Node, pnpm, gh, folder layout): see
 2. Tools: Node 24 or newer; `.nvmrc` pins 26 (`nvm use`, or `brew install node`). pnpm via Homebrew (`brew install pnpm`): Node 26 ships no corepack; the repo pins `pnpm@11.9.0` in `package.json`. No global npm installs.
 3. Env: `cp .env.example .env` and adjust link targets if needed (defaults are the local ports). `pnpm build` fails when one of the four app addresses is missing; an older `.env` needs `PUBLIC_CMS_URL` added. `PUBLIC_WEB_URL`, the address of this site without a path, may stay on its local default; the build stops when it is not an http(s) address. The `CMS_*` names may stay empty.
 4. Install: `pnpm install`.
-5. Upstream copies (only when they change): `pnpm sync:upstream` copies `tokens.css` from `../platform` and the light and dark logo from `../assets`; run `git lfs pull` there first. `pnpm sync:upstream:check` verifies them.
+5. Upstream copies (only when they change): `pnpm sync:upstream` copies `tokens.css`, `a11y.css` and `a11y.js` from `../platform` and the light and dark logo from `../assets`; run `git lfs pull` there first. `pnpm sync:upstream:check` verifies them.
    `pnpm gen:types` regenerates `src/content/schema.d.ts` after a change of `../platform/contracts/cms/openapi.yaml`.
    Content: `src/content/bundle.json` comes from `cms`, which commits it on publish. To fetch it by hand, set `CMS_URL` in `.env` and run `pnpm content:pull`; with `--preview` (needs `CMS_PREVIEW_KEY`) it writes the drafts, only to look at: `git checkout src/content/bundle.json` undoes it.
 6. Develop: `pnpm dev`, then open http://localhost:4321.

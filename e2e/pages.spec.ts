@@ -5,7 +5,9 @@ import { footer, pages } from '../src/content/content';
 import { BUILT, PAGES } from '../src/i18n/addresses';
 import { t } from '../src/i18n/catalog';
 import { LANGS } from '../src/i18n/lang';
-import { openTools, prefs, setPrefs } from './helpers';
+import { WORDS } from '../src/scripts/a11y.js';
+import { openPanel, panel, prefs, setPrefs } from './helpers';
+import { fakeVoice } from './voice';
 
 // WCAG 1.4.12: what a reader's own style sheet may ask for.
 const SPACED = '* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; line-height: 1.5 !important } p { margin-bottom: 2em !important }';
@@ -86,7 +88,7 @@ for (const key of BUILT.filter((page) => page !== 'home')) {
       expect(levels[0]).toBe(1);
       expect(levels.filter((level) => level === 1)).toHaveLength(1);
       expect(levels.filter((level, i) => i > 0 && level > levels[i - 1]! + 1)).toEqual([]);
-      const nameless = await page.locator('main section').evaluateAll((sections) => sections.filter((s) => !s.querySelector(`h2#${s.getAttribute('aria-labelledby')}`)).map((s) => s.id));
+      const nameless = await page.locator('main section').evaluateAll((sections) => sections.filter((s) => !s.querySelector(`:is(h2, h3)#${s.getAttribute('aria-labelledby')}`)).map((s) => s.id));
       expect(nameless).toEqual([]);
     });
 
@@ -132,6 +134,7 @@ for (const key of BUILT.filter((page) => page !== 'home')) {
 // The form of the feedback page has its own test.
 for (const key of BUILT.filter((page) => page !== 'home' && page !== 'feedback')) {
   test(`${PAGES[key].id}: Tab reaches every control in order, between the header and the disclaimer`, async ({ page }) => {
+    await fakeVoice(page);
     await page.setViewportSize({ width: 390, height: 664 });
     await setPrefs(page, 'text=larger&focus=strong');
     await page.goto(PAGES[key].id);
@@ -149,27 +152,25 @@ for (const key of BUILT.filter((page) => page !== 'home' && page !== 'feedback')
 }
 
 for (const lang of LANGS) {
-  test(`accessibility page: the panel leads to it, and its open form and the panel show the same choices, ${lang}`, async ({ page }) => {
+  test(`accessibility page: the panel leads to it, and the one that stands open there shows the same choices, ${lang}`, async ({ page }) => {
+    const words = WORDS[lang];
     await page.goto(PAGES.feedback[lang]);
-    await openTools(page);
-    await page.locator('.a11y-button').click();
-    await page.getByRole('link', { name: t(lang, 'a11y.more') }).click();
+    await openPanel(page);
+    await panel(page, lang).getByRole('link', { name: words.more }).click();
     await expect(page).toHaveURL(PAGES.accessibility[lang]);
     await expect(page.getByRole('heading', { level: 1, name: pages.accessibility.title[lang] })).toBeVisible();
 
-    const form = page.locator('#panel');
-    await form.getByRole('radio', { name: t(lang, 'a11y.text.larger') }).check();
-    await form.getByRole('checkbox', { name: t(lang, 'a11y.links') }).check();
+    const inPage = page.locator('#panel');
+    await inPage.getByRole('radio', { name: words.text_larger }).check();
+    await inPage.getByRole('switch', { name: words.links }).check();
     expect(await prefs(page)).toEqual({ text: 'larger', links: 'underline' });
     await expect(page.locator('html')).toHaveAttribute('data-text', 'larger');
 
-    await openTools(page);
-    await page.locator('.a11y-button').click();
-    const panel = page.getByRole('group', { name: t(lang, 'a11y.title') });
-    await expect(panel.getByRole('radio', { name: t(lang, 'a11y.text.larger') })).toBeChecked();
-    await expect(panel.getByRole('checkbox', { name: t(lang, 'a11y.links') })).toBeChecked();
-    await panel.getByRole('button', { name: t(lang, 'a11y.reset') }).click();
-    await expect(form.getByRole('checkbox', { name: t(lang, 'a11y.links') })).not.toBeChecked();
+    await openPanel(page);
+    await expect(panel(page, lang).getByRole('radio', { name: words.text_larger })).toBeChecked();
+    await expect(panel(page, lang).getByRole('switch', { name: words.links })).toBeChecked();
+    await panel(page, lang).getByRole('button', { name: words.reset }).click();
+    await expect(inPage.getByRole('switch', { name: words.links })).not.toBeChecked();
     expect(await prefs(page)).toEqual({});
   });
 }
@@ -192,6 +193,6 @@ test.describe('without a script', () => {
     const note = page.locator('main noscript p');
     await expect(note).toBeVisible();
     await expect(note).toHaveText(t('id', 'accessibility.panel.noscript'));
-    await expect(page.locator('input:visible, button:visible')).toHaveCount(0);
+    await expect(page.locator('input:visible, button:visible, .a11y-panel:visible')).toHaveCount(0);
   });
 });

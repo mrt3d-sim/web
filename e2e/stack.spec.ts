@@ -4,7 +4,8 @@ import { expect, type Page, test } from '@playwright/test';
 import { STACK } from '../src/data/stack';
 import { t } from '../src/i18n/catalog';
 import { LANGS, type Lang } from '../src/i18n/lang';
-import { HOME, openTools, setPrefs } from './helpers';
+import { WORDS } from '../src/scripts/a11y.js';
+import { HOME, openPanel, panel, setPrefs } from './helpers';
 
 const WIDTHS = [320, 360, 390, 600, 768, 900, 1080, 1280, 1440];
 const LINKS = STACK.flatMap((s) => ('href' in s ? [s] : []));
@@ -85,9 +86,8 @@ async function expectStill(page: Page, lang: Lang = 'id'): Promise<void> {
 
 test('less motion chosen in the panel stops it at once, and the items stand in rows at every width and size of text', async ({ page }) => {
   await page.goto('/');
-  await openTools(page);
-  await page.locator('.a11y-button').click();
-  await page.getByRole('checkbox', { name: t('id', 'a11y.motion') }).check();
+  await openPanel(page);
+  await panel(page).getByRole('switch', { name: WORDS.id.motion }).check();
   await expectStill(page);
   for (const lang of LANGS) {
     for (const text of ['', 'larger']) {
