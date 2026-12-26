@@ -98,7 +98,7 @@
   "graph.track2": "Track 2",
   "graph.incident": "Incident",
   "graph.incidentLabel": "Escalator 2 out of service, 16:30–16:40",
-  "graph.note": "Block = train at the platform, arriving 7 min before departure (assumption).",
+  "graph.note": "Block: train at the platform, arriving 7 minutes before departure (assumption).",
   "graph.tableCaption": "Departures in the recording, 16:28–17:08",
   "graph.col.train": "Train",
   "graph.col.track": "Track",
