@@ -116,9 +116,15 @@ const tracks = [1, 2] as const;
     font-size: var(--text-sm);
     line-height: 1.125rem;
   }
+  /* One grid, so that a label wider than its column moves all lanes and the times below them. */
+  .chart {
+    display: grid;
+    grid-template-columns: minmax(112px, max-content) minmax(0, 1fr);
+  }
   .row {
     display: grid;
-    grid-template-columns: 112px minmax(0, 1fr);
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: center;
   }
   .row + .row {
@@ -128,6 +134,7 @@ const tracks = [1, 2] as const;
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
+    padding-right: var(--space-1);
     font-size: var(--text-ui);
     font-weight: 600;
   }
@@ -156,9 +163,16 @@ const tracks = [1, 2] as const;
     line-height: 1.625rem;
   }
   .axis {
+    container-type: inline-size;
+    grid-column: 2;
     height: 18px;
-    margin-left: 112px;
     font-size: var(--text-xs);
+  }
+  /* Too narrow for all of them with a reader's wider spacing. */
+  @container (width < 11.4rem) {
+    .tick:nth-child(even) {
+      display: none;
+    }
   }
   .gap,
   .tick {
@@ -171,12 +185,14 @@ const tracks = [1, 2] as const;
     position: relative;
     height: 40px;
   }
+  /* Half a number names another train: one without room goes to a second line, which the block hides. */
   .block {
-    container-type: inline-size;
     position: absolute;
     inset-block: 6px;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    align-content: start;
     padding-inline: 6px;
     overflow: hidden;
     border-radius: var(--radius-info);
@@ -184,11 +200,13 @@ const tracks = [1, 2] as const;
     font-weight: 650;
     white-space: nowrap;
   }
-  /* Half a number names another train: one without room goes completely. `TS-10` is five characters wide and may use the padding. */
-  @container (width < calc(5ch - 3px)) {
-    .block > span {
-      display: none;
-    }
+  .block::before {
+    content: '';
+    height: 100%;
+  }
+  /* It may use the padding. */
+  .block > span {
+    margin-right: -3px;
   }
   /* The label, and with it the lane, grows with the text size. */
   .events .lane {
@@ -236,13 +254,8 @@ const tracks = [1, 2] as const;
     text-wrap: balance;
   }
   @media (width < 700px) {
-    .row {
-      grid-template-columns: 68px minmax(0, 1fr);
-    }
-    .axis {
-      margin-left: 68px;
-    }
     .chart {
+      grid-template-columns: minmax(68px, max-content) minmax(0, 1fr);
       padding-inline: var(--space-4);
       border-radius: 0;
       font-size: var(--text-xs);
