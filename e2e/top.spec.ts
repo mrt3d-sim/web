@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 import { PAGES } from '../src/i18n/addresses';
 import { t } from '../src/i18n/catalog';
-import { HOME, openTools, setPrefs } from './helpers';
+import { HOME, openPanel, openTools, setPrefs } from './helpers';
 
 const button = (page: Page, lang: 'id' | 'en' = 'id') => page.getByRole('link', { name: t(lang, 'top.back'), exact: true });
 
@@ -145,15 +145,17 @@ test('it glides, but not with less motion, whoever asked for that; a mouse does 
   await expect(page.locator('.skip-link')).not.toBeInViewport();
 });
 
-test('it is not there without a script, on paper, nor over an open menu', async ({ page, browser }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  await at(page, 2000);
-  await expect(button(page)).toBeVisible();
-  await openTools(page);
-  await expect(page.locator('.to-top')).toBeHidden();
-  await page.keyboard.press('Escape');
-  await expect(button(page)).toBeVisible();
+test('it is not there without a script, on paper, nor over an open menu or the accessibility panel', async ({ page, browser }) => {
+  for (const [width, open] of [[390, openTools], [1280, openPanel], [320, openPanel]] as const) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    await at(page, 2000);
+    await expect(button(page)).toBeVisible();
+    await open(page);
+    await expect(page.locator('.to-top')).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(button(page)).toBeVisible();
+  }
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.to-top')).toBeHidden();
 
