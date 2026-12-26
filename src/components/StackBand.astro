@@ -1,4 +1,5 @@
 ---
+import { LOGOS } from '../data/logos';
 import { STACK } from '../data/stack';
 import { t } from '../i18n/catalog';
 import type { Lang } from '../i18n/lang';
@@ -7,16 +8,6 @@ import T from './T.astro';
 ---
 
 <section class="stack" aria-labelledby="stack-title">
-  {/* Each shape once; both copies of the row draw it. */}
-  <svg class="shapes">
-    {
-      STACK.map((s) => 'shape' in s && (
-        <symbol id={`logo-${s.key}`} viewBox="0 0 24 24">
-          <path d={s.shape} />
-        </symbol>
-      ))
-    }
-  </svg>
   <div class="row">
     <h2 id="stack-title"><T k="stack.title" /></h2>
     <div class="window">
@@ -24,23 +15,39 @@ import T from './T.astro';
         {
           [false, true].map((isCopy) => (
             <ul role="list" class:list={{ copy: isCopy }} aria-hidden={isCopy ? 'true' : undefined}>
-              {STACK.map((s) => (
-                <li>
-                  {'shape' in s ? (
-                    <svg width="28" height="28" fill="currentColor" aria-hidden="true">
-                      <use href={`#logo-${s.key}`} />
-                    </svg>
-                  ) : (
-                    <Icon name={s.icon} size={28} />
-                  )}
-                  <div>
-                    <p class="name">{s.name}</p>
-                    <p>
-                      <T k={`stack.${s.key}`} />
-                    </p>
-                  </div>
-                </li>
-              ))}
+              {STACK.map((s) => {
+                const logos = LOGOS[s.key] ?? [];
+                // So wide a logo has the name in it, and a brand wants no second word beside its own: ours is for a screen reader only.
+                // shortcut: a logo with its name below the sign would have it twice; when one comes, stack.ts has to say so.
+                const isNamed = logos.some((l) => l.ratio > 2);
+                const Item = 'href' in s ? 'a' : 'div';
+                return (
+                  <li>
+                    <Item class="item" href={'href' in s ? s.href : undefined} tabindex={'href' in s && isCopy ? -1 : undefined}>
+                      <p class="name">
+                        {logos.map(({ src, ground, ratio, place }) => (
+                          <span
+                            class:list={['logo', ground && `when-${ground}`]}
+                            style={`aspect-ratio:${ratio};height:max(24px,${'height' in s ? s.height : 1.75}rem)`}
+                          >
+                            <img
+                              src={src}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              style={`left:${place.left}%;top:${place.top}%;width:${place.width}%;height:${place.height}%`}
+                            />
+                          </span>
+                        ))}
+                        <span class:list={{ 'sr-only': isNamed }}>{s.name}</span>
+                      </p>
+                      <p>
+                        <T k={`stack.${s.key}`} />
+                      </p>
+                    </Item>
+                  </li>
+                );
+              })}
             </ul>
           ))
         }
@@ -81,31 +88,48 @@ import T from './T.astro';
     padding: 0;
     list-style: none;
   }
-  li {
-    display: flex;
-    gap: var(--space-3);
+  .item {
+    display: block;
+    width: fit-content;
     color: var(--text-muted);
     font-size: var(--text-sm);
     line-height: 1.125rem;
-    transition: color var(--dur-fast) var(--ease-standard);
+    text-decoration: none;
   }
-  li:hover {
-    color: var(--text);
-  }
-  /* In the middle of the name and the first line under it, so the names of a row stand in line. */
-  li :global(svg) {
-    flex: none;
-    margin-top: calc((2.375rem - 28px) / 2);
+  a.item:hover {
+    text-decoration: underline;
   }
   p {
     margin: 0;
   }
   .name {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 2.5rem;
+    color: var(--text);
     font-size: var(--text-md);
-    line-height: 1.25rem;
     font-weight: 600;
   }
-  .shapes,
+  /* As large as what is drawn in the file. The empty edge of the file lies around that and must not catch a click beside it. */
+  .logo {
+    position: relative;
+    flex: none;
+  }
+  .logo img {
+    position: absolute;
+    max-width: none;
+    pointer-events: none;
+  }
+  /* The device has its own ground here, and the logo needs the one of the theme it is for. */
+  @media (forced-colors: active) {
+    .logo {
+      background: var(--page);
+      box-shadow: 0 0 0 6px var(--page);
+      forced-color-adjust: none;
+    }
+  }
   .copy,
   .pause {
     display: none;
@@ -142,6 +166,9 @@ import T from './T.astro';
         grid-area: window;
         /* Not `hidden`, which a search on the page could still scroll. */
         overflow: clip;
+        /* Room for the whole focus ring, also the strong one. */
+        margin-block: -6px;
+        padding-block: 6px;
         mask-image: linear-gradient(to right, transparent, black var(--space-5), black calc(100% - var(--space-5)), transparent);
       }
       .track {
@@ -157,6 +184,17 @@ import T from './T.astro';
         .window:hover .track {
           animation-play-state: paused;
         }
+      }
+      /* For the keyboard it stands at its start, with the link that has the focus in the middle. */
+      .window:has(:focus-visible) {
+        overflow: hidden;
+        scroll-snap-type: x mandatory;
+        .track {
+          animation: none;
+        }
+      }
+      li:has(:focus-visible) {
+        scroll-snap-align: center;
       }
       /* The space after the last one is part of the copy, so half the track is one round. */
       ul {

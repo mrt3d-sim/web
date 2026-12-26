@@ -1,11 +1,10 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { basename, extname, join } from 'node:path';
+import { basename, extname, join, parse } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import bundle from '../../src/content/bundle.json';
 import { DISCUSSIONS, linkOnSite } from '../../src/config/links';
 import { pages, type TextBlock, type TextSpan } from '../../src/content/content';
-import { STACK } from '../../src/data/stack';
 import { BUILT, PAGES } from '../../src/i18n/addresses';
 import { messages, t, type MessageKey } from '../../src/i18n/catalog';
 import { LANGS } from '../../src/i18n/lang';
@@ -76,16 +75,15 @@ describe('dist output (WEB-07, NFR-17)', () => {
     }
   });
 
-  it('has the shape of each logo once, on the landing page only, and draws it in both copies of the band', () => {
-    const count = (page: string, part: string) => page.split(part).length - 1;
-    const logos = STACK.flatMap((s) => ('shape' in s ? [s] : []));
-    for (const { key, address, page } of ALL_PAGES) {
-      const times = key === 'home' ? 1 : 0;
-      for (const { key: logo, shape } of logos) {
-        expect(count(page, shape), `${address} ${logo}`).toBe(times);
-        expect(count(page, `href="#logo-${logo}"`), `${address} ${logo}`).toBe(2 * times);
+  it('has the logos of the band on the landing page only, in both copies, as files with not one byte changed', () => {
+    for (const logo of readdirSync('src/assets/stack')) {
+      const { name, ext } = parse(logo);
+      const [emitted, ...more] = files.filter((f) => basename(f).startsWith(`${name}.`) && extname(f) === ext);
+      expect(more, logo).toEqual([]);
+      expect(readFileSync(emitted!).equals(readFileSync(join('src/assets/stack', logo))), logo).toBe(true);
+      for (const { key, address, page } of ALL_PAGES) {
+        expect(page.split(`src="/_astro/${basename(emitted!)}"`).length - 1, `${address} ${logo}`).toBe(key === 'home' ? 2 : 0);
       }
-      expect(count(page, 'href="#logo-'), address).toBe(2 * times * logos.length);
     }
   });
 
