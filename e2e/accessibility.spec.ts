@@ -228,7 +228,7 @@ for (const viewport of [{ width: 320, height: 640 }, { width: 1280, height: 800 
     const cut = await page.evaluate(() => {
       const out: string[] = [];
       for (const el of document.querySelectorAll<HTMLElement>('a, button, input, summary, [tabindex="-1"][role]')) {
-        if (!el.checkVisibility()) continue;
+        if (!el.checkVisibility({ visibilityProperty: true })) continue;
         el.focus({ focusVisible: true } as FocusOptions);
         const { outlineWidth, outlineOffset } = getComputedStyle(el);
         const reach = parseFloat(outlineWidth) + parseFloat(outlineOffset);
