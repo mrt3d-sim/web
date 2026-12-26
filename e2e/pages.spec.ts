@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { readLinks } from '../src/config/links';
 import { footer, pages } from '../src/content/content';
 import { BUILT, PAGES } from '../src/i18n/addresses';
 import { t } from '../src/i18n/catalog';
@@ -29,11 +30,16 @@ for (const key of BUILT) {
 // The same reader, on the graph, the facts, the diagram and what goes along with a report. The spacing after the last letter of a line does not count.
 for (const lang of LANGS) {
   test(`with wider spacing no word is cut, leaves its box or lies over another one, ${lang}`, async ({ page }) => {
+    // The form is there only while cms takes feedback.
+    await page.route(`${readLinks({}).cms}/api/v1/feedback`, (route) => route.fulfill({ json: { open: true, site_key: 'test-key', rating: null, entries: [] }, headers: { 'access-control-allow-origin': '*' } }));
+    await page.route('https://challenges.cloudflare.com/**', (route) => route.abort());
     for (const text of ['', 'large', 'larger']) {
       await setPrefs(page, `text=${text}&lang=${lang}`);
       for (const address of [PAGES.home[lang], `${PAGES.feedback[lang]}?app=viewer&floor=concourse&camera=12.5,3.2,-40,12.5,1.4,-52&sim_time=1766363700&version=a5b3975`]) {
         await page.goto(address);
         await page.addStyleTag({ content: SPACED });
+        await page.evaluate(() => document.fonts.ready);
+        if (address.includes('?')) await expect(page.locator('.along dl')).toBeVisible();
         for (const width of [320, 344, 360, 390, 430, 600, 720, 900, 1200]) {
           await page.setViewportSize({ width, height: 800 });
           const wrong = await page.evaluate(() => {
@@ -49,13 +55,14 @@ for (const lang of LANGS) {
               }
               return out;
             };
-            const beyond = (el: Element, box: DOMRect) => ink(el).some((r) => r.top < box.bottom && (r.left < box.left - 0.5 || r.right > box.right + 0.5));
+            const beside = (el: Element, box: DOMRect) => ink(el).some((r) => r.top < box.bottom && (r.left < box.left - 0.5 || r.right > box.right + 0.5));
+            const outside = (el: Element, box: DOMRect) => beside(el, box) || ink(el).some((r) => r.top < box.top || r.bottom > box.bottom);
             const over = (a: Element, b: Element) => ink(a).some((x) => ink(b).some((y) => x.right > y.left && x.left < y.right && x.bottom > y.top && x.top < y.bottom));
             const pairs = [...document.querySelectorAll('#facts .row, .along dl > div, .graph .row')].flatMap((row) => [...row.children].flatMap((a, i) => [...row.children].slice(i + 1).map((b) => [a, b] as const)));
             const times = [...document.querySelectorAll('.graph .tick')].filter((tick) => tick.checkVisibility());
             return [
-              ...[...document.querySelectorAll('.graph .block > span')].filter((n) => beyond(n, n.parentElement!.getBoundingClientRect())),
-              ...[...document.querySelectorAll('.diagram .node')].filter((n) => n.checkVisibility() && beyond(n, n.querySelector('.box')!.getBoundingClientRect())),
+              ...[...document.querySelectorAll('.graph .block > span')].filter((n) => beside(n, n.parentElement!.getBoundingClientRect())),
+              ...[...document.querySelectorAll('.diagram .node')].filter((n) => n.checkVisibility() && outside(n, n.querySelector('.box')!.getBoundingClientRect())),
               ...[...document.querySelectorAll('.graph .row > :first-child')].filter((label) => label.checkVisibility() && ink(label).some((r) => r.right > label.nextElementSibling!.getBoundingClientRect().left)),
               ...pairs.filter(([a, b]) => over(a, b)).map(([a]) => a),
               ...times.filter((tick, i) => i > 0 && ink(tick)[0]!.left < ink(times[i - 1]!)[0]!.right + 4),

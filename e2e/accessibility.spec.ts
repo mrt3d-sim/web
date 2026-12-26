@@ -207,12 +207,13 @@ for (const text of ['large', 'larger'] as const) {
 }
 
 // Opened at each width: a page that only gets narrower has its fonts already.
-test('at the normal text size every train that has left keeps its number in the graph, from 320 px on', async ({ page }) => {
-  for (const width of [320, 390, 720, 1280]) {
+test('every train that has left keeps its number in the graph: from 320 px on, and with the largest text on a common phone', async ({ page }) => {
+  for (const [width, text] of [[320, ''], [390, ''], [720, ''], [1280, ''], [393, 'larger']] as const) {
     await page.setViewportSize({ width, height: 800 });
+    await setPrefs(page, `text=${text}`);
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
-    expect(await page.locator('.graph .block:not(.short) > span').evaluateAll((all) => all.filter((el) => !el.checkVisibility() || el.getBoundingClientRect().top >= el.parentElement!.getBoundingClientRect().bottom).map((el) => el.textContent)), `${width} px`).toEqual([]);
+    expect(await page.locator('.graph .block:not(.short) > span').evaluateAll((all) => all.filter((el) => !el.checkVisibility() || el.getBoundingClientRect().top >= el.parentElement!.getBoundingClientRect().bottom).map((el) => el.textContent)), `${width} px, text=${text}`).toEqual([]);
   }
 });
 

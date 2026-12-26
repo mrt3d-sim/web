@@ -134,7 +134,6 @@ const tracks = [1, 2] as const;
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    padding-right: var(--space-1);
     font-size: var(--text-ui);
     font-weight: 600;
   }
@@ -255,7 +254,7 @@ const tracks = [1, 2] as const;
   }
   @media (width < 700px) {
     .chart {
-      grid-template-columns: minmax(68px, max-content) minmax(0, 1fr);
+      grid-template-columns: minmax(68px, min-content) minmax(0, 1fr);
       padding-inline: var(--space-4);
       border-radius: 0;
       font-size: var(--text-xs);

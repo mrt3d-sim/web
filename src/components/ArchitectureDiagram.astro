@@ -484,9 +484,10 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
     color: var(--text);
     text-align: center;
   }
-  /* The boxes do not grow: a reader's higher lines would not fit into them. */
+  /* The boxes do not grow: a reader's higher lines, or text alone made larger (Safari), would not fit into them. */
   .words > span {
     line-height: 1.2 !important;
+    -webkit-text-zoom: reset;
   }
   .node-name {
     font-size: 14px;
