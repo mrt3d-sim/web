@@ -9,11 +9,14 @@ function update(): void {
   const { top, right, bottom, left } = link.getBoundingClientRect();
   const last = lastLinks.getBoundingClientRect();
   const links = { top: main.getBoundingClientRect().bottom, right: last.right, bottom: last.bottom, left: last.left };
-  const focus = document.querySelector(':focus:not(main, .to-top)')?.getBoundingClientRect();
+  // Not `:focus`, which matches nothing while the focus is inside a frame; this is the frame then.
+  const active = document.activeElement;
+  const focus = active?.matches('body, main, .to-top') ? undefined : active?.getBoundingClientRect();
   const covers = [links, focus].some((r) => r && left < r.right + RING && right > r.left - RING && top < r.bottom + RING && bottom > r.top - RING);
   link.toggleAttribute('data-shown', scrollY >= innerHeight && !covers);
 }
-for (const type of ['scroll', 'resize', 'focusin']) addEventListener(type, update, { passive: true });
+// `blur` is all that this page hears when the focus goes into a frame.
+for (const type of ['scroll', 'resize', 'focusin', 'blur']) addEventListener(type, update, { passive: true });
 update();
 
 link.addEventListener('click', (e) => {
