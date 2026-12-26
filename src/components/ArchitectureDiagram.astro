@@ -287,12 +287,8 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
         {boxes.map((n) => {
           const { x, y } = L.pos[n.id as keyof Layout['pos']];
           const { w, h } = L;
-          // App and cylinder lose a strip at the top to their bar or rim, so their text moves down by half of it.
-          const dy = n.kind === 'app' || n.kind === 'database' ? 4 : 0;
-          const name = t(lang, n.labelKey);
-          // On phones a name with a part in brackets takes two lines, so the boxes stay narrow.
-          const lines = id === 'tall' && name.includes(' (') ? name.replace(' (', '\n(').split('\n') : [name];
-          const top = y + h / 2 + dy - (lines.length === 1 ? 5 : 13);
+          // App and cylinder lose a strip at the top to their bar or rim.
+          const strip = n.kind === 'app' || n.kind === 'database' ? 8 : 0;
           return (
             <g class:list={['node', n.kind]} data-testid="arch-node" data-node={n.id}>
               {n.kind === 'database' ? (
@@ -309,16 +305,13 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
                 <rect class="box" x={x} y={y} width={w} height={h} rx={n.kind === 'app' ? 4 : 2} />
               )}
               {n.kind === 'app' && <line class="bar" x1={x} x2={x + w} y1={y + 9} y2={y + 9} />}
-              <text class="node-name" x={x + w / 2} y={top} text-anchor="middle">
-                {lines.map((line, i) => (
-                  <tspan x={x + w / 2} dy={i === 0 ? 0 : 15}>
-                    {line}
-                  </tspan>
-                ))}
-              </text>
-              <text class="node-tech" x={x + w / 2} y={top + 18 + (lines.length - 1) * 15} text-anchor="middle">
-                {t(lang, n.techKey)}
-              </text>
+              {/* HTML, because only that breaks a line: a long name on a phone, and more of them with a reader's wider spacing. */}
+              <foreignObject x={x - 2} y={y + strip} width={w + 4} height={h - strip}>
+                <div class="words">
+                  <span class="node-name">{t(lang, n.labelKey)}</span>
+                  <span class="node-tech">{t(lang, n.techKey)}</span>
+                </div>
+              </foreignObject>
             </g>
           );
         })}
@@ -477,14 +470,32 @@ const KEY = ['app', 'service', 'database', 'queue', 'entry', 'external'] as cons
     stroke: var(--border-control);
     stroke-width: 1.5;
   }
+  foreignObject {
+    overflow: visible;
+  }
+  .words {
+    /* As the shapes around them, which keep the colours of the theme in forced colours. */
+    forced-color-adjust: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    height: 100%;
+    color: var(--text);
+    text-align: center;
+  }
+  /* The boxes do not grow: a reader's higher lines would not fit into them. */
+  .words > span {
+    line-height: 1.2 !important;
+  }
   .node-name {
-    fill: var(--text);
     font-size: 14px;
     font-weight: 600;
   }
   .node-tech {
-    fill: var(--text-muted);
+    color: var(--text-muted);
     font-size: 12px;
+    text-wrap: balance;
   }
   .line {
     fill: none;
