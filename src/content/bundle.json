@@ -38,12 +38,12 @@
       "en": "Simulation recording"
     },
     "hero.caption": {
-      "id": "Rekaman tampilan 3D: detik-detik awal rekaman hari kerja sore, mulai pukul 16.28. Grafik di bawah menampilkan rekaman yang sama; gangguan eskalatornya mulai pukul 16.30, setelah klip ini. Kereta, penumpang, dan waktu berasal dari simulasi, bukan dari stasiun sungguhan.",
-      "en": "Recorded from the 3D view: the first seconds of a weekday-afternoon recording, from 16:28. The graph below shows the same recording; its escalator outage starts at 16:30, after this clip. Trains, passengers and time come from the simulation, not from the real station."
+      "id": "Rekaman tampilan 3D, hari kerja sore mulai pukul 16.28: kereta masuk, lalu pintunya terbuka di peron. Grafik di bawah menampilkan rekaman yang sama; gangguan eskalatornya mulai pukul 16.30, setelah klip ini. Kereta, penumpang, dan waktu berasal dari simulasi, bukan dari stasiun sungguhan.",
+      "en": "Recorded from the 3D view, a weekday afternoon from 16:28: a train comes in, then its doors open at the platform. The graph below shows the same recording; its escalator outage starts at 16:30, after this clip. Trains, passengers and time come from the simulation, not from the real station."
     },
     "hero.still.alt": {
-      "id": "Tampilan 3D stasiun Bundaran HI: kereta masuk di jalurnya, menyusuri deretan pintu peron; di balik kacanya terlihat peron dengan bangku.",
-      "en": "The 3D view of Bundaran HI station: a train arrives on its track, along the row of platform screen doors; behind the glass, the platform with its benches."
+      "id": "Tampilan 3D stasiun Bundaran HI: kereta masuk di jalurnya, menyusuri deretan pintu peron; di balik kacanya terlihat peron dengan kolom bundar dan tangga.",
+      "en": "The 3D view of Bundaran HI station: a train arrives on its track, along the row of platform screen doors; behind the glass, the platform with its round columns and a stair."
     },
     "hero.pause": {
       "id": "Jeda video",
