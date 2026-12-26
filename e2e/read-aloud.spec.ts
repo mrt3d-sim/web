@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { PAGES } from '../src/i18n/addresses';
 import { WORDS } from '../src/scripts/a11y.js';
-import { openPanel, panel, prefs } from './helpers';
+import { openPanel, panel, prefs, setPrefs } from './helpers';
 import { fakeVoice, listen, voice } from './voice';
 
 // "Bacakan" is the same file in all five apps (platform/design/a11y.js). What it does in a browser is tested here, with a text of our own in <main>.
@@ -74,6 +74,22 @@ test('what is read is marked and in view; it goes on after a pause with the same
   await page.goto('/');
   await listen(page);
   expect((await said(page))[0]).toMatch(/^Damayanti\|1\.5\|/);
+});
+
+test('a speed chosen in another tab, or on the next page before Back, holds here at once', async ({ page }) => {
+  await fakeVoice(page);
+  await page.goto(PAGES.about.id);
+  await show(page, '<p>Satu.</p>');
+  for (const [rate, comes] of [['150', 'focus'], ['75', 'pageshow'], ['', 'focus']] as const) {
+    await setPrefs(page, `text=large&rate=${rate}`);
+    await page.evaluate((name) => dispatchEvent(new Event(name)), comes);
+    await openPanel(page);
+    await expect(panel(page).getByRole('radio', { name: WORDS.id[`rate_${rate}`] })).toBeChecked();
+    await button(page, start).click();
+    await expect(panel(page)).toBeHidden();
+    await expect.poll(() => speech(page)).toBe('off');
+  }
+  expect(await said(page)).toEqual(['Damayanti|1.5|Satu.', 'Damayanti|0.75|Satu.', 'Damayanti|1|Satu.']);
 });
 
 test('without a voice for the language it says so in place of a dead button, until one comes; an online one is named, and one that fails', async ({ page }) => {

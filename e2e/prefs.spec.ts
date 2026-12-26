@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { app_links, footer, navbar } from '../src/content/content';
-import { openTools, pick, prefs, setPrefs } from './helpers';
+import { WORDS } from '../src/scripts/a11y.js';
+import { openPanel, openTools, panel, pick, prefs, setPrefs } from './helpers';
 
 // Decisions 144, 580: theme and language travel between the apps as `?theme=&lang=` and stand in one cookie.
 test('parameters win once: they lead to the page of the language, go into the cookie and leave the address bar; others stay', async ({ page }) => {
@@ -204,7 +205,11 @@ test('a browser that keeps nothing keeps what was chosen on this page when its t
   await page.goto('/');
   await pick(page, 'theme', 'Gelap');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await openPanel(page);
+  const speed = panel(page).getByRole('radio', { name: WORDS.id.rate_150 });
+  await speed.check();
   await page.evaluate(() => dispatchEvent(new Event('focus')));
+  await expect(speed).toBeChecked();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await carried(page)).toEqual(['theme=dark&lang=id']);
 });
