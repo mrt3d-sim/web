@@ -8,8 +8,8 @@ import { HOME, openTools, setPrefs } from './helpers';
 
 const WIDTHS = [320, 360, 390, 600, 768, 900, 1080, 1280, 1440];
 const LINKS = STACK.flatMap((s) => ('href' in s ? [s] : []));
-/** `rust-light.svg` and `rust-dark.svg` are one logo. */
-const LOGOS = new Set(readdirSync('src/assets/stack').map((file) => file.split(/[-.]/)[0]));
+/** `rust-light.svg` and `rust-dark.svg` are one logo; the `.DS_Store` of the Finder is none. */
+const LOGOS = new Set(readdirSync('src/assets/stack').filter((file) => !file.startsWith('.')).map((file) => file.split(/[-.]/)[0]));
 
 const band = (page: Page, lang: Lang = 'id') => {
   const region = page.getByRole('region', { name: t(lang, 'stack.title') });

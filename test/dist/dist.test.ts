@@ -76,7 +76,8 @@ describe('dist output (WEB-07, NFR-17)', () => {
   });
 
   it('has the logos of the band on the landing page only, in both copies, as files with not one byte changed', () => {
-    for (const logo of readdirSync('src/assets/stack')) {
+    // Not the `.DS_Store` of the Finder.
+    for (const logo of readdirSync('src/assets/stack').filter((file) => !file.startsWith('.'))) {
       const { name, ext } = parse(logo);
       const [emitted, ...more] = files.filter((f) => basename(f).startsWith(`${name}.`) && extname(f) === ext);
       expect(more, logo).toEqual([]);

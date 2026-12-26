@@ -7,7 +7,8 @@ import { messages } from '../src/i18n/catalog';
 import { LANGS } from '../src/i18n/lang';
 
 const doc = readFileSync('src/data/stack-logos.md', 'utf8');
-const files = readdirSync('src/assets/stack');
+// Not the `.DS_Store` of the Finder.
+const files = readdirSync('src/assets/stack').filter((file) => !file.startsWith('.'));
 
 it('says what each thing of the band does here, in both languages, and nothing about another one', () => {
   const keys = ['title', 'pause', ...STACK.map((s) => s.key)].map((key) => `stack.${key}`);
