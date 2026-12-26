@@ -85,10 +85,16 @@ const parts = (value: string) => value.split(/(\d(?:[\d.,:–]*\d)?)/);
   dl {
     margin: 0;
   }
+  /* The longest word of a column keeps its room. */
+  .group dl {
+    display: grid;
+    grid-template-columns: minmax(min-content, 4fr) minmax(min-content, 6fr) minmax(0, 3fr);
+    column-gap: var(--space-5);
+  }
   .row {
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 3fr);
-    gap: 0 var(--space-5);
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     padding: var(--space-3) 0;
     border-top: var(--hairline) solid var(--grid);
   }
@@ -135,8 +141,10 @@ const parts = (value: string) => value.split(/(\d(?:[\d.,:–]*\d)?)/);
     }
   }
   @media (width < 600px) {
+    .group dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .row {
-      grid-template-columns: 1fr;
       padding-bottom: 0;
     }
     .source {
