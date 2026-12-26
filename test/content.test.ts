@@ -3,8 +3,8 @@ import { app_links, footer, navbar, pages, story_order, type TextBlock } from '.
 import own from '../src/content/pages.json' with { type: 'json' };
 import { DISCUSSIONS, linkAttrs, linkOnSite, readLinks } from '../src/config/links';
 import { PAGES } from '../src/i18n/addresses';
-import { t } from '../src/i18n/catalog';
 import { LANGS } from '../src/i18n/lang';
+import { WORDS } from '../src/scripts/a11y.js';
 import { navbar_labels, visible_needed } from './content-rules.json' with { type: 'json' };
 
 // What the type cannot check in a JSON file; `cms` refuses these too, but it commits without a review here.
@@ -55,11 +55,11 @@ describe('texts of the other pages', () => {
   });
 
   // Ours only: what the release says is up to who publishes it.
-  it('of our own agree with the site: the way to report a problem, the name of the text view, no link to the private repo, at most ten changes in order', () => {
+  it('of our own agree with the site: the way to report a problem, the names in the panel, no link to the private repo, at most ten changes in order', () => {
     const { about, accessibility } = own as typeof pages;
     for (const lang of LANGS) {
       expect(hrefs(accessibility.sections.report.body[lang])).toEqual([`${PAGES.feedback[lang]}?kind=bug&app=other`, DISCUSSIONS]);
-      expect(JSON.stringify(accessibility.sections.works.body[lang])).toContain(`“${t(lang, 'a11y.view')}”`);
+      for (const name of ['read', 'speech', 'view']) expect(JSON.stringify(accessibility.sections.works.body[lang])).toContain(`“${WORDS[lang][name]}”`);
     }
     // The newest first, with the same day in both languages.
     const days = LANGS.map((lang) => {
