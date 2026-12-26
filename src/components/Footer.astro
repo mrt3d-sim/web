@@ -101,7 +101,7 @@ const alt = t(lang, 'brand.logo.alt');
     display: grid;
     grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr);
     gap: var(--space-6) var(--space-8);
-    padding: var(--space-8) var(--gutter) var(--space-7);
+    padding: var(--space-8) var(--gutter);
     font-size: var(--text-ui);
     line-height: 1.25rem;
   }
@@ -161,6 +161,10 @@ const alt = t(lang, 'brand.logo.alt');
   }
   .last :global(svg) {
     flex: none;
+  }
+  /* The focus on one of them scrolls to the end of the page, so the button back to the top stands below them and is the next stop. */
+  .last a {
+    scroll-margin-bottom: var(--space-8);
   }
   .profile:hover,
   .pages a:hover {

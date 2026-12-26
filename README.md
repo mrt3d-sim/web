@@ -111,8 +111,8 @@ its publishing.
 
 ## Design
 
-The site uses Astro with strict TypeScript. It has little client JavaScript: menus, theme, hero video, a clock and one
-scroll reveal. `src/styles/tokens.css` is a synced copy of the shared design tokens; never edit it here. Both
+The site uses Astro with strict TypeScript. It has little client JavaScript: menus, theme, hero video, a clock, one
+scroll reveal and the button back to the top, which hides where it would cover a link of the footer or what has the focus. `src/styles/tokens.css` is a synced copy of the shared design tokens; never edit it here. Both
 fonts are self-hosted: Archivo for words, Sometype Mono for figures. A choice of theme (light / dark / system) or language
 goes into the cookie `mrt3d_prefs`, which all apps of the domain read and write, so it holds in each of them. Without a cookie
 the theme comes from a copy in `localStorage`. A small script in the head applies it before the first paint. Pictures and
