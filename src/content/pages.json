@@ -78,7 +78,7 @@
         "body": {
           "id": [
             {"type": "list", "ordered": false, "items": [
-              [{"text": "Jalan, gedung, dan pohon di sekitar stasiun, serta letak pintu masuk dan lift dari jalan, berasal dari OpenStreetMap. Panjang lantai tiket dan peron, serta letak tangga, eskalator, dan lift di antaranya, juga mengikuti peta itu. Lisensinya ODbL: "}, {"text": "© OpenStreetMap contributors", "href": "https://www.openstreetmap.org/copyright"}, {"text": "."}],
+              [{"text": "Jalan, gedung, dan pohon di sekitar stasiun, serta letak pintu masuk dan lift dari jalan, berasal dari OpenStreetMap. Panjang lantai tiket, serta letak tangga, eskalator, dan lift di antara lantai tiket dan peron, juga didasarkan pada peta itu. Lisensinya ODbL: "}, {"text": "© OpenStreetMap contributors", "href": "https://www.openstreetmap.org/copyright"}, {"text": "."}],
               [{"text": "Stasiunnya dibuat dengan skrip Blender, dan jalan di sekitarnya dengan kode tampilan 3D, dengan foto publik sebagai acuan. Beberapa benda, seperti bangku dan mesin tiket, dan figur orang dibuat dengan AI (Tripo3D) menurut ketentuan layanannya."}],
               [{"text": "Kode: MIT. Dokumen, gambar, dan model 3D buatan proyek ini: CC BY 4.0. "}, {"text": "Repositorinya di GitHub", "href": "https://github.com/mrt3d-sim"}, {"text": "."}],
               [{"text": "Huruf Archivo dan Sometype Mono: SIL Open Font License 1.1."}],
@@ -88,7 +88,7 @@
           ],
           "en": [
             {"type": "list", "ordered": false, "items": [
-              [{"text": "The streets, buildings and trees around the station, and the places of the entrances and of the lifts from the street, are from OpenStreetMap. The length of the ticket hall and of the platform, and the places of the stairs, escalators and lift between them, follow that map too. Its licence is the ODbL: "}, {"text": "© OpenStreetMap contributors", "href": "https://www.openstreetmap.org/copyright"}, {"text": "."}],
+              [{"text": "The streets, buildings and trees around the station, and the places of the entrances and of the lifts from the street, are from OpenStreetMap. The length of the ticket hall, and the places of the stairs, escalators and lift between it and the platform, are based on that map too. Its licence is the ODbL: "}, {"text": "© OpenStreetMap contributors", "href": "https://www.openstreetmap.org/copyright"}, {"text": "."}],
               [{"text": "The station is made by Blender scripts, and the streets by the code of the 3D view, with public photos as a guide. Some objects, such as the benches and the ticket machines, and the figures of people were made with AI (Tripo3D) under its terms of use."}],
               [{"text": "Code: MIT. Docs, pictures and the 3D models of this project: CC BY 4.0. "}, {"text": "The repositories on GitHub", "href": "https://github.com/mrt3d-sim"}, {"text": "."}],
               [{"text": "The fonts Archivo and Sometype Mono: SIL Open Font License 1.1."}],
