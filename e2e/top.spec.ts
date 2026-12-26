@@ -79,6 +79,18 @@ for (const [width, height, text] of SIZES) {
   });
 }
 
+test('the stop after the last link too when the way down begins in the footer and the browser scrolls no further than it has to', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  const links = page.locator('footer a');
+  await links.nth((await links.count()) - 6).focus();
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('Tab');
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+  }
+  await expect(page.locator('.to-top')).toBeFocused();
+});
+
 test('the other pages: at the end of each that is longer than two screens, never on a shorter one', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   const longer = [];
