@@ -32,10 +32,13 @@ const contacts = profileLinks(footer.profiles).filter((p) => p.name === 'github_
                 {STATION.sources.map((s, i) => <>{i > 0 && ', '}<a href={s.url}><T text={s.label} /></a></>)}.
               </li>
               <li>
-                <T k="about.sources.logos" /> <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.{' '}
+                <T k="about.sources.logos" /> <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>:{' '}
+                <a href="https://go.dev/blog/gopher"><T k="about.sources.gopher" /></a>,{' '}
+                <a href="https://github.com/rust-lang/rust-artwork"><T k="about.sources.rust" /></a>.{' '}
                 <T k="about.sources.logosMit" />{' '}
                 <a href="https://github.com/mrdoob/three.js/blob/dev/LICENSE" lang="en">© 2010-2026 three.js authors</a>,{' '}
-                <a href="https://github.com/leptos-rs/leptos/blob/main/LICENSE">© 2022 Greg Johnston</a>.
+                <a href="https://github.com/leptos-rs/leptos/blob/main/LICENSE">© 2022 Greg Johnston</a>.{' '}
+                <T k="about.sources.logosApache" /> <a href="https://github.com/OAI/OpenAPI-Style-Guide/blob/main/LICENSE">Apache 2.0</a>.
               </li>
             </ul>
           )}
