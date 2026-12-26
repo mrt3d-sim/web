@@ -15,8 +15,8 @@ it('says what each thing of the band does here, in both languages, and nothing a
 });
 
 it('has in stack-logos.md the rule of each brand, and one line with the sha256 for every file of a logo', () => {
-  const rules = [...doc.matchAll(/^\| ([^|]+) \| (?:logo|logo, link|gopher|name) \|/gm)].map(([, name]) => name);
-  expect(rules).toEqual(STACK.map((s) => s.name));
+  const rules = [...doc.split('## Rules')[1]!.matchAll(/^\| ([^|]+) \|/gm)].map(([, name]) => name);
+  expect(rules).toEqual(['Name', ...STACK.map((s) => s.name)]);
   const lines = Object.fromEntries([...doc.matchAll(/^\| `([^`]+)` \|.*\| `([\da-f]{64})` \|$/gm)].map(([, file, sha256]) => [file, sha256]));
   expect(lines).toEqual(Object.fromEntries(files.map((file) => [file, createHash('sha256').update(readFileSync(`src/assets/stack/${file}`)).digest('hex')])));
 });

@@ -27,8 +27,8 @@ Downloaded on 2026-12-26.
 | `openapi-dark.svg` | https://raw.githubusercontent.com/OAI/OpenAPI-Style-Guide/main/graphics/vector/OpenAPI_Specification_Logo_White.svg | Apache 2.0, like the whole repository, and the rule below | `f0f943aeabd3ab83e47f81f913d25379bf3da99d95be60bf94e079f557a2f595` |
 | `blender-light.svg` | https://download.blender.org/branding/blender_logo.svg | The rule below | `6939bb61212a23c6a6b174dde29e27a3c40d2be54d26d2bf7d82bab858307e56` |
 | `blender-dark.svg` | https://download.blender.org/branding/blender_logo_socket.svg | The rule below | `6ea1a2a79a314031cf77929359616b632fe74b210e2da91c3c697934178b6c94` |
-| `caddy-light.svg` | https://caddyserver.com/resources/images/logo-light.svg | None found | `7cb6f7b34b040f11c04974cc67ab89abc6860ab4bf556903ce21c1e65b66cd21` |
-| `caddy-dark.svg` | https://caddyserver.com/resources/images/logo-dark.svg | None found | `1d23e3e075b1ea85f05da6038347e9748750033b7d615da0cd39756d7d73728b` |
+| `caddy-light.svg` | https://caddyserver.com/resources/images/logo-light.svg | None: see its row below | `7cb6f7b34b040f11c04974cc67ab89abc6860ab4bf556903ce21c1e65b66cd21` |
+| `caddy-dark.svg` | https://caddyserver.com/resources/images/logo-dark.svg | None: see its row below | `1d23e3e075b1ea85f05da6038347e9748750033b7d615da0cd39756d7d73728b` |
 | `github-light.svg` | `SVG/GitHub_Lockup_Black.svg` in https://brand.github.com/GitHub_Logos.zip | The rule below | `802172fd58f2956be454f45e07c351d5c3d6830554632796b8f16fcecc7d273b` |
 | `github-dark.svg` | `SVG/GitHub_Lockup_White.svg` in https://brand.github.com/GitHub_Logos.zip | The rule below | `d26a77282b5f0fc5e36d52aa64d0a8dfeb042dab5b65802805ce83373d72f5f5` |
 
@@ -36,31 +36,31 @@ Downloaded on 2026-12-26.
 
 Read on 2026-12-26.
 
-| Name | Here | What its rules say |
-|---|---|---|
-| Go | gopher | "The Go Gopher mascot was created by Renee French and is licensed under the Creative Commons 4.0 Attribution License." The logo itself asks for permission. https://go.dev/brand |
-| Rust | logo | "allows reuse and modifications for any purpose", with "appropriate credit", a link to the licence and a word on changes. https://rustfoundation.org/policy/rust-trademark-policy/ |
-| React | name | "Do not use a logo of LF Projects on posters, brochures, signs, websites, or other marketing materials to promote your events, products or services without written permission from LF Projects." https://lfprojects.org/policies/trademark-policy/ |
-| Three.js | logo | No rule found. The site shows these two files as its icon on a light and a dark device. https://threejs.org |
-| Astro | logo, link | "Use our logo to link to Astro’s website or GitHub repository"; "should always be at least 24px tall in digital applications". https://astro.build/press/ |
-| TypeScript | logo | "This is the right logo for blog posts, news articles, giveaway stickers and general marketing for yourself." https://www.typescriptlang.org/branding/ |
-| Leptos | logo | No rule found. The project shows these two files on a light and a dark page itself. https://github.com/leptos-rs/leptos |
-| PostgreSQL | name | "For pretty much any use not discussed above, you must contact us for permission before you use our marks." Discussed above, and fine: the words. https://www.postgresql.org/about/policies/trademarks/ |
-| RabbitMQ | name | "You may engage in “nominative use” of the RabbitMQ name, but this does not allow you to use the logo." https://www.rabbitmq.com/trademark-guidelines |
-| OpenAPI | logo, link | "You are also allowed to use a trademark or logo of The Linux Foundation as a link to the home page of the applicable project". https://www.linuxfoundation.org/legal/trademark-usage "Whenever possible, prefer the color logo". https://github.com/OAI/OpenAPI-Style-Guide |
-| Blender | logo, link | "unaltered, without fancy enhancements, in original colors, original typography, and always complete (logo + text blender)"; "When used with a link on a web page, it should point to the URL blender.org." https://www.blender.org/about/logo/ |
-| Docker | name | "Our word Marks (but not logo marks or other graphic depictions of our Marks) may be used in an informational context" https://www.docker.com/legal/trademark-guidelines/ |
-| Caddy | logo | No rule on the logo found, only: "Caddy is a registered trademark of Stack Holdings GmbH". https://github.com/caddyserver/caddy The site shows these two files on its light and dark page. |
-| Cloudflare | name | "Use of the Cloudflare logos (other than the use of Web Badges described below) requires our written permission." https://www.cloudflare.com/trademark/ |
-| GitHub | logo, link | "Use a permitted GitHub logo to link to GitHub." https://brand.github.com/foundations/logo |
-| Claude Code | name | "Any other use of Anthropic’s names or logos is governed by our Trademark Guidelines and requires our written permission." https://code.claude.com/docs/en/legal-and-compliance |
+| Name | What its rules say |
+|---|---|
+| Go | "The Go Gopher mascot was created by Renee French and is licensed under the Creative Commons 4.0 Attribution License." The logo itself asks for permission. https://go.dev/brand |
+| Rust | "allows reuse and modifications for any purpose", with "appropriate credit", a link to the licence and a word on changes. https://rustfoundation.org/policy/rust-trademark-policy/ |
+| React | "Do not use a logo of LF Projects on posters, brochures, signs, websites, or other marketing materials to promote your events, products or services without written permission from LF Projects." https://lfprojects.org/policies/trademark-policy/ |
+| Three.js | No rule found. The site shows these two files as its icon on a light and a dark device. https://threejs.org |
+| Astro | "Use our logo to link to Astro’s website or GitHub repository"; "should always be at least 24px tall in digital applications". https://astro.build/press/ |
+| TypeScript | "This is the right logo for blog posts, news articles, giveaway stickers and general marketing for yourself." https://www.typescriptlang.org/branding/ |
+| Leptos | No rule found. The project shows these two files on a light and a dark page itself. https://github.com/leptos-rs/leptos |
+| PostgreSQL | "For pretty much any use not discussed above, you must contact us for permission before you use our marks." Discussed above, and fine: the words. https://www.postgresql.org/about/policies/trademarks/ |
+| RabbitMQ | "You may engage in “nominative use” of the RabbitMQ name, but this does not allow you to use the logo." https://www.rabbitmq.com/trademark-guidelines |
+| OpenAPI | "You are also allowed to use a trademark or logo of The Linux Foundation as a link to the home page of the applicable project". https://www.linuxfoundation.org/legal/trademark-usage "Whenever possible, prefer the color logo". https://github.com/OAI/OpenAPI-Style-Guide |
+| Blender | "unaltered, without fancy enhancements, in original colors, original typography, and always complete (logo + text blender)"; "When used with a link on a web page, it should point to the URL blender.org." https://www.blender.org/about/logo/ Allowed without asking: "Use Blender logos in visuals to truthfully refer to and/or to link to the applicable programs". https://www.blender.org/about/trademark-policy/ |
+| Docker | "Our word Marks (but not logo marks or other graphic depictions of our Marks) may be used in an informational context" https://www.docker.com/legal/trademark-guidelines/ |
+| Caddy | No rule on the logo found, and no permission. "Caddy is a registered trademark of Stack Holdings GmbH". https://github.com/caddyserver/caddy The site shows these two files on its light and dark page and says "© 2026 ZeroSSL. All rights reserved." https://caddyserver.com Its repository has no licence. https://github.com/caddyserver/website The terms of the forum, section 9: "Your use of the Website grants you no right or license to reproduce or otherwise use any Caddy or third-party trademarks." https://caddy.community/tos The logo is here because the owner of this project chose it. |
+| Cloudflare | "Use of the Cloudflare logos (other than the use of Web Badges described below) requires our written permission." https://www.cloudflare.com/trademark/ |
+| GitHub | "Use a permitted GitHub logo to link to GitHub." https://brand.github.com/foundations/logo |
+| Claude Code | "Any other use of Anthropic’s names or logos is governed by our Trademark Guidelines and requires our written permission." https://code.claude.com/docs/en/legal-and-compliance |
 
 - A name stands as plain words in a true statement about what this project uses, which is our reading of these rules.
 - GitHub also writes, on the same page: "Do not use GitHub trademarks, logos, or artwork without GitHub’s prior written permission." We read the
   link as the use that the page allows by name.
 - React's rules allow its logo as a link to its home page, in the same words as those for OpenAPI. We show its name until there is a permission.
 - Blender gives its logo on the white socket for every ground, and the one without it "when the background is simple or plain color". The site
-  of Blender refuses programs; the page was read in the Internet Archive, copy of 2026-12-24.
+  of Blender refuses programs; its two pages were read in the Internet Archive, copies of 2026-12-24 and 2026-10-12.
 - Three.js has its white logo only as an `.ico` of 64 px, so we take the pair.
 - Every logo is 28 px high without the empty edge of its file; those with a `height` in `stack.ts` are a little lower, because a full square and
   tall letters look larger. None is below the 24 px that Astro asks for, and GitHub has the free quarter of its height around it that it asks for.
