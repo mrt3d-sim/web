@@ -86,8 +86,8 @@
       "en": "One clock"
     },
     "story.clock.body": {
-      "id": "Simulasi mengikuti waktu nyata di Jakarta (WIB), apa pun zona waktu perangkatnya. Saat stasiun sepi atau tutup, tampilan 3D dibuka dengan rekaman jam sibuk; satu tombol membuka waktu nyata. Untuk demo, jamnya bisa dipercepat atau dijeda; sebuah penanda selalu menyebut modenya.",
-      "en": "The simulation follows real time in Jakarta (WIB), whatever the device's time zone. When the station is quiet or closed, the 3D view opens with a peak-hour recording; one button shows real time. For a demo the clock can run faster or pause, and a tag always names the mode."
+      "id": "Simulasi mengikuti waktu nyata di Jakarta (WIB), apa pun zona waktu perangkatnya, juga saat stasiun sepi atau tutup. Di tampilan 3D, rekaman jam sibuk atau Minggu pagi saat Car Free Day tinggal dipilih. Untuk demo, jamnya bisa dipercepat atau dijeda; sebuah penanda selalu menyebut modenya.",
+      "en": "The simulation follows real time in Jakarta (WIB), whatever the device's time zone, also when the station is quiet or closed. In the 3D view, a recording of the peak hour or of a car-free Sunday morning is one choice away. For a demo the clock can run faster or pause, and a tag always names the mode."
     },
     "story.clock.now": {
       "id": "Sekarang di Jakarta, dari jam perangkat ini",
