@@ -5,7 +5,7 @@ import type { components } from '../src/content/schema';
 import { PAGES } from '../src/i18n/addresses';
 import { t, type MessageKey } from '../src/i18n/catalog';
 import { LANGS, type Lang } from '../src/i18n/lang';
-import { pick, setPrefs } from './helpers';
+import { colour, pick, setPrefs } from './helpers';
 
 type Schemas = components['schemas'];
 /** An answer of cms; `null`: none, as without a network. */
@@ -81,15 +81,6 @@ const violations = async (page: Page, strict = false) => {
   const found = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   return [...found.violations, ...found.incomplete.filter((v) => strict && v.id === 'color-contrast')].map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 };
-/** What the browser makes of a colour, a token or a system colour. */
-const colour = (page: Page, value: string) =>
-  page.evaluate((value) => {
-    const probe = document.body.appendChild(document.createElement('i'));
-    probe.style.cssText = `color: ${value}; forced-color-adjust: none`;
-    const { color } = getComputedStyle(probe);
-    probe.remove();
-    return color;
-  }, value);
 /** The link to the forum in the intro, whatever the form does. */
 const forum = (page: Page) => page.locator('main').getByRole('link', { name: new RegExp(LANGS.map((lang) => t(lang, 'feedback.discussions')).join('|')) });
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
