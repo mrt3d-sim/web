@@ -34,6 +34,16 @@ export async function prefs(page: Page): Promise<Record<string, string> | null> 
 /** As if another app had written it. */
 export const setPrefs = (page: Page, value: string) => page.context().addCookies([{ name: 'mrt3d_prefs', value, domain: 'localhost', path: '/' }]);
 
+/** What the browser makes of a colour, a token or a system colour. */
+export const colour = (page: Page, value: string) =>
+  page.evaluate((value) => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    probe.style.cssText = `color: ${value}; forced-color-adjust: none`;
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  }, value);
+
 /** A language is a link: its page is open when this returns. */
 export async function pick(page: Page, menu: 'lang' | 'theme', item: string): Promise<void> {
   await openTools(page);
