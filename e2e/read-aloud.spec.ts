@@ -106,11 +106,13 @@ test('a speed chosen in one panel of the accessibility page shows in the other a
   await button(page, WORDS.id.reset).click();
   expect(await speed(own, '').isChecked()).toBe(true);
 
+  const speeds = async () => (await said(page)).map((text) => text.split('|')[1]);
   await own.getByRole('button', { name: start }).click();
   await speed(own, '150').check();
+  await expect.poll(speeds).toEqual(['1', '1.5']);
   await openPanel(page);
   await speed(panel(page), '75').check();
-  await expect.poll(async () => (await said(page)).map((text) => text.split('|')[1])).toEqual(['1', '1.5', '0.75']);
+  await expect.poll(speeds).toEqual(['1', '1.5', '0.75']);
 });
 
 test('without a voice for the language it says so in place of a dead button, until one comes; an online one is named, and one that fails', async ({ page }) => {
