@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { PAGES } from '../src/i18n/addresses';
 import { WORDS } from '../src/scripts/a11y.js';
 import { openPanel, panel, prefs, setPrefs } from './helpers';
@@ -90,6 +90,29 @@ test('a speed chosen in another tab, or on the next page before Back, holds here
     await expect.poll(() => speech(page)).toBe('off');
   }
   expect(await said(page)).toEqual(['Damayanti|1.5|Satu.', 'Damayanti|0.75|Satu.', 'Damayanti|1|Satu.']);
+});
+
+test('a speed chosen in one panel of the accessibility page shows in the other at once, and what sounds begins again once', async ({ page }) => {
+  await fakeVoice(page, { waits: true });
+  await page.goto(PAGES.accessibility.id);
+  const own = page.locator('main .a11y-panel');
+  const speed = (of: Locator, rate: '' | '75' | '150') => of.getByRole('radio', { name: WORDS.id[`rate_${rate}`] });
+  // At once: a panel looks again by itself two seconds after it opened, and when the window gets the focus.
+  await speed(own, '150').check();
+  await openPanel(page);
+  expect(await speed(panel(page), '150').isChecked()).toBe(true);
+  await speed(panel(page), '75').check();
+  expect(await speed(own, '75').isChecked()).toBe(true);
+  await button(page, WORDS.id.reset).click();
+  expect(await speed(own, '').isChecked()).toBe(true);
+
+  const speeds = async () => (await said(page)).map((text) => text.split('|')[1]);
+  await own.getByRole('button', { name: start }).click();
+  await speed(own, '150').check();
+  await expect.poll(speeds).toEqual(['1', '1.5']);
+  await openPanel(page);
+  await speed(panel(page), '75').check();
+  await expect.poll(speeds).toEqual(['1', '1.5', '0.75']);
 });
 
 test('without a voice for the language it says so in place of a dead button, until one comes; an online one is named, and one that fails', async ({ page }) => {
