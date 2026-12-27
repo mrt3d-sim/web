@@ -5,7 +5,7 @@ brands ask for permission first, or forbid the symbol alone or another colour. T
 with; if the owner of a brand objects, that logo goes.
 
 **To take a logo away,** write its key into `WITHOUT_LOGO` in `stack.ts`, like `'caddy'`. The name and its line stay on the page, the credit
-on the about page goes with the logo, and nothing else needs a change.
+on the about page goes with the logo, and nothing else needs a change. Its row in the table stays: the last column then says how it was before.
 
 The shapes are those of [Simple Icons](https://simpleicons.org) 16.41.0, unaltered: `pnpm test` holds the sha256 of each. That package is
 CC0 1.0, but its disclaimer says that this does not make every logo in it CC0. The last column says whether we follow the brand's rule, or
@@ -14,7 +14,7 @@ show the logo by the decision above.
 | Name | Shape from | Licence or terms | What the brand's rules say | Read on | Here |
 |---|---|---|---|---|---|
 | Go | https://blog.golang.org/go-brand | Trademark of Google | "Only use the Go trademark in word mark form, i.e., plain text. Do not use the Go Logo or Go as a stylized form without permission." https://go.dev/brand | 2026-12-27 | by decision |
-| Rust | https://www.rust-lang.org | CC BY-SA 4.0 in Simple Icons, CC BY at the Rust Foundation, and its trademark policy | "This is the most permissive Creative Commons license, and allows reuse and modifications for any purpose." It wants a credit, a link to the licence and a word on changes. https://rustfoundation.org/policy/rust-trademark-policy/ | 2026-12-27 | followed |
+| Rust | https://www.rust-lang.org | CC BY 4.0 at the Rust Foundation, CC BY-SA 4.0 in Simple Icons; registered trademark | "Most non-commercial uses of the Rust/Cargo names and logos are allowed and do not require permission", as here, but none may "appear official or imply any endorsement by the Rust project". https://github.com/rust-lang/rust-artwork/blob/master/logo/README.md The licence wants "appropriate credit", a link to it and a word on changes: they stand on the about page. https://rustfoundation.org/policy/rust-trademark-policy/ | 2026-12-27 | followed |
 | React | `test/fixtures/relative-paths/src/logo.svg` in https://github.com/facebook/create-react-app | MIT, like the whole repository; trademark of LF Projects, LLC | "You are also allowed to use a trademark or logo of LF Projects as a link to the home page of the applicable project", as here, but "A logo should not be displayed with color variations". https://lfprojects.org/policies/trademark-policy/ | 2026-12-27 | by decision |
 | Three.js | `files/icon.svg` in https://github.com/mrdoob/three.js | MIT, like the whole repository | No rule found. | 2026-12-27 | followed |
 | Astro | https://astro.build/press/ | Rules of the press page | "Don’t modify the Astro logo or change its colors". The mark without the word: "Please only use the logomark for very small representations of Astro and in illustrations with written consent by Astro." https://astro.build/press/ | 2026-12-27 | by decision |
@@ -31,6 +31,6 @@ show the logo by the decision above.
 | Claude Code | https://code.claude.com | Trademark of Anthropic, PBC | "Any other use of Anthropic’s names or logos is governed by our Trademark Guidelines and requires our written permission." https://code.claude.com/docs/en/legal-and-compliance And of changes: "No alterations of our trademarks (changes to color, font, proportion, or otherwise) are permitted." https://www.anthropic.com/legal/trademark-guidelines | 2026-12-27 | by decision |
 
 - The names stand as plain words in a true statement about what this project uses, which is our reading of these rules.
-- Rust: Simple Icons says CC BY-SA 4.0, the Rust Foundation CC BY. We follow the stricter one.
+- Rust: the Rust Foundation says CC BY 4.0, Simple Icons CC BY-SA 4.0. The credit names both and links to the stricter one.
 - Without a rule we follow the licence. The credits for Rust, React, Three.js, Leptos and OpenAPI stand on the about page.
 - The site of Blender refuses programs; its page was read in the Internet Archive, the copy of 2026-12-24.
