@@ -8,6 +8,7 @@ import { linkAttrs, readLinks } from '../../src/config/links';
 import bundle from '../../src/content/bundle.json';
 import type { LinkTarget } from '../../src/content/content';
 import { profileGroups, profileLinks } from '../../src/content/profiles';
+import { STACK } from '../../src/data/stack';
 import { BUILT, PAGES } from '../../src/i18n/addresses';
 import { t } from '../../src/i18n/catalog';
 import { LANGS } from '../../src/i18n/lang';
@@ -50,6 +51,9 @@ const edited = {
   },
 };
 
+/** Its logo goes with the one word in stack.ts; there is a credit for it on the about page too. */
+const GONE = 'rust';
+
 const build = (env: NodeJS.ProcessEnv) => execFileSync(join(ROOT, 'node_modules/.bin/astro'), ['build'], { cwd: dir, env, stdio: 'pipe' });
 
 let dir: string;
@@ -64,6 +68,8 @@ beforeAll(() => {
   for (const name of ['src', 'public', 'astro.config.mjs', 'package.json', 'tsconfig.json']) cpSync(join(ROOT, name), join(dir, name), { recursive: true });
   symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'));
   writeFileSync(join(dir, 'src/content/bundle.json'), JSON.stringify(edited));
+  const stack = join(dir, 'src/data/stack.ts');
+  writeFileSync(stack, readFileSync(stack, 'utf8').replace(/(WITHOUT_LOGO[^=]*= )\[[^\]]*\]/, `$1['${GONE}']`));
   build({
     ...process.env,
     PUBLIC_VIEWER_URL: APPS.viewer,
@@ -156,6 +162,27 @@ describe('navigation, cards, footer and story follow the bundle (WEB-10)', () =>
       const classes = [...cards(page).matchAll(/<a class="(card[^"]*)"/g)].map((m) => m[1]!.includes('primary'));
       expect(classes.indexOf(true)).toBe(0);
       expect(classes.filter(Boolean)).toHaveLength(1);
+    }
+  });
+});
+
+describe('one word in stack.ts takes a logo away', () => {
+  const others = STACK.filter((s) => s.key !== GONE);
+
+  it('and leaves the name with its line, and the other fifteen as they are', () => {
+    for (const [lang, page] of [['id', hosted[0]!], ['en', hosted[2]!]] as const) {
+      expect([...page.matchAll(/<symbol id="logo-(\w+)"[^>]*><path d="([^"]*)"/g)].map((m) => [m[1], m[2]])).toEqual(others.map((s) => [s.key, s.shape]));
+      const items = between(page, '<section class="stack"', '</section>').split('<li').slice(1);
+      const shown = items.map((item) => [/<use href="#logo-(\w+)"/.exec(item)?.[1], ...[...item.matchAll(/<p\b[^>]*>([^<]*)/g)].map((m) => decode(m[1]!))]);
+      expect(shown).toEqual([...STACK, ...STACK].map((s) => [s.key === GONE ? undefined : s.key, s.name, t(lang, `stack.${s.key}`)]));
+    }
+  });
+
+  it('and with it its credit on the about page, but no other', () => {
+    for (const address of Object.values(PAGES.about)) {
+      const page = hosted[FILES.indexOf(address)]!;
+      const credited = STACK.filter((s) => 'credit' in s && page.includes(`${s.name} (<a href="${s.credit.href}"`));
+      expect(credited, address).toEqual(others.filter((s) => 'credit' in s));
     }
   });
 });
