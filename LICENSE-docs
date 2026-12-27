@@ -11,5 +11,7 @@ Legal code: https://creativecommons.org/licenses/by/4.0/legalcode
 
 Third-party material keeps its own licence: cited public sources are credited where they are
 referenced, and the bundled fonts (Archivo, Sometype Mono) keep the SIL Open Font License; icon shapes are from
-Lucide (ISC licence), and the logos in `src/assets/stack/` are those of their brands (`src/data/stack-logos.md`). MRT Jakarta names and station names belong to their owners; this project is a
+Lucide (ISC licence), and the logos of the band "Built with" from Simple Icons (CC0 1.0), some of them with a licence of
+their own (`src/data/stack-logos.md`). Those names and logos belong to their owners, who are not partners of this project
+and do not endorse it. MRT Jakarta names and station names belong to their owners; this project is a
 concept/demo — not an official MRT Jakarta product. All operational data is simulated.
